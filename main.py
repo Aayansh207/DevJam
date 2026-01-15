@@ -1,0 +1,418 @@
+from fastapi import FastAPI, UploadFile, File, Form, HTTPException, BackgroundTasks, Depends
+from fastapi.staticfiles import StaticFiles
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.security import OAuth2PasswordBearer, OAuth2PasswordRequestForm
+from pydantic import BaseModel
+from typing import List, Optional, Dict
+from datetime import datetime, timedelta
+from passlib.context import CryptContext
+from jose import JWTError, jwt
+from dotenv import load_dotenv
+from pathlib import Path  
+import shutil
+import os
+import json
+import uuid
+import sqlite3
+import announcements
+import attendance
+import clubs
+
+load_dotenv()
+
+app = FastAPI(title="Campus Chanakya Backend")
+BASE_DIR = Path(__file__).resolve().parent
+DATA_DIR = BASE_DIR / "data"
+UPLOAD_DIR = DATA_DIR / "uploads"
+DB_PATH = DATA_DIR / "college.db"
+CLUBS_FILE = DATA_DIR / "clubs.json" 
+
+UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
+
+app.mount("/data", StaticFiles(directory=str(DATA_DIR)), name="data")
+
+SECRET_KEY = os.getenv("SECRET_KEY", "campus_chanakya_secret_key")
+ALGORITHM = "HS256"
+
+pwd_context = CryptContext(schemes=["argon2"], deprecated="auto")
+oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/api/login")
+
+class UpdateAnnouncementSchema(BaseModel):
+    admin_given_title: Optional[str] = None
+    ai_generated_title: Optional[str] = None
+    ai_generated_category: Optional[str] = None
+    ai_generated_short_summary: Optional[str] = None
+    ai_generated_descriptive_summary: Optional[str] = None
+    ai_generated_tags: Optional[List[str]] = None
+    ai_generated_relevance_score: Optional[int] = None
+    extracted_deadline: Optional[str] = None
+
+class LoginRequest(BaseModel):
+    email: str
+    password: str
+
+class ChangePasswordRequest(BaseModel):
+    old_password: str
+    new_password: str
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+def get_db_connection():
+    conn = sqlite3.connect(str(DB_PATH), check_same_thread=False)
+    conn.row_factory = sqlite3.Row
+    try:
+        yield conn
+    finally:
+        conn.close()
+
+def get_current_user(token: str = Depends(oauth2_scheme), conn: sqlite3.Connection = Depends(get_db_connection)):
+    try:
+        payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
+        email = payload.get("sub")
+        role = payload.get("role", "student")
+        if email is None:
+            raise HTTPException(status_code=401, detail="Invalid token payload")
+    except JWTError:
+        raise HTTPException(status_code=401, detail="Invalid token")
+
+    cursor = conn.cursor()
+    
+    if role == "professor":
+        cursor.execute("SELECT * FROM teachers WHERE email = ?", (email,))
+        user = cursor.fetchone()
+        if user:
+            return dict(user) | {"role": "professor"}
+    else:
+        cursor.execute("SELECT * FROM students WHERE email = ?", (email,))
+        user = cursor.fetchone()
+        if user:
+            return dict(user) | {"role": "student"}
+    
+    raise HTTPException(status_code=404, detail="User not found")
+
+@app.on_event("startup")
+def startup_db_init():
+    attendance.init_attendance_db(str(DB_PATH))
+
+@app.get("/api/clubs", tags=["Clubs"])
+def get_all_clubs(
+    category: Optional[str] = None,
+    current_user: Dict = Depends(get_current_user),
+    conn: sqlite3.Connection = Depends(get_db_connection)
+):
+    """
+    Returns club list. 
+    Students see the 'apply_link' inside 'recruitment_status' if they wish to join.
+    """
+    return clubs.get_all_clubs_logic(CLUBS_FILE, conn, current_user, category)
+
+@app.post("/api/clubs/recommendations", tags=["Clubs"])
+def get_club_recommendations(
+    request: clubs.RecommendRequest,
+    current_user: Dict = Depends(get_current_user)
+):
+    """
+    AI Endpoint: Returns top 3 clubs based on student interests.
+    """
+    return clubs.recommend_clubs_ai(CLUBS_FILE, request)
+
+@app.put("/api/clubs/{club_id}/update", tags=["Clubs"])
+def update_club_full_details(
+    club_id: str,
+    payload: clubs.ClubUpdateSchema,
+    current_user: Dict = Depends(get_current_user)
+):
+    """
+    Coordinator updates club details, including opening/closing hiring and setting the Google Form link.
+    """
+    return clubs.update_club_logic(CLUBS_FILE, club_id, payload, current_user)
+
+@app.get("/api/professor/dashboard", tags=["Professor Dashboard"])
+def get_professor_classes(
+    current_user: Dict = Depends(get_current_user),
+    conn: sqlite3.Connection = Depends(get_db_connection)
+):
+    if current_user.get("role") != "professor":
+        raise HTTPException(status_code=403, detail="Access denied. Professors only.")
+
+    professor_id = current_user["id"]
+    cursor = conn.cursor()
+    cursor.execute("""
+        SELECT id, day_of_week, subject, year, section, start_time, end_time, room_number
+        FROM timetable
+        WHERE teacher_id = ? 
+        ORDER BY 
+            CASE 
+                WHEN day_of_week = 'Monday' THEN 1
+                WHEN day_of_week = 'Tuesday' THEN 2
+                WHEN day_of_week = 'Wednesday' THEN 3
+                WHEN day_of_week = 'Thursday' THEN 4
+                WHEN day_of_week = 'Friday' THEN 5
+                ELSE 6
+            END, start_time
+    """, (professor_id,))
+    
+    classes = [dict(row) for row in cursor.fetchall()]
+    return {
+        "professor_name": current_user["name"],
+        "classes": classes
+    }
+
+@app.get("/api/professor/roster/{timetable_id}", tags=["Professor Dashboard"])
+def get_class_roster_endpoint(
+    timetable_id: int,
+    current_user: Dict = Depends(get_current_user), 
+    conn: sqlite3.Connection = Depends(get_db_connection)
+):
+    if current_user.get("role") != "professor":
+        raise HTTPException(status_code=403, detail="Access denied. Professors only.")
+
+    result = attendance.fetch_class_roster(conn, timetable_id)
+    if "error" in result:
+        raise HTTPException(status_code=404, detail=result["error"])
+    return result
+
+@app.post("/api/professor/mark-bulk", tags=["Professor Dashboard"])
+def mark_bulk_attendance_endpoint(
+    payload: attendance.BulkAttendanceRequest,
+    current_user: Dict = Depends(get_current_user),
+    conn: sqlite3.Connection = Depends(get_db_connection)
+):
+    if current_user.get("role") != "professor":
+        raise HTTPException(status_code=403, detail="Access denied. Professors only.")
+
+    try:
+        return attendance.mark_bulk_attendance(
+            conn, 
+            payload.timetable_id, 
+            payload.date, 
+            payload.records
+        )
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Database Error: {str(e)}")
+
+@app.get("/api/attendance/timetable", response_model=List[attendance.TimetableEntry], tags=["Student View"])
+def get_timetable(
+    current_user: Dict = Depends(get_current_user),
+    conn: sqlite3.Connection = Depends(get_db_connection)
+):
+    if current_user.get("role") == "professor": return [] 
+    return attendance.fetch_student_timetable(conn, current_user)
+
+@app.get("/api/attendance/stats", tags=["Student View"])
+def get_stats(
+    current_user: Dict = Depends(get_current_user),
+    conn: sqlite3.Connection = Depends(get_db_connection)
+):
+    if current_user.get("role") == "professor": return []
+    return attendance.calculate_attendance_stats(conn, current_user)
+
+@app.post("/api/attendance/chanakya-consult", tags=["Student View"])
+async def consult_ai(
+    request: attendance.AIAdviceRequest,
+    current_user: Dict = Depends(get_current_user),
+    conn: sqlite3.Connection = Depends(get_db_connection)
+):
+    response_text = attendance.get_ai_advice(conn, current_user, request.query)
+    return {"response": response_text}
+
+@app.get("/api/attendance/history", tags=["Student View"])
+def get_attendance_history(
+    subject: Optional[str] = None,
+    current_user: Dict = Depends(get_current_user),
+    conn: sqlite3.Connection = Depends(get_db_connection)
+):
+    if current_user.get("role") == "professor": return []
+    return attendance.fetch_attendance_history(conn, current_user, subject)
+
+@app.post("/api/login")
+def login(form_data: OAuth2PasswordRequestForm = Depends(), conn: sqlite3.Connection = Depends(get_db_connection)):
+    cursor = conn.cursor()
+    email = form_data.username
+    password = form_data.password
+    cursor.execute("SELECT * FROM teachers WHERE email = ?", (email,))
+    teacher = cursor.fetchone()
+    if teacher and teacher['password'] == password:
+         token_data = {
+            "sub": teacher['email'], 
+            "name": teacher['name'],
+            "role": "professor",
+            "exp": datetime.utcnow() + timedelta(days=7)
+        }
+         token = jwt.encode(token_data, SECRET_KEY, algorithm=ALGORITHM)
+         return {
+            "access_token": token,
+            "token_type": "bearer",
+            "role": "professor",
+            "name": teacher['name'],
+            "id": teacher['id']
+        }
+
+    cursor.execute("SELECT * FROM students WHERE email = ?", (email,))
+    student = cursor.fetchone()
+
+    if student:
+        stored_password = str(student['password'])
+        reg_no = str(student['reg_no'])
+        
+        is_first_login = False
+        password_valid = False
+
+        if stored_password == reg_no:
+            if password == reg_no:
+                password_valid = True
+                is_first_login = True
+        elif pwd_context.verify(password, stored_password):
+            password_valid = True
+            is_first_login = False
+
+        if password_valid:
+            token_data = {
+                "sub": student['email'], 
+                "name": student['name'],
+                "role": "student",
+                "exp": datetime.utcnow() + timedelta(days=7)
+            }
+            token = jwt.encode(token_data, SECRET_KEY, algorithm=ALGORITHM)
+
+            return {
+                "access_token": token,
+                "token_type": "bearer",
+                "role": "student",
+                "is_first_login": is_first_login,
+                "student_name": student['name'],
+                "reg_no": student['reg_no']
+            }
+
+    raise HTTPException(status_code=400, detail="Incorrect email or password")
+
+@app.post("/api/change-password")
+def change_password(request: ChangePasswordRequest, current_user: Dict = Depends(get_current_user), conn: sqlite3.Connection = Depends(get_db_connection)):
+    if current_user.get("role") != "student":
+        raise HTTPException(status_code=400, detail="Endpoint valid for students only")
+
+    stored_password = str(current_user['password'])
+    reg_no = str(current_user['reg_no'])
+    email = current_user['email']
+    
+    password_verified = False
+
+    if stored_password == reg_no:
+        if request.old_password == reg_no:
+            password_verified = True
+    else:
+        if pwd_context.verify(request.old_password, stored_password):
+            password_verified = True
+
+    if not password_verified:
+        raise HTTPException(status_code=400, detail="Old password incorrect")
+
+    new_hash = pwd_context.hash(request.new_password)
+    cursor = conn.cursor()
+    cursor.execute("UPDATE students SET password = ? WHERE email = ?", (new_hash, email))
+    conn.commit()
+    return {"status": "success", "message": "Password changed successfully"}
+
+@app.post("/api/announcements/add")
+async def add_announcement_endpoint(
+    background_tasks: BackgroundTasks,
+    title: str = Form(...),
+    notes: str = Form(""),
+    files: List[UploadFile] = File(default=[]) 
+):
+    try:
+        new_id = str(uuid.uuid4())
+        saved_file_paths = []
+        web_file_urls = []
+
+        if files:
+            for file in files:
+                if not file.filename: continue 
+                
+                file_ext = os.path.splitext(file.filename)[1]
+                random_suffix = str(uuid.uuid4())[:8] 
+                new_filename = f"notice_{new_id}_{random_suffix}{file_ext}"
+                file_dest = UPLOAD_DIR / new_filename
+                with open(file_dest, "wb+") as f:
+                    shutil.copyfileobj(file.file, f)
+                saved_file_paths.append(str(file_dest))
+                web_file_urls.append(f"/data/uploads/{new_filename}")
+
+        placeholder_data = {
+            "id": new_id,
+            "admin_given_title": title,
+            "admin_notes": notes,
+            "ai_generated_title": "Processing...", 
+            "ai_generated_category": "General",
+            "ai_generated_short_summary": "AI is analyzing content...",
+            "ai_generated_descriptive_summary": None,
+            "ai_generated_tags": [],
+            "ai_generated_relevance_score": 0,
+            "extracted_deadline": None,
+            "active": True,
+            "upload_date": datetime.now().strftime("%Y-%m-%d"),
+            "file_paths": web_file_urls
+        }
+        
+        json_path = BASE_DIR / announcements.ANNOUNCEMENTS_FILE
+        if json_path.exists():
+            with open(json_path, "r") as f:
+                try: data = json.load(f)
+                except: data = {}
+        else:
+            data = {}
+            
+        data[new_id] = placeholder_data
+        
+        with open(json_path, "w") as f:
+            json.dump(data, f, indent=4)
+
+        background_tasks.add_task(
+            announcements.process_existing_announcement, 
+            announcement_id=new_id,
+            file_paths=saved_file_paths, 
+            admin_notes=f"{title}\n{notes}" 
+        )
+        return {"status": "success", "message": "Upload started", "id": new_id}
+
+    except Exception as e:
+        import traceback
+        traceback.print_exc()
+        raise HTTPException(status_code=500, detail=f"Server Error: {str(e)}")
+
+@app.get("/api/announcements")
+def get_all_announcements():
+    json_path = BASE_DIR / announcements.ANNOUNCEMENTS_FILE
+    if not json_path.exists(): return []
+    try:
+        with open(json_path, "r") as f: data = json.load(f)
+    except: return []
+
+    results = []
+    for aid, item in data.items():
+        if not item.get("active", True): continue
+        item["id"] = aid
+        if "file_path" in item and "file_paths" not in item:
+             item["file_paths"] = [item["file_path"]]
+        results.append(item)
+    results.sort(key=lambda x: x.get("upload_date", ""), reverse=True)
+    return results
+
+@app.put("/api/announcements/{announcement_id}/update")
+def update_announcement_endpoint(announcement_id: str, payload: UpdateAnnouncementSchema):
+    updates = payload.dict(exclude_unset=True)
+    if not updates: raise HTTPException(status_code=400, detail="No fields provided")
+    success, message = announcements.update_announcement(announcement_id, updates)
+    if not success: raise HTTPException(status_code=404, detail=message)
+    return {"status": "success", "message": "Updated"}
+
+@app.put("/api/announcements/{announcement_id}/disable")
+def disable_notice(announcement_id: str):
+    success, msg = announcements.disable_announcement(announcement_id)
+    if not success: raise HTTPException(status_code=404, detail=msg)
+    return {"status": "success", "message": msg}
