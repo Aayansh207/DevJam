@@ -21,7 +21,7 @@ else:
     client = genai.Client(api_key=api_key)
 reader = easyocr.Reader(['hi', 'en'], gpu=False)
 VALID_CATEGORIES = [
-    "Academic", "Examination", "Sports", "Cultural", 
+    "Academic", "Examination", 
     "Administrative", "Placement", "Clubs & Societies"
 ]
 
