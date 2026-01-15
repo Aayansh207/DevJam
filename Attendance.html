@@ -757,7 +757,7 @@
                 </svg>
                 <span class="sidebar-label">Announcement</span>
             </a>
-            <a href="Attendance.html" class="sidebar-item active">
+            <a href="Attendance.html" class="sidebar-item">
                 <svg class="sidebar-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                         d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
@@ -771,7 +771,7 @@
                 </svg>
                 <span class="sidebar-label">Assignments</span>
             </a>
-            <a href="Clubs.html" class="sidebar-item">
+            <a href="Clubs.html" class="sidebar-item active">
                 <svg class="sidebar-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                         d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
@@ -855,32 +855,20 @@
     </main>
 
     <script>
-        // ── Student Data (example / placeholder) ────────────────
-        const studentData = {
-            name: "AAYUSH",
-            rollNumber: "CS2024XXX",
-            subjects: [
-                { name: "Data Structures", code: "CS301", totalClasses: 45, attended: 42, room: "Lab 101" },
-                { name: "Database Management", code: "CS302", totalClasses: 40, attended: 32, room: "Room 205" },
-                { name: "Operating Systems", code: "CS303", totalClasses: 38, attended: 25, room: "Room 301" },
-                { name: "Computer Networks", code: "CS304", totalClasses: 42, attended: 38, room: "Lab 102" },
-                { name: "Web Development", code: "CS305", totalClasses: 36, attended: 34, room: "Lab 103" }
-            ],
-            timetable: {
-                Monday: [{ time: "09:00-10:00", subject: "Data Structures", room: "Lab 101" }, { time: "10:00-11:00", subject: "Database Management", room: "Room 205" }, { time: "11:30-12:30", subject: "Operating Systems", room: "Room 301" }],
-                Tuesday: [{ time: "09:00-10:00", subject: "Computer Networks", room: "Lab 102" }, { time: "10:00-11:00", subject: "Web Development", room: "Lab 103" }, { time: "02:00-03:00", subject: "Data Structures", room: "Lab 101" }],
-                Wednesday: [{ time: "09:00-10:00", subject: "Database Management", room: "Room 205" }, { time: "11:00-12:00", subject: "Operating Systems", room: "Room 301" }, { time: "02:00-03:00", subject: "Computer Networks", room: "Lab 102" }],
-                Thursday: [{ time: "09:00-10:00", subject: "Web Development", room: "Lab 103" }, { time: "10:00-11:00", subject: "Data Structures", room: "Lab 101" }, { time: "11:30-12:30", subject: "Database Management", room: "Room 205" }],
-                Friday: [{ time: "09:00-10:00", subject: "Operating Systems", room: "Room 301" }, { time: "10:00-11:00", subject: "Computer Networks", room: "Lab 102" }, { time: "02:00-03:00", subject: "Web Development", room: "Lab 103" }],
-                Saturday: [], Sunday: []
-            }
-        };
+        // ── Configuration ───────────────────────────────────────
+        const API_BASE = "http://127.0.0.1:8000"; // Ensure this matches your FastAPI port
 
-        // ── Helper Functions ────────────────────────────────────
-        function calculatePercentage(attended, total) {
-            return total > 0 ? ((attended / total) * 100).toFixed(2) : "0.00";
+        // Helper to get JWT Token (assumed stored in localStorage after login)
+        function getToken() {
+            const token = localStorage.getItem("access_token");
+            if (!token) {
+                window.location.href = "login.html"; // Redirect if not logged in
+                return null;
+            }
+            return token;
         }
 
+        // ── Helper Functions ────────────────────────────────────
         function getStatus(pct) {
             const n = parseFloat(pct);
             if (n >= 75) return { class: 'safe', text: 'Safe' };
@@ -888,10 +876,16 @@
             return { class: 'danger', text: 'Danger' };
         }
 
+        // Logic to calculate how many classes to attend/miss to maintain 75%
         function calculate75Requirement(attended, total) {
-            const current = parseFloat(calculatePercentage(attended, total));
-            if (current >= 75) {
+            // Prevent division by zero
+            if (total === 0) return "No classes held yet.";
+
+            const currentPct = (attended / total) * 100;
+
+            if (currentPct >= 75) {
                 let canMiss = 0, a = attended, t = total;
+                // Loop to see how many we can miss until it drops below 75
                 while (true) {
                     t++;
                     if ((a / t) * 100 >= 75) canMiss++;
@@ -900,6 +894,7 @@
                 return `You can miss <strong>${canMiss}</strong> more ${canMiss === 1 ? 'class' : 'classes'} while staying above 75%.`;
             } else {
                 let mustAttend = 0, a = attended, t = total;
+                // Loop to see how many we must attend to reach 75
                 while (true) {
                     t++; a++; mustAttend++;
                     if ((a / t) * 100 >= 75) break;
@@ -908,123 +903,232 @@
             }
         }
 
-        // ── Today's Timetable ───────────────────────────────────
-        function showTodaysTimetable() {
-            const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
-            const today = days[new Date().getDay()];
-            document.getElementById('current-day').textContent = today;
+        // ── Data Fetching ───────────────────────────────────────
+        async function loadDashboardData() {
+            const token = getToken();
+            if (!token) return;
 
-            const slots = studentData.timetable[today] || [];
+            try {
+                // Fetch Stats and Timetable in parallel
+                const [statsRes, timetableRes] = await Promise.all([
+                    fetch(`${API_BASE}/api/attendance/stats`, {
+                        headers: { "Authorization": `Bearer ${token}` }
+                    }),
+                    fetch(`${API_BASE}/api/attendance/timetable`, {
+                        headers: { "Authorization": `Bearer ${token}` }
+                    })
+                ]);
+
+                if (statsRes.status === 401 || timetableRes.status === 401) {
+                    alert("Session expired. Please login again.");
+                    window.location.href = "login.html";
+                    return;
+                }
+
+                const stats = await statsRes.json();
+                const timetable = await timetableRes.json();
+
+                renderSummary(stats);
+                renderSubjects(stats);
+                renderCalculator(stats);
+                showTodaysTimetable(timetable);
+
+            } catch (error) {
+                console.error("Error loading dashboard:", error);
+                document.getElementById('timetable-grid').innerHTML =
+                    `<p style="color:var(--high)">Error loading data. Is the backend running?</p>`;
+            }
+        }
+
+        // ── Render: Today's Timetable ───────────────────────────
+        function showTodaysTimetable(fullTimetable) {
+            const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+            const todayName = days[new Date().getDay()];
+
+            document.getElementById('current-day').textContent = todayName;
             const container = document.getElementById('timetable-grid');
 
-            if (!slots.length) {
+            // Filter the full week's timetable for just today
+            const todaysClasses = fullTimetable.filter(t => t.day_of_week === todayName);
+
+            // Sort by start time just in case
+            todaysClasses.sort((a, b) => a.start_time.localeCompare(b.start_time));
+
+            if (todaysClasses.length === 0) {
                 container.innerHTML = '<p style="grid-column:1/-1; text-align:center; padding:40px; color:var(--muted-foreground);">No classes scheduled today.</p>';
                 return;
             }
 
-            container.innerHTML = slots.map(slot => `
-                <div class="timetable-card">
-                    <div class="time">🕒 ${slot.time}</div>
-                    <div class="subject">${slot.subject}</div>
-                    <div class="room">📍 ${slot.room}</div>
-                </div>
-            `).join('');
+            container.innerHTML = todaysClasses.map(slot => `
+            <div class="timetable-card">
+                <div class="time">🕒 ${slot.start_time} - ${slot.end_time}</div>
+                <div class="subject">${slot.subject}</div>
+                <div class="room">📍 ${slot.room_number || "TBA"}</div>
+                <div style="font-size:0.85rem; color:var(--muted); margin-top:4px;">👤 ${slot.teacher || "Staff"}</div>
+            </div>
+        `).join('');
         }
 
-        // ── Summary Cards ───────────────────────────────────────
-        function renderSummary() {
-            let total = 0, attended = 0;
-            studentData.subjects.forEach(s => { total += s.totalClasses; attended += s.attended; });
+        // ── Render: Summary Cards ───────────────────────────────
+        function renderSummary(stats) {
+            let totalClasses = 0;
+            let attendedClasses = 0;
+            let absentClasses = 0;
 
-            const pct = calculatePercentage(attended, total);
-            const status = getStatus(pct);
-            const missed = total - attended;
+            stats.forEach(s => {
+                totalClasses += s.total;
+                attendedClasses += s.present;
+                absentClasses += s.absent;
+            });
+
+            const overallPct = totalClasses > 0
+                ? ((attendedClasses / totalClasses) * 100).toFixed(2)
+                : "0.00";
+
+            const status = getStatus(overallPct);
 
             document.getElementById('summary-grid').innerHTML = `
-                <div class="summary-card">
-                    <h3>Overall %</h3>
-                    <div class="value">${pct}%</div>
-                    <span class="status-badge status-${status.class}">${status.text}</span>
-                </div>
-                <div class="summary-card">
-                    <h3>Total Classes</h3>
-                    <div class="value">${total}</div>
-                </div>
-                <div class="summary-card">
-                    <h3>Classes Attended</h3>
-                    <div class="value">${attended}</div>
-                </div>
-                <div class="summary-card">
-                    <h3>Classes Missed</h3>
-                    <div class="value">${missed}</div>
-                </div>
-            `;
+            <div class="summary-card">
+                <h3>Overall %</h3>
+                <div class="value">${overallPct}%</div>
+                <span class="status-badge status-${status.class}">${status.text}</span>
+            </div>
+            <div class="summary-card">
+                <h3>Total Classes</h3>
+                <div class="value">${totalClasses}</div>
+            </div>
+            <div class="summary-card">
+                <h3>Classes Attended</h3>
+                <div class="value">${attendedClasses}</div>
+            </div>
+            <div class="summary-card">
+                <h3>Classes Missed</h3>
+                <div class="value">${absentClasses}</div>
+            </div>
+        `;
         }
 
-        // ── Subject-wise Cards ──────────────────────────────────
-        function renderSubjects() {
+        // ── Render: Subject Cards ───────────────────────────────
+        function renderSubjects(stats) {
             const container = document.getElementById('subjects-grid');
-            container.innerHTML = studentData.subjects.map(sub => {
-                const pct = calculatePercentage(sub.attended, sub.totalClasses);
+
+            if (stats.length === 0) {
+                container.innerHTML = "<p>No attendance records found.</p>";
+                return;
+            }
+
+            container.innerHTML = stats.map(sub => {
+                const pct = sub.percentage;
+                const st = getStatus(pct);
+                const reqMessage = calculate75Requirement(sub.present, sub.total);
+
+                return `
+                <div class="subject-card">
+                    <div class="subject-header">
+                        <div class="subject-name">${sub.subject}</div>
+                        <div class="subject-perc ${st.class}">${pct}%</div>
+                    </div>
+                    <div class="stats">
+                        <span>Total: ${sub.total}</span>
+                        <span>Present: ${sub.present}</span>
+                        <span>Absent: ${sub.absent}</span>
+                    </div>
+                    <div class="progress-container">
+                        <div class="progress-bar progress-${st.class}" style="width:${pct}%"></div>
+                    </div>
+                    <div class="message ${st.class}">${reqMessage}</div>
+                </div>
+            `;
+            }).join('');
+        }
+
+        // ── Render: 75% Calculator ──────────────────────────────
+        function renderCalculator(stats) {
+            let total = 0, attended = 0;
+            stats.forEach(s => { total += s.total; attended += s.present; });
+
+            const overallPct = total > 0 ? ((attended / total) * 100).toFixed(2) : "0.00";
+            const overallReq = calculate75Requirement(attended, total);
+            const overallSt = getStatus(overallPct);
+
+            let subjectBlocks = stats.map(s => {
+                const pct = s.percentage;
+                const req = calculate75Requirement(s.present, s.total);
                 const st = getStatus(pct);
 
                 return `
-                    <div class="subject-card">
-                        <div class="subject-header">
-                            <div class="subject-name">${sub.name} <small>(${sub.code})</small></div>
-                            <div class="subject-perc ${st.class}">${pct}%</div>
-                        </div>
-                        <div class="stats">
-                            <span>Total: ${sub.totalClasses}</span>
-                            <span>Attended: ${sub.attended}</span>
-                            <span>Missed: ${sub.totalClasses - sub.attended}</span>
-                        </div>
-                        <div class="progress-container">
-                            <div class="progress-bar progress-${st.class}" style="width:${pct}%"></div>
-                        </div>
-                        <div class="message ${st.class}">${calculate75Requirement(sub.attended, sub.totalClasses)}</div>
+                <div style="background:rgba(184,134,11,0.06); padding:18px; border-radius:6px; margin:16px 0; border-left:4px solid ${st.class === 'safe' ? 'var(--low)' : st.class === 'warning' ? 'var(--medium)' : 'var(--high)'}">
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+                        <strong style="font-size:1.15rem;">${s.subject}</strong>
+                        <span style="font-size:1.4rem; font-weight:700; color:${st.class === 'safe' ? 'var(--low)' : st.class === 'warning' ? 'var(--medium)' : 'var(--high)'};">${pct}%</span>
                     </div>
-                `;
-            }).join('');
-        }
-
-        // ── 75% Calculator Section ──────────────────────────────
-        function renderCalculator() {
-            let total = 0, attended = 0;
-            studentData.subjects.forEach(s => { total += s.totalClasses; attended += s.attended; });
-
-            const overallPct = calculatePercentage(attended, total);
-            const overallReq = calculate75Requirement(attended, total);
-
-            let subjectBlocks = studentData.subjects.map(s => {
-                const p = calculatePercentage(s.attended, s.totalClasses);
-                const req = calculate75Requirement(s.attended, s.totalClasses);
-                const st = getStatus(p);
-
-                return `
-                    <div style="background:rgba(184,134,11,0.06); padding:18px; border-radius:6px; margin:16px 0; border-left:4px solid ${st.class === 'safe' ? 'var(--low)' : st.class === 'warning' ? 'var(--medium)' : 'var(--high)'}">
-                        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-                            <strong style="font-size:1.15rem;">${s.name} (${s.code})</strong>
-                            <span style="font-size:1.4rem; font-weight:700; color:${st.class === 'safe' ? 'var(--low)' : st.class === 'warning' ? 'var(--medium)' : 'var(--high)'};">${p}%</span>
-                        </div>
-                        <div style="color:var(--muted-foreground); line-height:1.5;">${req}</div>
-                    </div>
-                `;
+                    <div style="color:var(--muted-foreground); line-height:1.5;">${req}</div>
+                </div>
+            `;
             }).join('');
 
             document.getElementById('calculator-output').innerHTML = `
-                <div style="background:linear-gradient(135deg, var(--primary), hsl(0,55%,22%)); color:white; padding:28px; border-radius:8px; text-align:center; margin-bottom:32px;">
-                    <h3 style="font-size:1.6rem; margin-bottom:16px;">Overall 75% Target Status</h3>
-                    <div style="font-size:2.8rem; font-weight:700; margin:16px 0;">${overallPct}%</div>
-                    <div style="font-size:1.2rem; opacity:0.95; line-height:1.6;">${overallReq}</div>
-                </div>
+            <div style="background:linear-gradient(135deg, var(--primary), hsl(0,55%,22%)); color:white; padding:28px; border-radius:8px; text-align:center; margin-bottom:32px;">
+                <h3 style="font-size:1.6rem; margin-bottom:16px;">Overall 75% Target Status</h3>
+                <div style="font-size:2.8rem; font-weight:700; margin:16px 0;">${overallPct}%</div>
+                <div style="font-size:1.2rem; opacity:0.95; line-height:1.6;">${overallReq}</div>
+            </div>
 
-                <h3 style="font-size:1.5rem; color:var(--primary); margin:32px 0 20px; text-align:center;">What each subject needs</h3>
-                ${subjectBlocks}
-            `;
+            <h3 style="font-size:1.5rem; color:var(--primary); margin:32px 0 20px; text-align:center;">Subject Analysis</h3>
+            ${subjectBlocks}
+        `;
         }
 
-        // ── Floating Embers ─────────────────────────────────────
+        // ── AI Chanakya Search Integration ──────────────────────
+        document.getElementById('searchButton').onclick = async () => {
+            const query = document.getElementById('searchInput').value.trim();
+            const results = document.getElementById('searchResults');
+            const token = getToken();
+
+            if (!query) {
+                results.style.display = 'none';
+                return;
+            }
+
+            // Show loading state
+            results.style.display = 'block';
+            results.innerHTML = `
+            <p style="color:var(--muted-foreground); display:flex; align-items:center; gap:10px;">
+                <svg class="crown-icon" style="width:20px; height:20px;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"/></svg>
+                <span>Chanakya is thinking...</span>
+            </p>`;
+
+            try {
+                const response = await fetch(`${API_BASE}/api/attendance/chanakya-consult`, {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "Authorization": `Bearer ${token}`
+                    },
+                    body: JSON.stringify({ query: query })
+                });
+
+                if (!response.ok) throw new Error("AI Request Failed");
+
+                const data = await response.json();
+
+                // Render Markdown-like response cleanly
+                results.innerHTML = `
+                <div style="border-left: 3px solid var(--gold); padding-left: 12px;">
+                    <strong style="color:var(--primary);">Chanakya says:</strong>
+                    <p style="margin-top:8px; line-height:1.6; color:var(--foreground);">${data.response.replace(/\n/g, '<br>')}</p>
+                </div>`;
+
+            } catch (error) {
+                results.innerHTML = `<p style="color:var(--high);">Connection error. Chanakya is currently unavailable.</p>`;
+            }
+        };
+
+        document.getElementById('searchInput').onkeypress = e => {
+            if (e.key === 'Enter') document.getElementById('searchButton').click();
+        };
+
+        // ── Visual Effects ──────────────────────────────────────
         function createEmbers() {
             const c = document.getElementById('floatingEmbers');
             for (let i = 0; i < 12; i++) {
@@ -1041,34 +1145,11 @@
             }
         }
 
-        // ── Search placeholder logic (replace with backend later) ───────
-        document.getElementById('searchButton').onclick = () => {
-            const query = document.getElementById('searchInput').value.trim();
-            const results = document.getElementById('searchResults');
-
-            if (!query) {
-                results.style.display = 'none';
-                return;
-            }
-
-            results.style.display = 'block';
-            results.innerHTML = `<p style="color:var(--muted-foreground);">
-                Processing your question: <strong>"${query}"</strong><br><br>
-                (Waiting for backend / API response...)
-            </p>`;
-            // → Replace above with fetch() call when backend is ready
-        };
-
-        document.getElementById('searchInput').onkeypress = e => {
-            if (e.key === 'Enter') document.getElementById('searchButton').click();
-        };
-
-        // ── Initialize ──────────────────────────────────────────
-        createEmbers();
-        showTodaysTimetable();
-        renderSummary();
-        renderSubjects();
-        renderCalculator();
+        // ── Initialization ──────────────────────────────────────
+        document.addEventListener("DOMContentLoaded", () => {
+            createEmbers();
+            loadDashboardData();
+        });
     </script>
 </body>
 
