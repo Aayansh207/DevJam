@@ -38,5 +38,45 @@
         "file_paths": [
             "/data/uploads/notice_a1968f3a-929e-4c3f-b49b-e0206550b72c_2f75ba2a.pdf"
         ]
+    },
+    "0d69ef3f-1753-43de-af47-36ff253ea7ba": {
+        "id": "0d69ef3f-1753-43de-af47-36ff253ea7ba",
+        "admin_given_title": "Notice for punished students",
+        "admin_notes": "",
+        "ai_generated_title": "MNNIT Allahabad Student Disciplinary Action Notice",
+        "ai_generated_category": "Administrative",
+        "ai_generated_short_summary": "MNNIT Allahabad has issued disciplinary penalties, including hostel expulsions and institute terminations, against several students for various misconducts.",
+        "ai_generated_descriptive_summary": "The Office of the Chief Proctor at MNNIT Allahabad released an official order detailing punishments for students involved in indiscipline. Sanctions range from 'Black Dots,' hostel expulsion, and mess debarment to permanent termination from the institute for offenses such as illegal substance use and misconduct toward faculty. The notice also mandates corrective measures like counseling, social work, and formal warnings, with actions to be recorded in character certificates and communicated to parents.",
+        "ai_generated_tags": [
+            "Discipline",
+            "Expulsion"
+        ],
+        "ai_generated_relevance_score": 95,
+        "extracted_deadline": null,
+        "active": true,
+        "upload_date": "2026-01-14",
+        "file_paths": [
+            "/data/uploads/notice_0d69ef3f-1753-43de-af47-36ff253ea7ba_e8445a8a.pdf"
+        ]
+    },
+    "34448ecf-bf6d-446a-bbad-4bedc96fc7dd": {
+        "id": "34448ecf-bf6d-446a-bbad-4bedc96fc7dd",
+        "admin_given_title": "B.TECH II SEMESTER CES ALLOTMENT RESULT",
+        "admin_notes": "",
+        "ai_generated_title": "B.Tech II Semester CES Allotment Results",
+        "ai_generated_category": "Academic",
+        "ai_generated_short_summary": "The document lists the assigned elective subjects for over 1,100 B.Tech second-semester students across various engineering branches.",
+        "ai_generated_descriptive_summary": "This official notice provides the comprehensive results of the Core Elective Subject (CES) allotment for B.Tech II Semester students. The list includes 1,101 entries, detailing each student's registration number, name, parent branch, and the specific subject they have been allocated, such as Engineering Thermodynamics, Data Structures, and Sustainable Urban Habitat. The allotment covers multiple departments including Computer Science, Electronics, Mechanical, and Civil Engineering.",
+        "ai_generated_tags": [
+            "B.Tech",
+            "Subject Allotment"
+        ],
+        "ai_generated_relevance_score": 95,
+        "extracted_deadline": null,
+        "active": true,
+        "upload_date": "2026-01-16",
+        "file_paths": [
+            "/data/uploads/notice_34448ecf-bf6d-446a-bbad-4bedc96fc7dd_bfef4362.pdf"
+        ]
     }
 }
