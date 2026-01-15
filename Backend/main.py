@@ -16,6 +16,7 @@ import uuid
 import sqlite3
 import announcements
 import attendance
+import assignment
 import clubs
 
 load_dotenv()
@@ -54,6 +55,19 @@ class LoginRequest(BaseModel):
 class ChangePasswordRequest(BaseModel):
     old_password: str
     new_password: str
+
+class AssignmentPostSchema(BaseModel):
+    subject: str
+    section: str
+    year: int
+    title: str
+    description: str
+    deadline: str # ISO format: 2025-10-15 23:59
+
+class StudentAIRequest(BaseModel):
+    assignment_description: str
+    query: Optional[str] = ""
+    mode: str # 'explain' or 'plan'
 
 app.add_middleware(
     CORSMiddleware,
@@ -416,3 +430,52 @@ def disable_notice(announcement_id: str):
     success, msg = announcements.disable_announcement(announcement_id)
     if not success: raise HTTPException(status_code=404, detail=msg)
     return {"status": "success", "message": msg}
+
+@app.get("/api/teacher/my-classes")
+def get_teacher_classes_endpoint(current_user: dict = Depends(get_current_user)):
+    """(Teacher) Get list of classes (Subject/Section) from Timetable to populate dropdowns."""
+    if current_user["role"] != "teacher":
+        raise HTTPException(status_code=403, detail="Unauthorized")
+    
+    classes = assignment.get_teacher_classes(current_user["id"])
+    return classes
+
+@app.post("/api/assignments")
+def create_assignment_endpoint(payload: AssignmentPostSchema, current_user: dict = Depends(get_current_user)):
+    """(Teacher) Post a new assignment."""
+    if current_user["role"] != "teacher":
+        raise HTTPException(status_code=403, detail="Unauthorized")
+    
+    data = payload.dict()
+    data['teacher_id'] = current_user["id"]
+    
+    success, msg = assignment.create_assignment(data)
+    if not success:
+        raise HTTPException(status_code=500, detail=msg)
+    
+    return {"status": "success", "message": "Assignment created"}
+
+@app.get("/api/student/assignments")
+def get_my_assignments(current_user: dict = Depends(get_current_user)):
+    """(Student) View assignments for my Section/Year."""
+    if current_user["role"] != "student":
+        raise HTTPException(status_code=403, detail="Unauthorized")
+        
+    return assignment.get_student_assignments(current_user["reg_no"])
+
+@app.post("/api/student/ai-assistant")
+def get_assignment_help(payload: StudentAIRequest, current_user: dict = Depends(get_current_user)):
+    """
+    (Student AI) 
+    Mode 'plan': Returns a checklist to start the assignment.
+    Mode 'explain': Explains the specific concept the student asked about.
+    """
+    if current_user["role"] != "student":
+        raise HTTPException(status_code=403, detail="Unauthorized")
+        
+    response_text = assignment.ai_get_help(
+        payload.assignment_description, 
+        payload.query, 
+        payload.mode
+    )
+    return {"ai_response": response_text}
