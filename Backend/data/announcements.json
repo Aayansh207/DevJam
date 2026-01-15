@@ -1,24 +1,4 @@
 {
-    "074f85be-a1c0-46ec-9edb-13f6e04fef7d": {
-        "id": "074f85be-a1c0-46ec-9edb-13f6e04fef7d",
-        "admin_given_title": "End [Odd] Semester Examination 2025-26 seating arrangement",
-        "admin_notes": "please find attanched the seating arrangement for the end semester[odd] examination 2025-26",
-        "ai_generated_title": "End Semester Exam 2025-26 Seating Arrangement",
-        "ai_generated_category": "Examination",
-        "ai_generated_short_summary": "Detailed seating arrangement for B.Tech and MBA End [Odd] Semester Examinations from November 24 to December 5, 2025.",
-        "ai_generated_descriptive_summary": "The college has released a comprehensive seating plan for the End [Odd] Semester Examinations 2025-26, scheduled to take place between November 24, 2025, and December 5, 2025. The notice details room-wise distributions (GS, NLHC, SEW, FE rooms, etc.) for B.Tech III and VII Semester students across all major engineering branches and MBA I and III Semester students. All examinations are scheduled from 2:30 PM to 5:00 PM, with specific arrangements noted for Minor and Honors subjects on designated dates.",
-        "ai_generated_tags": [
-            "Exam Schedule",
-            "Seating Plan"
-        ],
-        "ai_generated_relevance_score": 95,
-        "extracted_deadline": "2025-11-24",
-        "active": true,
-        "upload_date": "2026-01-13",
-        "file_paths": [
-            "/data/uploads/notice_074f85be-a1c0-46ec-9edb-13f6e04fef7d_23a5098e.pdf"
-        ]
-    },
     "3f1c62d8-2c67-4093-a3e2-afc3ad8362ea": {
         "id": "3f1c62d8-2c67-4093-a3e2-afc3ad8362ea",
         "admin_given_title": "Notice for Hard Copy",
@@ -39,16 +19,24 @@
             "/data/uploads/notice_3f1c62d8-2c67-4093-a3e2-afc3ad8362ea_133c2057.pdf"
         ]
     },
-    "6179933c-d6d1-4f24-8852-61b7bdbb27b5": {
-        "id": "6179933c-d6d1-4f24-8852-61b7bdbb27b5",
+    "a1968f3a-929e-4c3f-b49b-e0206550b72c": {
+        "id": "a1968f3a-929e-4c3f-b49b-e0206550b72c",
         "admin_given_title": "Notice for hard copy",
-        "admin_notes": "Notice for the students who have applied for government scholarships to submit hard copy of documents in the office",
-        "ai_generated_title": "Processing...",
-        "active": true,
-        "upload_date": "2026-01-13",
-        "file_paths": [
-            "/data/uploads/notice_6179933c-d6d1-4f24-8852-61b7bdbb27b5_3bbf6eee.pdf"
+        "admin_notes": "",
+        "ai_generated_title": "Submit Scholarship Hard Copies Immediately",
+        "ai_generated_category": "Administrative",
+        "ai_generated_short_summary": "Students must immediately submit hard copies of their State or NSP scholarship applications to the office for processing.",
+        "ai_generated_descriptive_summary": "The Office of the Dean (Student Welfare) at MNNIT Allahabad has issued an urgent notice for all students who have applied for state or central government (NSP) scholarships. Students who have not yet submitted the hard copy of their application along with all mandatory documents are required to do so immediately. Failure to submit these documents will prevent the office from forwarding the applications to the respective ministries or departments, for which the students will be held personally responsible.",
+        "ai_generated_tags": [
+            "Scholarship",
+            "NSP"
         ],
-        "author": "Dr. S. Das"
+        "ai_generated_relevance_score": 95,
+        "extracted_deadline": null,
+        "active": true,
+        "upload_date": "2026-01-15",
+        "file_paths": [
+            "/data/uploads/notice_a1968f3a-929e-4c3f-b49b-e0206550b72c_2f75ba2a.pdf"
+        ]
     }
 }

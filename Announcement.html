@@ -11,11 +11,7 @@
         href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Lora:ital,wght@0,400;0,500;0,600;1,400&display=swap"
         rel="stylesheet">
     <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
 
         :root {
             --background: hsl(35, 35%, 92%);
@@ -42,736 +38,236 @@
             overflow-x: hidden;
         }
 
-        h1,
-        h2,
-        h3,
-        h4,
-        h5,
-        h6,
-        .font-royal {
-            font-family: 'Cinzel', 'Times New Roman', serif;
-        }
+        h1, h2, h3, h4, h5, h6, .font-royal { font-family: 'Cinzel', 'Times New Roman', serif; }
 
-        .floating-embers {
-            position: fixed;
-            inset: 0;
-            pointer-events: none;
-            z-index: 0;
-            overflow: hidden;
-        }
-
-        .ember {
-            position: absolute;
-            bottom: -20px;
-            border-radius: 50%;
-            animation: float-ember linear infinite;
-        }
-
+        /* --- Effects --- */
+        .floating-embers { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+        .ember { position: absolute; bottom: -20px; border-radius: 50%; animation: float-ember linear infinite; }
         @keyframes float-ember {
-            0% {
-                transform: translateY(0) scale(0.4);
-                opacity: 0;
-            }
-
-            10% {
-                opacity: 0.7;
-            }
-
-            90% {
-                opacity: 0.4;
-            }
-
-            100% {
-                transform: translateY(-100vh) scale(1);
-                opacity: 0;
-            }
+            0% { transform: translateY(0) scale(0.4); opacity: 0; }
+            10% { opacity: 0.7; }
+            90% { opacity: 0.4; }
+            100% { transform: translateY(-100vh) scale(1); opacity: 0; }
         }
+        .ambient-glow { position: absolute; border-radius: 50%; filter: blur(80px); }
 
-        .ambient-glow {
-            position: absolute;
-            border-radius: 50%;
-            filter: blur(80px);
-        }
-
+        /* --- Navbar --- */
         .navbar {
-            position: fixed;
-            top: 0;
-            left: 0;
-            right: 0;
-            z-index: 50;
-            background: rgba(245, 242, 233, 0.95);
-            backdrop-filter: blur(12px);
-            border-bottom: 2px solid var(--gold);
-            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+            position: fixed; top: 0; left: 0; right: 0; z-index: 50;
+            background: rgba(245, 242, 233, 0.95); backdrop-filter: blur(12px);
+            border-bottom: 2px solid var(--gold); box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
         }
-
-        .navbar-border {
-            height: 4px;
-            background: linear-gradient(90deg, var(--gold) 0%, hsl(38, 80%, 40%) 100%);
-        }
-
+        .navbar-border { height: 4px; background: linear-gradient(90deg, var(--gold) 0%, hsl(38, 80%, 40%) 100%); }
         .navbar-content {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding: 7px 24px;
-            max-width: 1400px;
-            margin: 0 auto;
-            gap: 20px;
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 7px 24px; max-width: 1400px; margin: 0 auto; gap: 20px;
         }
-
-        .nav-left {
-            display: flex;
-            align-items: center;
-            gap: 16px;
-            flex-shrink: 0;
-        }
-
-        .crown-icon {
-            width: 28px;
-            height: 28px;
-            color: var(--gold);
-            animation: torch-flicker 3s ease-in-out infinite;
-        }
-
+        .nav-left { display: flex; align-items: center; gap: 16px; flex-shrink: 0; }
+        .crown-icon { width: 28px; height: 28px; color: var(--gold); animation: torch-flicker 3s ease-in-out infinite; }
         @keyframes torch-flicker {
-
-            0%,
-            100% {
-                opacity: 1;
-                filter: brightness(1);
-            }
-
-            50% {
-                opacity: 0.9;
-                filter: brightness(1.1);
-            }
+            0%, 100% { opacity: 1; filter: brightness(1); }
+            50% { opacity: 0.9; filter: brightness(1.1); }
+        }
+        .nav-title { font-size: 20px; font-weight: 700; color: var(--primary); letter-spacing: 0.05em; white-space: nowrap; }
+        
+        .nav-center { flex: 1; display: flex; justify-content: center; overflow-x: auto; }
+        
+        /* Updated Nav Links to be Filters */
+        .nav-filters {
+            display: flex; gap: 4px; background: rgba(255, 255, 255, 0.25);
+            padding: 6px 10px; border-radius: 8px; border: 1px solid rgba(184, 134, 11, 0.12);
+            flex-wrap: wrap; justify-content: center;
+        }
+        .filter-btn {
+            padding: 6px 12px; border-radius: 4px; font-size: 13px; font-weight: 600;
+            color: var(--muted-foreground); text-decoration: none; transition: all 0.3s;
+            background: transparent; border: none; cursor: pointer; font-family: 'Cinzel', serif;
+        }
+        .filter-btn:hover { color: var(--primary); background: var(--muted); }
+        .filter-btn.active {
+            background: var(--primary); color: var(--primary-foreground); box-shadow: 0 2px 8px rgba(0,0,0,0.2);
         }
 
-        .nav-title {
-            font-size: 20px;
-            font-weight: 700;
-            color: var(--primary);
-            letter-spacing: 0.05em;
-            white-space: nowrap;
-        }
-
-        .nav-center {
-            flex: 1;
-            display: flex;
-            justify-content: center;
-        }
-
-        .nav-links {
-            display: flex;
-            gap: 8px;
-            background: rgba(255, 255, 255, 0.25);
-            padding: 6px 20px;
-            border-radius: 8px;
-            border: 1px solid rgba(184, 134, 11, 0.12);
-        }
-
-        .nav-link {
-            padding: 8px 16px;
-            border-radius: 4px;
-            font-size: 14px;
-            font-weight: 500;
-            color: var(--muted-foreground);
-            text-decoration: none;
-            transition: all 0.3s;
-        }
-
-        .nav-link:hover {
-            color: var(--primary);
-            background: var(--muted);
-        }
-
-        .nav-right {
-            flex-shrink: 0;
-        }
-
+        .nav-right { flex-shrink: 0; }
         .nav-button {
-            padding: 8px 24px;
-            background: linear-gradient(135deg, var(--primary), hsl(0, 55%, 22%));
-            color: var(--primary-foreground);
-            font-family: 'Cinzel', serif;
-            font-size: 14px;
-            font-weight: 500;
-            border: none;
-            border-radius: 4px;
-            cursor: pointer;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-            transition: all 0.3s;
+            padding: 8px 24px; background: linear-gradient(135deg, var(--primary), hsl(0, 55%, 22%));
+            color: var(--primary-foreground); font-family: 'Cinzel', serif; font-size: 14px;
+            font-weight: 500; border: none; border-radius: 4px; cursor: pointer;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15); transition: all 0.3s;
         }
-
-        .nav-button:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.2);
-        }
-
         .menu-button {
-            width: 40px;
-            height: 40px;
-            background: var(--muted);
-            border: none;
-            border-radius: 4px;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            transition: all 0.3s;
+            width: 40px; height: 40px; background: var(--muted); border: none; border-radius: 4px;
+            cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.3s;
         }
+        @media (min-width: 768px) { .menu-button { display: none !important; } }
 
-        .menu-button:hover {
-            background: var(--gold);
-        }
-
-        @media (max-width: 767px) {
-            .navbar-content {
-                padding: 12px 16px;
-                flex-wrap: wrap;
-            }
-
-            .nav-center {
-                order: 3;
-                width: 100%;
-                margin-top: 8px;
-                justify-content: center;
-            }
-
-            .nav-links {
-                flex-wrap: wrap;
-                justify-content: center;
-                padding: 8px;
-                gap: 6px;
-            }
-
-            .nav-link {
-                padding: 6px 12px;
-                font-size: 13px;
-            }
-        }
-
-        @media (min-width: 768px) {
-            .menu-button {
-                display: none !important;
-            }
-        }
-
-        .sidebar-overlay {
-            display: none;
-            position: fixed;
-            inset: 0;
-            background: rgba(0, 0, 0, 0.5);
-            backdrop-filter: blur(4px);
-            z-index: 40;
-        }
-
-        .sidebar-overlay.active {
-            display: block;
-        }
-
+        /* --- Sidebar --- */
+        .sidebar-overlay { display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.5); backdrop-filter: blur(4px); z-index: 40; }
+        .sidebar-overlay.active { display: block; }
         .sidebar {
-            position: fixed;
-            left: 0;
-            top: 68px;
-            bottom: 0;
-            width: 0;
-            background: var(--sidebar);
-            transition: width 0.3s ease-out;
-            overflow: hidden;
-            z-index: 50;
-            border-right: 1px solid rgba(184, 134, 11, 0.15);
+            position: fixed; left: 0; top: 68px; bottom: 0; width: 0; background: var(--sidebar);
+            transition: width 0.3s ease-out; overflow: hidden; z-index: 50; border-right: 1px solid rgba(184, 134, 11, 0.15);
         }
-
-        .sidebar.open {
-            width: 240px;
-        }
-
-        @media (min-width: 768px) {
-            .sidebar {
-                width: 72px;
-            }
-
-            .sidebar:hover {
-                width: 240px;
-            }
-        }
-
-        .sidebar-items {
-            padding: 16px;
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-        }
-
+        .sidebar.open { width: 240px; }
+        @media (min-width: 768px) { .sidebar { width: 72px; } .sidebar:hover { width: 240px; } }
+        .sidebar-items { padding: 16px; display: flex; flex-direction: column; gap: 8px; }
         .sidebar-item {
-            display: flex;
-            align-items: center;
-            gap: 16px;
-            padding: 12px 16px;
-            border-radius: 4px;
-            color: var(--sidebar-foreground);
-            text-decoration: none;
-            transition: all 0.3s;
-            white-space: nowrap;
+            display: flex; align-items: center; gap: 16px; padding: 12px 16px; border-radius: 4px;
+            color: var(--sidebar-foreground); text-decoration: none; transition: all 0.3s; white-space: nowrap;
         }
-
-        .sidebar-item:hover {
-            background: var(--muted);
-            color: var(--primary);
-        }
-
+        .sidebar-item:hover { background: var(--muted); color: var(--primary); }
         .sidebar-item.active {
             background: linear-gradient(135deg, var(--primary), hsl(0, 55%, 22%));
-            color: var(--primary-foreground);
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            color: var(--primary-foreground); box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+        .sidebar-icon { width: 20px; height: 20px; flex-shrink: 0; }
+        .sidebar-label { font-size: 14px; font-weight: 500; opacity: 0; transform: translateX(-8px); transition: all 0.3s; }
+        .sidebar.open .sidebar-label, .sidebar:hover .sidebar-label { opacity: 1; transform: translateX(0); }
+
+        /* --- Main Content --- */
+        .main-content { padding-top: 76px; margin-left: 0; min-height: 100vh; }
+        @media (min-width: 768px) { .main-content { margin-left: 72px; } }
+        .container { max-width: 1400px; margin: 0 auto; padding: 32px 16px; }
+
+        .page-title-section { text-align: center; margin-bottom: 48px; position: relative; }
+        .title-decoration { display: flex; align-items: center; justify-content: center; gap: 16px; margin-bottom: 8px; }
+        .scroll-icon { width: 36px; height: 36px; color: var(--gold); animation: float-gentle 5s ease-in-out infinite; }
+        @keyframes float-gentle { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+        .page-title { font-size: 2.8rem; font-weight: 700; color: var(--primary); margin: 0; letter-spacing: 0.06em; }
+        .page-subtitle { color: var(--muted-foreground); font-size: 15px; font-style: italic; }
+
+        /* --- Filter Status Bar --- */
+        .active-filter-bar {
+            text-align: center; margin-bottom: 24px; display: none;
+        }
+        .active-filter-badge {
+            display: inline-flex; align-items: center; gap: 8px;
+            background: var(--gold); color: white; padding: 6px 16px;
+            border-radius: 20px; font-size: 14px; font-weight: 600;
+        }
+        .clear-filter-btn {
+            background: transparent; border: none; color: white; cursor: pointer; font-weight: 800;
         }
 
-        .sidebar-icon {
-            width: 20px;
-            height: 20px;
-            flex-shrink: 0;
-        }
-
-        .sidebar-label {
-            font-size: 14px;
-            font-weight: 500;
-            opacity: 0;
-            transform: translateX(-8px);
-            transition: all 0.3s;
-        }
-
-        .sidebar.open .sidebar-label,
-        .sidebar:hover .sidebar-label {
-            opacity: 1;
-            transform: translateX(0);
-        }
-
-        .main-content {
-            padding-top: 76px;
-            margin-left: 0;
-            min-height: 100vh;
-        }
-
-        @media (min-width: 768px) {
-            .main-content {
-                margin-left: 72px;
-            }
-        }
-
-        .container {
-            max-width: 1400px;
-            margin: 0 auto;
-            padding: 32px 16px;
-        }
-
-        @media (min-width: 768px) {
-            .container {
-                padding: 48px 32px;
-            }
-        }
-
-        .page-title-section {
-            text-align: center;
-            margin-bottom: 48px;
-            position: relative;
-        }
-
-        .title-decoration {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 16px;
-            margin-bottom: 8px;
-        }
-
-        .scroll-icon {
-            width: 36px;
-            height: 36px;
-            color: var(--gold);
-            animation: float-gentle 5s ease-in-out infinite;
-        }
-
-        @keyframes float-gentle {
-
-            0%,
-            100% {
-                transform: translateY(0);
-            }
-
-            50% {
-                transform: translateY(-6px);
-            }
-        }
-
-        .page-title {
-            font-size: 2.8rem;
-            font-weight: 700;
-            color: var(--primary);
-            margin: 0;
-            letter-spacing: 0.06em;
-        }
-
-        @media (min-width: 768px) {
-            .page-title {
-                font-size: 3.4rem;
-            }
-
-            .scroll-icon {
-                width: 40px;
-                height: 40px;
-            }
-        }
-
-        .page-subtitle {
-            color: var(--muted-foreground);
-            font-size: 15px;
-            font-style: italic;
-        }
-
+        /* --- Grid --- */
         .announcements-grid {
-            display: grid;
-            grid-template-columns: 1fr;
-            gap: 24px;
-            margin-bottom: 48px;
+            display: grid; grid-template-columns: 1fr; gap: 24px; margin-bottom: 48px;
         }
-
-        @media (min-width: 768px) {
-            .announcements-grid {
-                grid-template-columns: repeat(2, 1fr);
-                gap: 32px;
-            }
-        }
-
-        @media (min-width: 1024px) {
-            .announcements-grid {
-                grid-template-columns: repeat(3, 1fr);
-            }
-        }
+        @media (min-width: 768px) { .announcements-grid { grid-template-columns: repeat(2, 1fr); gap: 32px; } }
+        @media (min-width: 1024px) { .announcements-grid { grid-template-columns: repeat(3, 1fr); } }
 
         .announcement-card {
-            background: var(--card);
-            border-radius: 4px;
-            border-left: 4px solid;
-            box-shadow: 0 8px 32px rgba(20, 30, 15, 0.15);
-            cursor: pointer;
-            transition: all 0.4s ease-out;
-            opacity: 0;
-            animation: unfurl 0.6s ease-out forwards;
-            overflow: hidden;
-            position: relative;
+            background: var(--card); border-radius: 4px; border-left: 4px solid;
+            box-shadow: 0 8px 32px rgba(20, 30, 15, 0.15); cursor: pointer;
+            transition: all 0.4s ease-out; opacity: 0; animation: unfurl 0.6s ease-out forwards;
+            overflow: hidden; display: flex; flex-direction: column;
         }
+        @keyframes unfurl { 0% { opacity: 0; transform: translateY(-20px) scaleY(0.8); } 100% { opacity: 1; transform: translateY(0) scaleY(1); } }
+        .announcement-card:hover { transform: translateY(-8px); box-shadow: 0 12px 40px rgba(20, 30, 15, 0.2); }
 
-        @keyframes unfurl {
-            0% {
-                opacity: 0;
-                transform: translateY(-20px) scaleY(0.8);
-            }
+        .card-top-border { height: 2px; background: linear-gradient(90deg, transparent, rgba(184, 134, 11, 0.4), transparent); }
+        .card-content { padding: 24px; position: relative; flex: 1; display: flex; flex-direction: column; }
+        
+        .card-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+        .relevance-badge { padding: 4px 8px; border-radius: 4px; font-size: 11px; font-family: 'Cinzel', serif; font-weight: 700; border: 1px solid currentColor; }
+        .relevance-high { color: var(--decree); background: rgba(139, 69, 69, 0.1); }
+        .relevance-med { color: var(--court-notice); background: rgba(180, 130, 50, 0.1); }
+        .relevance-low { color: var(--public-notice); background: rgba(70, 130, 80, 0.1); }
+        .card-date { display: flex; align-items: center; gap: 6px; color: var(--muted-foreground); font-size: 12px; }
 
-            100% {
-                opacity: 1;
-                transform: translateY(0) scaleY(1);
-            }
+        .ai-marker { font-size: 10px; font-weight: 700; color: var(--gold); text-transform: uppercase; letter-spacing: 0.05em; display: flex; align-items: center; gap: 4px; margin-bottom: 4px; }
+        .card-title { font-size: 18px; font-weight: 600; color: var(--foreground); margin-bottom: 4px; line-height: 1.4; }
+        .announcement-card:hover .card-title { color: var(--primary); }
+        .admin-title-ref { font-size: 12px; color: var(--muted-foreground); font-style: italic; margin-bottom: 16px; border-bottom: 1px dashed rgba(0,0,0,0.1); padding-bottom: 8px; }
+        .card-description { font-size: 14px; color: var(--muted-foreground); line-height: 1.6; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; margin-bottom: 16px; }
+
+        .tags-container { display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto; }
+        .tag-pill {
+            font-size: 10px; font-family: 'Cinzel', serif; color: var(--foreground);
+            background: rgba(184, 134, 11, 0.1); padding: 3px 8px; border-radius: 12px;
+            border: 1px solid rgba(184, 134, 11, 0.2); cursor: pointer; transition: all 0.2s;
         }
+        .tag-pill:hover { background: var(--gold); color: white; border-color: var(--gold); }
 
-        .announcement-card:hover {
-            transform: translateY(-8px);
-            box-shadow: 0 12px 40px rgba(20, 30, 15, 0.2);
-        }
-
-        .announcement-card.high {
-            border-left-color: var(--decree);
-        }
-
-        .announcement-card.medium {
-            border-left-color: var(--court-notice);
-        }
-
-        .announcement-card.low {
-            border-left-color: var(--public-notice);
-        }
-
-        .card-top-border {
-            height: 2px;
-            background: linear-gradient(90deg, transparent, rgba(184, 134, 11, 0.4), transparent);
-        }
-
-        .card-content {
-            padding: 24px;
-            position: relative;
-        }
-
-        .card-header {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            margin-bottom: 12px;
-            flex-wrap: wrap;
-        }
-
-        .priority-badge {
-            padding: 4px 12px;
-            border-radius: 4px;
-            font-size: 11px;
-            font-family: 'Cinzel', serif;
-            font-weight: 600;
-            text-transform: uppercase;
-            letter-spacing: 0.1em;
-        }
-
-        .priority-badge.high {
-            background: rgba(139, 69, 69, 0.15);
-            color: var(--decree);
-        }
-
-        .priority-badge.medium {
-            background: rgba(180, 130, 50, 0.15);
-            color: var(--court-notice);
-        }
-
-        .priority-badge.low {
-            background: rgba(70, 130, 80, 0.15);
-            color: var(--public-notice);
-        }
-
-        .card-date {
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            color: var(--muted-foreground);
-            font-size: 12px;
-        }
-
-        .card-title {
-            font-size: 18px;
-            font-weight: 600;
-            color: var(--foreground);
-            margin-bottom: 8px;
-            line-height: 1.4;
-            transition: color 0.3s;
-        }
-
-        .announcement-card:hover .card-title {
-            color: var(--primary);
-        }
-
-        .card-description {
-            font-size: 14px;
-            color: var(--muted-foreground);
-            line-height: 1.6;
-            display: -webkit-box;
-            line-clamp: 3;
-            -webkit-box-orient: vertical;
-            overflow: hidden;
-        }
-
-        .card-bottom-border {
-            height: 2px;
-            background: linear-gradient(90deg, transparent, rgba(184, 134, 11, 0.3), transparent);
-        }
-
-        .modal-overlay {
-            display: none;
-            position: fixed;
-            inset: 0;
-            z-index: 100;
-            align-items: center;
-            justify-content: center;
-            padding: 16px;
-            background: rgba(0, 0, 0, 0.6);
-            backdrop-filter: blur(4px);
-            animation: fade-in 0.3s ease-out;
-        }
-
-        .modal-overlay.active {
-            display: flex;
-        }
-
-        @keyframes fade-in {
-            from {
-                opacity: 0;
-            }
-
-            to {
-                opacity: 1;
-            }
-        }
+        /* --- Modal --- */
+        .modal-overlay { display: none; position: fixed; inset: 0; z-index: 100; align-items: center; justify-content: center; padding: 16px; background: rgba(0, 0, 0, 0.6); backdrop-filter: blur(4px); animation: fade-in 0.3s ease-out; }
+        .modal-overlay.active { display: flex; }
+        @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
 
         .modal {
-            position: relative;
-            width: 100%;
-            max-width: 800px;
-            max-height: 85vh;
-            overflow: hidden;
-            background: var(--card);
-            border-radius: 4px;
-            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
-            animation: unfurl 0.6s ease-out forwards;
+            position: relative; width: 100%; max-width: 800px; max-height: 90vh; overflow: hidden;
+            background: var(--card); border-radius: 4px; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            animation: unfurl 0.6s ease-out forwards; display: flex; flex-direction: column;
         }
-
-        .modal-top-border {
-            height: 4px;
-            background: linear-gradient(90deg, var(--gold), hsl(38, 80%, 40%));
-        }
-
+        .modal-top-border { height: 4px; background: linear-gradient(90deg, var(--gold), hsl(38, 80%, 40%)); flex-shrink: 0;}
         .modal-close {
-            position: absolute;
-            top: 24px;
-            right: 24px;
-            width: 40px;
-            height: 40px;
-            border-radius: 4px;
-            background: var(--muted);
-            border: none;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: var(--muted-foreground);
-            transition: all 0.3s;
-            z-index: 10;
+            position: absolute; top: 24px; right: 24px; width: 40px; height: 40px; border-radius: 4px;
+            background: var(--muted); border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; color: var(--muted-foreground); transition: all 0.3s; z-index: 10;
         }
+        .modal-close:hover { background: var(--decree); color: var(--primary-foreground); transform: rotate(90deg); }
 
-        .modal-close:hover {
-            background: var(--decree);
-            color: var(--primary-foreground);
-            transform: rotate(90deg);
-        }
-
-        .modal-content {
-            padding: 48px 32px;
-            overflow-y: auto;
-            max-height: calc(85vh - 8px);
-        }
-
-        .modal-title {
-            font-size: 28px;
-            font-weight: 700;
-            color: var(--foreground);
-            margin-bottom: 16px;
-            padding-right: 48px;
-            line-height: 1.3;
-        }
-
-        .modal-description {
-            font-size: 16px;
-            color: rgba(56, 46, 36, 0.8);
-            line-height: 1.7;
-            white-space: pre-wrap;
-        }
-
+        .modal-content { padding: 48px 32px 32px 32px; overflow-y: auto; }
+        .modal-meta-row { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; margin-bottom: 24px; font-size: 13px; color: var(--muted-foreground); }
+        .modal-title { font-size: 28px; font-weight: 700; color: var(--foreground); margin-bottom: 8px; padding-right: 48px; line-height: 1.3; }
+        .modal-admin-ref { font-size: 16px; color: var(--muted-foreground); font-style: italic; margin-bottom: 24px; }
+        
+        /* The aesthetic line requested */
         .modal-divider {
-            height: 1px;
-            background: linear-gradient(90deg, transparent, rgba(184, 134, 11, 0.4), transparent);
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--gold), transparent);
             margin: 24px 0;
+            opacity: 0.6;
         }
 
-        .pagination {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 24px;
-            margin-top: 48px;
+        .modal-section-title { font-family: 'Cinzel', serif; font-size: 14px; color: var(--gold); font-weight: 700; margin-bottom: 8px; display: flex; align-items: center; gap: 8px; }
+        .modal-description {
+            font-size: 16px; color: rgba(56, 46, 36, 0.9); line-height: 1.8; white-space: pre-wrap;
+            margin-bottom: 32px; padding: 24px; background: rgba(255,255,255,0.4); border-left: 2px solid var(--gold);
         }
 
+        .view-doc-btn {
+            display: inline-flex; align-items: center; gap: 8px; padding: 12px 24px;
+            background: var(--primary); color: var(--primary-foreground); border: none;
+            border-radius: 4px; text-decoration: none; font-family: 'Cinzel', serif; font-size: 14px;
+            transition: all 0.3s; box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        }
+        .view-doc-btn:hover { background: hsl(0, 65%, 25%); transform: translateY(-2px); }
+
+        .pagination { display: flex; align-items: center; justify-content: center; gap: 24px; margin-top: 48px; }
         .pagination-button {
-            width: 48px;
-            height: 48px;
-            border-radius: 4px;
-            background: var(--card);
-            border: 1px solid rgba(184, 134, 11, 0.3);
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: var(--foreground);
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            width: 48px; height: 48px; border-radius: 4px; background: var(--card);
+            border: 1px solid rgba(184, 134, 11, 0.3); cursor: pointer; display: flex; align-items: center;
+            justify-content: center; color: var(--foreground); box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
             transition: all 0.3s;
         }
-
-        .pagination-button:hover:not(:disabled) {
-            background: var(--muted);
-            border-color: rgba(184, 134, 11, 0.5);
-            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.15);
-        }
-
-        .pagination-button:disabled {
-            opacity: 0.4;
-            cursor: not-allowed;
-        }
-
-        .pagination-dots {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-        }
-
-        .pagination-dot {
-            width: 12px;
-            height: 12px;
-            border-radius: 50%;
-            background: var(--border);
-            border: none;
-            cursor: pointer;
-            transition: all 0.3s;
-        }
-
-        .pagination-dot:hover {
-            background: rgba(184, 134, 11, 0.5);
-        }
-
-        .pagination-dot.active {
-            background: var(--gold);
-            transform: scale(1.25);
-            box-shadow: 0 0 12px rgba(184, 134, 11, 0.5);
-        }
-
-        .icon {
-            display: inline-block;
-            width: 20px;
-            height: 20px;
-        }
+        .pagination-button:disabled { opacity: 0.4; cursor: not-allowed; }
+        .pagination-dots { display: flex; align-items: center; gap: 12px; }
+        .pagination-dot { width: 12px; height: 12px; border-radius: 50%; background: var(--border); border: none; cursor: pointer; transition: all 0.3s; }
+        .pagination-dot.active { background: var(--gold); transform: scale(1.25); box-shadow: 0 0 12px rgba(184, 134, 11, 0.5); }
+        .icon { display: inline-block; width: 20px; height: 20px; }
     </style>
 </head>
 
 <body>
-
-    <div class="floating-embers" id="floatingEmbers">
-        <div class="ambient-glow" style="top:0; left:15%; width:384px; height:384px; background:rgba(184,134,11,0.05);">
-        </div>
-        <div class="ambient-glow"
-            style="top:25%; right:10%; width:320px; height:320px; background:rgba(180,130,50,0.05);"></div>
-        <div class="ambient-glow"
-            style="bottom:33%; left:5%; width:288px; height:288px; background:rgba(139,69,69,0.05);"></div>
-    </div>
+    <div class="floating-embers" id="floatingEmbers"></div>
 
     <nav class="navbar">
         <div class="navbar-border"></div>
         <div class="navbar-content">
             <div class="nav-left">
                 <button class="menu-button" id="menuButton">
-                    <svg class="icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                            d="M4 6h16M4 12h16M4 18h16" />
-                    </svg>
+                    <svg class="icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" /></svg>
                 </button>
                 <div style="display:flex; align-items:center; gap:12px;">
-                    <svg class="crown-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                            d="M5 3l1.5 9h11L19 3M12 3v9m-7 9h14a2 2 0 002-2v-1a2 2 0 00-2-2H5a2 2 0 00-2 2v1a2 2 0 002 2z" />
-                    </svg>
+                    <svg class="crown-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3l1.5 9h11L19 3M12 3v9m-7 9h14a2 2 0 002-2v-1a2 2 0 00-2-2H5a2 2 0 00-2 2v1a2 2 0 002 2z" /></svg>
                     <h1 class="nav-title">Campus Chanakya</h1>
                 </div>
             </div>
 
             <div class="nav-center">
-                <div class="nav-links">
-                    <a href="Announcement.html" class="nav-link">All</a>
-                    <a href="Exams.html" class="nav-link">Exams</a>
-                    <a href="Fees.html" class="nav-link">Fees</a>
-                    <a href="General.html" class="nav-link">General</a>
-                </div>
+                <div class="nav-filters" id="categoryFilters">
+                    <button class="filter-btn active" onclick="filterByCategory('All')">All</button>
+                    </div>
             </div>
 
             <div class="nav-right">
@@ -785,45 +281,27 @@
     <aside class="sidebar" id="sidebar">
         <div class="sidebar-items">
             <a href="Announcement.html" class="sidebar-item active">
-                <svg class="sidebar-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                        d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
-                </svg>
+                <svg class="sidebar-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" /></svg>
                 <span class="sidebar-label">Announcement</span>
             </a>
             <a href="Attendance.html" class="sidebar-item">
-                <svg class="sidebar-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                        d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
-                </svg>
+                <svg class="sidebar-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" /></svg>
                 <span class="sidebar-label">Attendance</span>
             </a>
             <a href="Assignments.html" class="sidebar-item">
-                <svg class="sidebar-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                        d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                </svg>
+                <svg class="sidebar-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>
                 <span class="sidebar-label">Assignments</span>
             </a>
             <a href="Clubs.html" class="sidebar-item">
-                <svg class="sidebar-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                        d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
-                </svg>
+                <svg class="sidebar-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" /></svg>
                 <span class="sidebar-label">Clubs & Committees</span>
             </a>
             <a href="results.html" class="sidebar-item">
-                <svg class="sidebar-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                        d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z" />
-                </svg>
+                <svg class="sidebar-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z" /></svg>
                 <span class="sidebar-label">Exam Results</span>
             </a>
             <a href="help.html" class="sidebar-item">
-                <svg class="sidebar-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                        d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                </svg>
+                <svg class="sidebar-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
                 <span class="sidebar-label">Help</span>
             </a>
         </div>
@@ -833,36 +311,33 @@
         <div class="container">
             <div class="page-title-section">
                 <div class="title-decoration">
-                    <svg class="scroll-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                            d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
-                    </svg>
-
+                    <svg class="scroll-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" /></svg>
                     <h1 class="page-title font-royal">Announcement</h1>
-
-                    <svg class="scroll-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"
-                        style="transform: scaleX(-1);">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                            d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
-                    </svg>
+                    <svg class="scroll-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="transform: scaleX(-1);"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" /></svg>
                 </div>
-                <p class="page-subtitle">Authorized announcements and academic updates issued by campus administration
-                </p>
+                <p class="page-subtitle">Authorized decrees analyzed by Artificial Intelligence for priority and context</p>
             </div>
 
-            <div class="announcements-grid" id="announcementsGrid"></div>
+            <div class="active-filter-bar" id="activeFilterBar">
+                <div class="active-filter-badge">
+                    Filtering by: <span id="activeFilterName"></span>
+                    <button class="clear-filter-btn" onclick="clearFilters()">✕</button>
+                </div>
+            </div>
+
+            <div class="announcements-grid" id="announcementsGrid">
+                <div style="text-align: center; grid-column: 1/-1; color: var(--muted-foreground);">
+                    Consulting AI Oracles...
+                </div>
+            </div>
 
             <div class="pagination">
                 <button class="pagination-button" id="prevButton">
-                    <svg class="icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
-                    </svg>
+                    <svg class="icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" /></svg>
                 </button>
                 <div class="pagination-dots" id="paginationDots"></div>
                 <button class="pagination-button" id="nextButton">
-                    <svg class="icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
-                    </svg>
+                    <svg class="icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" /></svg>
                 </button>
             </div>
         </div>
@@ -872,109 +347,42 @@
         <div class="modal">
             <div class="modal-top-border"></div>
             <button class="modal-close" id="modalClose">
-                <svg style="width:20px;height:20px;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-                </svg>
+                <svg style="width:20px;height:20px;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
             </button>
             <div class="modal-content" id="modalContent"></div>
-            <div class="modal-top-border"></div>
         </div>
     </div>
 
     <script>
-        const announcements = [
-            {
-                id: 1,
-                title: "End Semester Examination Schedule Released",
-                date: "January 10, 2026",
-                shortDescription: "The final examination schedule for the current semester has been published on the academic portal.",
-                fullDescription: "The final examination schedule for Odd Semester 2025–26 has been released and is now available on the student portal and department notice boards. Students are advised to check their respective timetables carefully and report any discrepancies to the examination cell by January 15, 2026. Practical examinations will begin from January 20, followed by theory papers starting January 27, 2026.",
-                priority: "HIGH"
-            },
-            {
-                id: 2,
-                title: "Annual Cultural Fest - Registrations Open",
-                date: "January 8, 2026",
-                shortDescription: "Registrations for Euphoria 2026 are now open – don't miss the chance to participate!",
-                fullDescription: "Euphoria 2026, the annual cultural festival of the institute, will be held from February 18–20, 2026. Online registrations for all events (dance, music, drama, fashion, literary, fine arts, and more) are now live on the official Euphoria website. Early bird team registrations close on January 25, 2026. For rules, categories, and prize details, visit the fest portal or contact the Cultural Secretary.",
-                priority: "MEDIUM"
-            },
-            {
-                id: 3,
-                title: "Library Extended Hours During Exams",
-                date: "January 7, 2026",
-                shortDescription: "The central library will remain open 24/7 during the examination period to support student preparation.",
-                fullDescription: "To facilitate better preparation for the upcoming end-semester examinations, the Central Library will operate 24 hours a day from January 20 to February 10, 2026. Additional reading room seating and extended reference desk support will be available. Students are requested to maintain silence and follow library rules during these extended hours.",
-                priority: "LOW"
-            },
-            {
-                id: 4,
-                title: "Campus Placement Drive - Tech Giants",
-                date: "January 5, 2026",
-                shortDescription: "Major tech companies including Google, Microsoft, Atlassian, and Goldman Sachs will visit campus this season.",
-                fullDescription: "Get ready for the biggest placement season of 2025–26! The Training & Placement Cell is pleased to announce that registration for the ongoing campus recruitment drive is now open. Confirmed recruiters include Google, Microsoft, Atlassian, Goldman Sachs, Amazon, Deloitte, DE Shaw, and several others. Pre-placement talks begin January 15. Update your resume and register on the placement portal by January 12, 2026.",
-                priority: "HIGH"
-            },
-            {
-                id: 5,
-                title: "New Sports Complex Inauguration",
-                date: "January 3, 2026",
-                shortDescription: "The state-of-the-art sports complex will be inaugurated on January 12, 2026.",
-                fullDescription: "We are proud to announce the inauguration of the new multi-purpose Sports Complex on January 12, 2026 at 11:00 AM. The facility includes indoor badminton & table tennis courts, a gymnasium, squash courts, yoga/aerobics hall, and an outdoor athletics track & football turf. All students are cordially invited to attend the opening ceremony.",
-                priority: "MEDIUM"
-            },
-            {
-                id: 6,
-                title: "Scholarship Applications Open",
-                date: "January 1, 2026",
-                shortDescription: "Merit-based and need-based scholarship applications for 2025–26 are now invited.",
-                fullDescription: "Applications are invited for the Institute Merit-cum-Means Scholarship, Sports Scholarship, and Special Category Scholarships for the academic year 2025–26. Eligible students (CGPA ≥ 7.5 or family income criteria met) can submit applications online via the student portal by February 10, 2026. Required documents include income certificate, previous semester marksheet, and bonafide certificate. For details, refer to the scholarship section on the institute website.",
-                priority: "HIGH"
-            },
-            {
-                id: 7,
-                title: "WiFi Network Maintenance",
-                date: "December 28, 2025",
-                shortDescription: "Campus WiFi will undergo scheduled maintenance on January 2, 2026 (6:00 AM – 10:00 AM).",
-                fullDescription: "Scheduled maintenance notice: The institute-wide WiFi network (including hostels and academic areas) will be unavailable on January 2, 2026 from 6:00 AM to 10:00 AM for critical hardware upgrades and security patching. We regret the inconvenience and request users to plan their academic work accordingly. Internet services should resume fully by 10:30 AM.",
-                priority: "LOW"
-            },
-            {
-                id: 8,
-                title: "Guest Lecture: AI in Healthcare",
-                date: "December 26, 2025",
-                shortDescription: "Distinguished lecture by Dr. Sarah Chen on 'AI in Healthcare' scheduled for January 14, 2026.",
-                fullDescription: "Department of Computer Science & Engineering presents a special guest lecture on 'Artificial Intelligence in Healthcare: Opportunities and Ethical Challenges' by Dr. Sarah Chen (Principal AI Scientist, Stanford Medicine AI Lab) on January 14, 2026 at 3:00 PM in Auditorium A-1. The session is open to all students and faculty. Registration is not required, but early arrival is recommended as seats are limited.",
-                priority: "MEDIUM"
-            },
-            {
-                id: 9,
-                title: "Anti-Ragging Committee Notice",
-                date: "December 24, 2025",
-                shortDescription: "Strict action will be taken against any form of ragging – report incidents immediately.",
-                fullDescription: "This is a reminder from the Anti-Ragging Committee that the institute maintains a zero-tolerance policy towards ragging in any form. All students (especially freshers) are encouraged to report any incidents of ragging, harassment, or intimidation immediately via the 24×7 helpline (1800-XXX-XXXX), email (antiragging@institution.edu), or directly to any committee member. Strict disciplinary action, including expulsion, will be taken against offenders as per UGC regulations.",
-                priority: "HIGH"
-            },
-            {
-                id: 10,
-                title: "Winter Vacation Schedule",
-                date: "December 20, 2025",
-                shortDescription: "College will remain closed from December 25, 2025 to January 5, 2026 for winter vacation.",
-                fullDescription: "Winter vacation schedule: The institute will remain closed for students from December 25, 2025 to January 5, 2026 (both days inclusive). Academic activities will resume on January 6, 2026 (Tuesday) as per the regular timetable. Hostels will remain open during this period only for students who have prior permission from the Chief Warden. Wishing everyone a safe and joyful holiday season.",
-                priority: "LOW"
-            }
+        const API_BASE_URL = 'http://127.0.0.1:8000'; 
+        let allAnnouncements = []; // Stores full raw data
+        let filteredAnnouncements = []; // Stores filtered data
+        
+        // Match Backend VALID_CATEGORIES from announcements.py
+        const CATEGORIES = [
+            "Academic", "Examination", 
+            "Administrative", "Placement", "Clubs & Societies"
         ];
 
-        const CARDS_PER_PAGE = 6;
+        const CARDS_PER_PAGE = 3; // Reduced to 3
         let currentPage = 1;
-        const totalPages = Math.ceil(announcements.length / CARDS_PER_PAGE);
+        let totalPages = 1;
+        let currentFilter = { type: 'category', value: 'All' };
 
-        const priorityLabels = {
-            HIGH: "HIGH",
-            MEDIUM: "MEDIUM",
-            LOW: "LOW"
-        };
+        // --- Initialization ---
+        function initCategoryButtons() {
+            const container = document.getElementById('categoryFilters');
+            // Keep "All" button, append others
+            CATEGORIES.forEach(cat => {
+                const btn = document.createElement('button');
+                btn.className = 'filter-btn';
+                btn.innerText = cat;
+                btn.onclick = () => filterByCategory(cat);
+                container.appendChild(btn);
+            });
+        }
 
+        // --- Visual Effects ---
         function createEmbers() {
             const container = document.getElementById('floatingEmbers');
             for (let i = 0; i < 12; i++) {
@@ -994,82 +402,191 @@
             }
         }
 
+        // --- Data Fetching ---
+        async function fetchAnnouncements() {
+            try {
+                const response = await fetch(`${API_BASE_URL}/api/announcements`);
+                if (!response.ok) throw new Error("Failed to fetch");
+                const data = await response.json();
+                
+                allAnnouncements = data.map(item => {
+                    const score = item.ai_generated_relevance_score || 0;
+                    let scoreClass = "relevance-low";
+                    if (score >= 80) scoreClass = "relevance-high";
+                    else if (score >= 40) scoreClass = "relevance-med";
+
+                    const dateObj = new Date(item.upload_date);
+                    const formattedDate = dateObj.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+
+                    return {
+                        id: item.id,
+                        aiTitle: item.ai_generated_title || "Analysis Pending",
+                        adminTitle: item.admin_given_title || "Official Notice",
+                        category: item.ai_generated_category || "General",
+                        relevanceScore: score,
+                        scoreClass: scoreClass,
+                        tags: item.ai_generated_tags || [],
+                        aiSummary: item.ai_generated_descriptive_summary || item.ai_generated_short_summary || "Content analysis in progress...",
+                        deadline: item.extracted_deadline,
+                        date: formattedDate,
+                        filePath: item.file_paths && item.file_paths.length > 0 ? item.file_paths[0] : null
+                    };
+                });
+                
+                applyFilters();
+
+            } catch (error) {
+                console.error("Error:", error);
+                document.getElementById('announcementsGrid').innerHTML = `<div style="text-align: center; grid-column: 1/-1;">Connection severed.</div>`;
+            }
+        }
+
+        // --- Filtering Logic (SPA Behavior) ---
+        function filterByCategory(category) {
+            currentFilter = { type: 'category', value: category };
+            currentPage = 1;
+            updateFilterUI();
+            applyFilters();
+        }
+
+        function filterByTag(tag) {
+            currentFilter = { type: 'tag', value: tag };
+            currentPage = 1;
+            // Close modal if open
+            hideModal();
+            updateFilterUI();
+            applyFilters();
+        }
+
+        function clearFilters() {
+            filterByCategory('All');
+        }
+
+        function applyFilters() {
+            if (currentFilter.type === 'category' && currentFilter.value === 'All') {
+                filteredAnnouncements = [...allAnnouncements];
+            } else if (currentFilter.type === 'category') {
+                filteredAnnouncements = allAnnouncements.filter(item => item.category === currentFilter.value);
+            } else if (currentFilter.type === 'tag') {
+                filteredAnnouncements = allAnnouncements.filter(item => item.tags && item.tags.includes(currentFilter.value));
+            }
+
+            totalPages = Math.ceil(filteredAnnouncements.length / CARDS_PER_PAGE);
+            if (totalPages < 1) totalPages = 1;
+            renderAnnouncements();
+            renderPagination();
+        }
+
+        function updateFilterUI() {
+            // Update Nav Buttons
+            const buttons = document.querySelectorAll('.filter-btn');
+            buttons.forEach(btn => {
+                if (currentFilter.type === 'category' && btn.innerText === currentFilter.value) {
+                    btn.classList.add('active');
+                } else {
+                    btn.classList.remove('active');
+                }
+            });
+
+            // Update Active Filter Bar
+            const bar = document.getElementById('activeFilterBar');
+            const label = document.getElementById('activeFilterName');
+            
+            if (currentFilter.type === 'tag') {
+                bar.style.display = 'block';
+                label.innerText = `Tag: "${currentFilter.value}"`;
+            } else if (currentFilter.type === 'category' && currentFilter.value !== 'All') {
+                bar.style.display = 'none'; // Category is highlighted in nav
+            } else {
+                bar.style.display = 'none';
+            }
+        }
+
+        // --- Rendering ---
         function renderAnnouncements() {
             const grid = document.getElementById('announcementsGrid');
             grid.innerHTML = '';
+
             const start = (currentPage - 1) * CARDS_PER_PAGE;
             const end = start + CARDS_PER_PAGE;
-            const currentAnnouncements = announcements.slice(start, end);
+            const currentItems = filteredAnnouncements.slice(start, end);
 
-            currentAnnouncements.forEach((announcement, index) => {
+            if (currentItems.length === 0) {
+                 grid.innerHTML = `<div style="text-align: center; grid-column: 1/-1; color: var(--muted-foreground);">No announcements found for this filter.</div>`;
+                 return;
+            }
+
+            currentItems.forEach((a, index) => {
                 const card = document.createElement('article');
-                card.className = `announcement-card ${announcement.priority.toLowerCase()}`;
+                card.className = `announcement-card`; 
+                if(a.relevanceScore >= 80) card.style.borderLeftColor = "var(--decree)";
+                else if(a.relevanceScore >= 40) card.style.borderLeftColor = "var(--court-notice)";
+                else card.style.borderLeftColor = "var(--public-notice)";
+
                 card.style.animationDelay = `${index * 0.1}s`;
-                card.onclick = () => showModal(announcement);
+                // Add click listener but prevent tag clicks from bubbling up
+                card.addEventListener('click', (e) => {
+                    if (!e.target.closest('.tag-pill')) showModal(a);
+                });
+
+                // Generate Tags HTML with onclick
+                const tagsHtml = a.tags.slice(0, 3).map(t => 
+                    `<span class="tag-pill" onclick="filterByTag('${t}')">${t}</span>`
+                ).join('');
 
                 card.innerHTML = `
                     <div class="card-top-border"></div>
                     <div class="card-content">
                         <div class="card-header">
-                            <span class="priority-badge ${announcement.priority.toLowerCase()}">${priorityLabels[announcement.priority]}</span>
+                            <span class="relevance-badge ${a.scoreClass}">Relevance: ${a.relevanceScore}%</span>
                             <div class="card-date">
-                                <svg style="width:16px;height:16px;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
-                                </svg>
-                                <span>${announcement.date}</span>
+                                <svg style="width:14px;height:14px;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                                <span>${a.date}</span>
                             </div>
                         </div>
-                        <h3 class="card-title font-royal">${announcement.title}</h3>
-                        <p class="card-description">${announcement.shortDescription}</p>
+                        <div class="ai-marker"><svg style="width:12px;height:12px;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" /></svg>AI Generated Title</div>
+                        <h3 class="card-title font-royal">${a.aiTitle}</h3>
+                        <div class="admin-title-ref">Ref: ${a.adminTitle}</div>
+                        <div class="ai-marker" style="margin-top:8px; opacity:0.8;"><svg style="width:12px;height:12px;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>AI Summary</div>
+                        <p class="card-description">${a.aiSummary}</p>
+                        <div class="tags-container">${tagsHtml}</div>
                     </div>
-                    <div class="card-bottom-border"></div>
                 `;
                 grid.appendChild(card);
             });
         }
 
-        function renderPagination() {
-            const dotsContainer = document.getElementById('paginationDots');
-            dotsContainer.innerHTML = '';
-            for (let i = 1; i <= totalPages; i++) {
-                const dot = document.createElement('button');
-                dot.className = `pagination-dot ${i === currentPage ? 'active' : ''}`;
-                dot.onclick = () => goToPage(i);
-                dotsContainer.appendChild(dot);
-            }
-            document.getElementById('prevButton').disabled = currentPage === 1;
-            document.getElementById('nextButton').disabled = currentPage === totalPages;
-        }
-
-        function goToPage(page) {
-            if (page < 1 || page > totalPages) return;
-            currentPage = page;
-            renderAnnouncements();
-            renderPagination();
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-        }
-
-        function showModal(announcement) {
+        function showModal(a) {
             const modal = document.getElementById('modalOverlay');
             const content = document.getElementById('modalContent');
+            
+            const tagsHtml = a.tags.map(t => `<span class="tag-pill" onclick="filterByTag('${t}')">${t}</span>`).join('');
+            const viewDocHtml = a.filePath ? `<div style="margin-top:24px; text-align:center;"><a href="${API_BASE_URL}${a.filePath}" target="_blank" class="view-doc-btn">View Original Document</a></div>` : '';
+            const deadlineHtml = a.deadline ? `<span style="color:var(--decree); font-weight:600;">Due: ${a.deadline}</span> | ` : '';
+
             content.innerHTML = `
-                <div style="margin-bottom: 16px;">
-                    <span class="priority-badge ${announcement.priority.toLowerCase()}">${priorityLabels[announcement.priority]}</span>
+                <div class="modal-meta-row">
+                    <span class="relevance-badge ${a.scoreClass}">Relevance: ${a.relevanceScore}%</span>
+                    <span>${a.category}</span>
+                    <span>|</span>
+                    <span>${deadlineHtml} ${a.date}</span>
                 </div>
-                <h2 class="modal-title font-royal">${announcement.title}</h2>
-                <div style="display: flex; align-items: center; gap: 8px; color: var(--muted-foreground); margin-bottom: 24px;">
-                    <svg style="width: 16px; height: 16px;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
-                    </svg>
-                    <span style="font-size: 14px;">${announcement.date}</span>
-                </div>
+                <div class="ai-marker">✨ AI Generated Title</div>
+                <h2 class="modal-title font-royal">${a.aiTitle}</h2>
+                <div class="modal-admin-ref">Original Reference: "${a.adminTitle}"</div>
+                
+                <div class="modal-section-title">Detected Tags</div>
+                <div class="tags-container" style="margin-bottom: 24px;">${tagsHtml}</div>
+
                 <div class="modal-divider"></div>
-                <div class="modal-description">${announcement.fullDescription.replace(/\n/g, '<br>')}</div>
-                <div style="margin-top: 32px; display: flex; justify-content: center;">
-                    <div style="width: 64px; height: 64px; border-radius: 50%; background: rgba(184, 134, 11, 0.1); border: 2px solid rgba(184, 134, 11, 0.3); display: flex; align-items: center; justify-content: center;">
-                        <div style="width: 40px; height: 40px; border-radius: 50%; background: rgba(184, 134, 11, 0.2); border: 1px solid rgba(184, 134, 11, 0.4);"></div>
-                    </div>
+
+                <div class="modal-section-title">
+                     <svg style="width:16px;height:16px;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" /></svg>
+                     AI Generated Descriptive Summary
                 </div>
+                <div class="modal-description">${a.aiSummary}</div>
+                <div style="font-size:12px; color:var(--muted-foreground); text-align:center; font-style:italic;">* This summary was generated by an Artificial Intelligence model based on the uploaded document text.</div>
+                ${viewDocHtml}
             `;
             modal.classList.add('active');
             document.body.style.overflow = 'hidden';
@@ -1080,32 +597,36 @@
             document.body.style.overflow = '';
         }
 
-        document.getElementById('menuButton').onclick = () => {
-            document.getElementById('sidebar').classList.toggle('open');
-            document.getElementById('sidebarOverlay').classList.toggle('active');
-        };
+        function renderPagination() {
+            const dotsContainer = document.getElementById('paginationDots');
+            dotsContainer.innerHTML = '';
+            const maxDots = 5;
+            let startPage = Math.max(1, currentPage - Math.floor(maxDots / 2));
+            let endPage = Math.min(totalPages, startPage + maxDots - 1);
+            if (endPage - startPage + 1 < maxDots) startPage = Math.max(1, endPage - maxDots + 1);
 
-        document.getElementById('sidebarOverlay').onclick = () => {
-            document.getElementById('sidebar').classList.remove('open');
-            document.getElementById('sidebarOverlay').classList.remove('active');
-        };
+            for (let i = startPage; i <= endPage; i++) {
+                const dot = document.createElement('button');
+                dot.className = `pagination-dot ${i === currentPage ? 'active' : ''}`;
+                dot.onclick = () => { currentPage = i; renderAnnouncements(); renderPagination(); window.scrollTo({ top: 0, behavior: 'smooth' }); };
+                dotsContainer.appendChild(dot);
+            }
+            document.getElementById('prevButton').disabled = currentPage === 1;
+            document.getElementById('nextButton').disabled = currentPage === totalPages;
+        }
 
-        document.getElementById('prevButton').onclick = () => goToPage(currentPage - 1);
-        document.getElementById('nextButton').onclick = () => goToPage(currentPage + 1);
-
+        // --- Event Listeners ---
+        document.getElementById('prevButton').onclick = () => { if(currentPage > 1) { currentPage--; renderAnnouncements(); renderPagination(); window.scrollTo({top:0, behavior:'smooth'}); }};
+        document.getElementById('nextButton').onclick = () => { if(currentPage < totalPages) { currentPage++; renderAnnouncements(); renderPagination(); window.scrollTo({top:0, behavior:'smooth'}); }};
+        document.getElementById('menuButton').onclick = () => { document.getElementById('sidebar').classList.toggle('open'); document.getElementById('sidebarOverlay').classList.toggle('active'); };
+        document.getElementById('sidebarOverlay').onclick = () => { document.getElementById('sidebar').classList.remove('open'); document.getElementById('sidebarOverlay').classList.remove('active'); };
         document.getElementById('modalClose').onclick = hideModal;
-        document.getElementById('modalOverlay').onclick = (e) => {
-            if (e.target === document.getElementById('modalOverlay')) hideModal();
-        };
+        document.getElementById('modalOverlay').onclick = (e) => { if (e.target === document.getElementById('modalOverlay')) hideModal(); };
+        document.addEventListener('keydown', (e) => { if (e.key === 'Escape') hideModal(); });
 
-        document.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape') hideModal();
-        });
-
+        initCategoryButtons();
         createEmbers();
-        renderAnnouncements();
-        renderPagination();
+        fetchAnnouncements();
     </script>
 </body>
-
 </html>
