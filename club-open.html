@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CODE CRAFTERS - Club Details</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Lora:ital,wght@0,400;0,500;0,600;1,400&display=swap"
+        rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --background: hsl(35, 35%, 92%);
+            --foreground: hsl(20, 30%, 15%);
+            --card: hsl(38, 40%, 95%);
+            --primary: hsl(0, 65%, 30%);
+            --primary-foreground: hsl(40, 50%, 95%);
+            --muted: hsl(35, 30%, 85%);
+            --muted-foreground: hsl(20, 20%, 40%);
+            --gold: hsl(43, 75%, 45%);
+            --high: hsl(0, 70%, 35%);
+            --medium: hsl(35, 90%, 50%);
+            --low: hsl(145, 50%, 35%);
+            --sidebar: hsl(35, 30%, 90%);
+            --sidebar-foreground: hsl(20, 30%, 20%);
+            --border: hsl(35, 25%, 75%);
+        }
+
+        body {
+            font-family: 'Lora', Georgia, serif;
+            background-color: var(--background);
+            color: var(--foreground);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        h1,
+        h2,
+        h3,
+        .font-royal {
+            font-family: 'Cinzel', 'Times New Roman', serif;
+        }
+
+        .floating-embers {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .ember {
+            position: absolute;
+            bottom: -20px;
+            border-radius: 50%;
+            animation: float-ember linear infinite;
+        }
+
+        @keyframes float-ember {
+            0% {
+                transform: translateY(0) scale(0.4);
+                opacity: 0;
+            }
+
+            10% {
+                opacity: 0.7;
+            }
+
+            90% {
+                opacity: 0.4;
+            }
+
+            100% {
+                transform: translateY(-100vh) scale(1);
+                opacity: 0;
+            }
+        }
+
+        .ambient-glow {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(80px);
+        }
+
+        /* Navbar ──────────────────────────────────────────────── */
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 50;
+            background: rgba(245, 242, 233, 0.95);
+            backdrop-filter: blur(12px);
+            border-bottom: 2px solid var(--gold);
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+        }
+
+        .navbar-border {
+            height: 4px;
+            background: linear-gradient(90deg, var(--gold) 0%, hsl(38, 80%, 40%) 100%);
+        }
+
+        .navbar-content {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 13px 24px;
+            max-width: 1400px;
+            margin: 0 auto;
+            gap: 20px;
+        }
+
+        .nav-left {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            flex-shrink: 0;
+        }
+
+        .crown-icon {
+            width: 28px;
+            height: 28px;
+            color: var(--gold);
+            animation: torch-flicker 3s ease-in-out infinite;
+        }
+
+        @keyframes torch-flicker {
+
+            0%,
+            100% {
+                opacity: 1;
+                filter: brightness(1);
+            }
+
+            50% {
+                opacity: 0.9;
+                filter: brightness(1.1);
+            }
+        }
+
+        .nav-title {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--primary);
+            letter-spacing: 0.05em;
+            white-space: nowrap;
+        }
+
+        .nav-center {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 8px;
+            background: rgba(255, 255, 255, 0.25);
+            padding: 6px 20px;
+            border-radius: 8px;
+            border: 1px solid rgba(184, 134, 11, 0.12);
+        }
+
+        .nav-link {
+            padding: 8px 16px;
+            border-radius: 4px;
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--muted-foreground);
+            text-decoration: none;
+            transition: all 0.3s;
+        }
+
+        .nav-link:hover {
+            color: var(--primary);
+            background: var(--muted);
+        }
+
+        .nav-right {
+            flex-shrink: 0;
+        }
+
+        .nav-button {
+            padding: 8px 24px;
+            background: linear-gradient(135deg, var(--primary), hsl(0, 55%, 22%));
+            color: var(--primary-foreground);
+            font-family: 'Cinzel', serif;
+            font-size: 14px;
+            font-weight: 500;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            transition: all 0.3s;
+        }
+
+        .nav-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.2);
+        }
+
+        .menu-button {
+            width: 40px;
+            height: 40px;
+            background: var(--muted);
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            display: none !important;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+        }
+
+        .menu-button:hover {
+            background: var(--gold);
+        }
+
+        /* Sidebar ─────────────────────────────────────────────── */
+        .sidebar-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(4px);
+            z-index: 40;
+        }
+
+        .sidebar-overlay.active {
+            display: block;
+        }
+
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 68px;
+            bottom: 0;
+            width: 0;
+            background: var(--sidebar);
+            transition: width 0.3s ease-out;
+            overflow: hidden;
+            z-index: 50;
+            border-right: 1px solid rgba(184, 134, 11, 0.15);
+        }
+
+        .sidebar.open {
+            width: 240px;
+        }
+
+        @media (min-width:768px) {
+            .sidebar {
+                width: 72px;
+            }
+
+            .sidebar:hover {
+                width: 240px;
+            }
+        }
+
+        .sidebar-items {
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .sidebar-item {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 12px 16px;
+            border-radius: 4px;
+            color: var(--sidebar-foreground);
+            text-decoration: none;
+            transition: all 0.3s;
+            white-space: nowrap;
+        }
+
+        .sidebar-item:hover {
+            background: var(--muted);
+            color: var(--primary);
+        }
+
+        .sidebar-item.active {
+            background: linear-gradient(135deg, var(--primary), hsl(0, 55%, 22%));
+            color: var(--primary-foreground);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .sidebar-icon {
+            width: 20px;
+            height: 20px;
+            flex-shrink: 0;
+        }
+
+        .sidebar-label {
+            font-size: 14px;
+            font-weight: 500;
+            opacity: 0;
+            transform: translateX(-8px);
+            transition: all 0.3s;
+        }
+
+        .sidebar.open .sidebar-label,
+        .sidebar:hover .sidebar-label {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        .main-content {
+            padding-top: 76px;
+            margin-left: 0;
+            min-height: 100vh;
+        }
+
+        @media (min-width:768px) {
+            .main-content {
+                margin-left: 72px;
+            }
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 32px 16px;
+        }
+
+        @media (min-width:768px) {
+            .container {
+                padding: 48px 32px;
+            }
+        }
+
+        .page-title-section {
+            text-align: center;
+            margin-bottom: 48px;
+            position: relative;
+        }
+
+        .title-decoration {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 16px;
+            margin-bottom: 8px;
+        }
+
+        .scroll-icon {
+            width: 36px;
+            height: 36px;
+            color: var(--gold);
+            animation: float-gentle 5s ease-in-out infinite;
+        }
+
+        @keyframes float-gentle {
+
+            0%,
+            100% {
+                transform: translateY(0);
+            }
+
+            50% {
+                transform: translateY(-6px);
+            }
+        }
+
+        .page-title {
+            font-size: 2.8rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin: 0;
+            letter-spacing: 0.06em;
+        }
+
+        @media (min-width:768px) {
+            .page-title {
+                font-size: 3.4rem;
+            }
+
+            .scroll-icon {
+                width: 40px;
+                height: 40px;
+            }
+        }
+
+        .page-subtitle {
+            color: var(--muted-foreground);
+            font-size: 15px;
+            font-style: italic;
+        }
+
+        /* Club Banner */
+        .club-banner {
+            background: linear-gradient(135deg, var(--card), var(--muted));
+            border-radius: 8px;
+            padding: 32px;
+            margin-bottom: 40px;
+            box-shadow: 0 8px 32px rgba(20, 30, 15, 0.15);
+            border-left: 4px solid var(--gold);
+            text-align: center;
+        }
+
+        .club-logo {
+            font-size: 8rem;
+            margin-bottom: 16px;
+        }
+
+        .club-name {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 8px;
+        }
+
+        .club-short-desc {
+            font-size: 1.1rem;
+            color: var(--muted-foreground);
+            font-style: italic;
+            margin-bottom: 16px;
+        }
+
+        .club-tags {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .club-tag {
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            background: rgba(184, 134, 11, 0.15);
+            color: var(--gold);
+        }
+
+        /* Club Sections */
+        .club-section {
+            background: var(--card);
+            border-radius: 4px;
+            padding: 24px;
+            margin-bottom: 32px;
+            box-shadow: 0 4px 16px rgba(20, 30, 15, 0.1);
+        }
+
+        .section-title {
+            font-size: 1.8rem;
+            font-weight: 600;
+            color: var(--primary);
+            margin-bottom: 16px;
+        }
+
+        .club-full-desc {
+            font-size: 1rem;
+            line-height: 1.6;
+            color: var(--foreground);
+        }
+
+        .club-achievements ul,
+        .club-requirements ul {
+            list-style-type: disc;
+            padding-left: 24px;
+        }
+
+        .club-achievements li,
+        .club-requirements li {
+            font-size: 1rem;
+            margin-bottom: 8px;
+            color: var(--foreground);
+        }
+
+        .club-availability {
+            font-size: 1rem;
+            font-weight: 500;
+            color: var(--primary);
+        }
+
+        .club-coordinator {
+            font-size: 1rem;
+            color: var(--muted-foreground);
+            font-style: italic;
+            margin-bottom: 16px;
+        }
+
+        .club-contact {
+            font-size: 1rem;
+            color: var(--foreground);
+        }
+
+        .join-button {
+            display: block;
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, var(--primary), hsl(0, 55%, 22%));
+            color: var(--primary-foreground);
+            font-family: 'Cinzel', serif;
+            font-size: 1.1rem;
+            font-weight: 500;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            transition: all 0.3s;
+            text-align: center;
+            text-decoration: none;
+        }
+
+        .join-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.2);
+        }
+
+        .no-club {
+            text-align: center;
+            color: var(--muted-foreground);
+            padding: 48px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="floating-embers" id="floatingEmbers">
+        <div class="ambient-glow" style="top:0;left:15%;width:384px;height:384px;background:rgba(184,134,11,0.05);">
+        </div>
+        <div class="ambient-glow" style="top:25%;right:10%;width:320px;height:320px;background:rgba(180,130,50,0.05);">
+        </div>
+        <div class="ambient-glow" style="bottom:33%;left:5%;width:288px;height:288px;background:rgba(139,69,69,0.05);">
+        </div>
+    </div>
+
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="navbar-border"></div>
+        <div class="navbar-content">
+            <div class="nav-left">
+                <button class="menu-button" id="menuButton">
+                    <svg class="icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M4 6h16M4 12h16M4 18h16" />
+                    </svg>
+                </button>
+                <div style="display:flex;align-items:center;gap:12px;">
+                    <svg class="crown-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M5 3l1.5 9h11L19 3M12 3v9m-7 9h14a2 2 0 002-2v-1a2 2 0 00-2-2H5a2 2 0 00-2 2v1a2 2 0 002 2z" />
+                    </svg>
+                    <h1 class="nav-title">Code Crafters</h1>
+                </div>
+            </div>
+
+            <div class="nav-right">
+                <button class="nav-button">Login</button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-items">
+            <a href="Announcement.html" class="sidebar-item">
+                <svg class="sidebar-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+                </svg>
+                <span class="sidebar-label">Announcement</span>
+            </a>
+            <a href="Attendance.html" class="sidebar-item">
+                <svg class="sidebar-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+                </svg>
+                <span class="sidebar-label">Attendance</span>
+            </a>
+            <a href="Assignments.html" class="sidebar-item">
+                <svg class="sidebar-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                </svg>
+                <span class="sidebar-label">Assignments</span>
+            </a>
+            <a href="Clubs.html" class="sidebar-item active">
+                <svg class="sidebar-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
+                </svg>
+                <span class="sidebar-label">Clubs & Committees</span>
+            </a>
+            <a href="results.html" class="sidebar-item">
+                <svg class="sidebar-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z" />
+                </svg>
+                <span class="sidebar-label">Exam Results</span>
+            </a>
+            <a href="help.html" class="sidebar-item">
+                <svg class="sidebar-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+                <span class="sidebar-label">Help</span>
+            </a>
+        </div>
+    </aside>
+
+    <main class="main-content">
+        <div class="container">
+            <div class="page-title-section">
+                <div class="title-decoration">
+                    <svg class="scroll-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+                    </svg>
+                    <h1 class="page-title font-royal" id="clubNameTitle">Club Details</h1>
+                    <svg class="scroll-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"
+                        style="transform: scaleX(-1);">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+                    </svg>
+                </div>
+                <p class="page-subtitle">Explore the club and join if interested</p>
+            </div>
+
+            <div id="clubBanner" class="club-banner">
+                <div class="club-logo" id="clubLogo"></div>
+                <h2 class="club-name font-royal" id="clubName"></h2>
+                <p class="club-short-desc" id="clubShortDesc"></p>
+                <div class="club-tags" id="clubTags"></div>
+            </div>
+
+            <div class="club-section">
+                <h3 class="section-title">Full Description</h3>
+                <p class="club-full-desc" id="clubFullDesc"></p>
+            </div>
+
+            <div class="club-section">
+                <h3 class="section-title">Achievements</h3>
+                <div class="club-achievements" id="clubAchievements"></div>
+            </div>
+
+            <div class="club-section">
+                <h3 class="section-title">Requirements</h3>
+                <div class="club-requirements" id="clubRequirements"></div>
+            </div>
+
+            <div class="club-section">
+                <h3 class="section-title">Membership Availability</h3>
+                <p class="club-availability" id="clubAvailability"></p>
+            </div>
+
+            <div class="club-section">
+                <h3 class="section-title">Contact Information</h3>
+                <p class="club-coordinator" id="clubCoordinator"></p>
+                <p class="club-contact" id="clubContact"></p>
+                <p class="club-members" id="clubMembers"></p>
+            </div>
+
+            <a href="#" class="join-button" id="joinButton">Express Interest / Join Club</a>
+
+            <div id="noClub" class="no-club" style="display: none;">
+                <h2>No club found</h2>
+                <p>Please go back to the clubs list and select a club.</p>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        const clubsData = [
+            { id: 1, name: "CC Club", category: "technical", icon: "💻", shortDescription: "Competitive programming & software development community", fullDescription: "The CC Club is dedicated to fostering a passion for coding and problem-solving among students. We organize regular coding contests, workshops on advanced algorithms, and collaborative software projects. Members get access to exclusive resources, mentorship from alumni, and opportunities to participate in national-level hackathons.", achievements: ["Won 1st place in National Coding Championship 2025", "Organized 5+ hackathons with 500+ participants", "Members placed in top tech companies like Google and Microsoft"], requirements: ["Basic programming knowledge", "Enthusiasm for problem-solving", "Active participation in events"], available: true, tags: ["Coding", "Algorithms", "Software Dev"], coordinator: "Dr. Sarah Johnson", contact: "codex@college.edu", members: 142 },
+            { id: 2, name: "Darpan", category: "cultural", icon: "🎭", shortDescription: "Theatre, street plays & dramatic performances", fullDescription: "Darpan is the dramatic society that brings stories to life through theatre and street plays. We focus on scriptwriting, acting, and stage management. Our performances address social issues and entertain the campus community.", achievements: ["Best Play Award at Inter-College Fest 2024", "Performed at National Theatre Festival", "Collaborated with professional actors for workshops"], requirements: ["Interest in acting or directing", "Commitment to rehearsals", "Creativity"], available: true, tags: ["Theatre", "Drama", "Performance"], coordinator: "Prof. Michael Chen", contact: "drama@college.edu", members: 98 },
+            // Add similar extended data for other clubs
+            { id: 3, name: "Robotics Club", category: "technical", icon: "🤖", shortDescription: "Robotics & embedded systems enthusiasts", fullDescription: "Explore robotics with hands-on projects involving AI, sensors, and automation. We build robots for competitions and real-world applications.", achievements: ["1st in RoboWars 2025", "Published 2 papers on AI robotics"], requirements: ["Basic electronics knowledge", "Team player"], available: false, tags: ["Robotics", "AI", "Embedded"], coordinator: "Dr. Rajesh Kumar", contact: "robotics@college.edu", members: 87 },
+            { id: 4, name: "E-Cell", category: "committee", icon: "💼", shortDescription: "Entrepreneurship cell & startup incubation", fullDescription: "E-Cell supports aspiring entrepreneurs with incubation, funding pitches, and networking events.", achievements: ["Incubated 10 startups", "Won Startup Grant 2024"], requirements: ["Business idea", "Dedication"], available: true, tags: ["Entrepreneurship", "Startups"], coordinator: "Prof. Ananya Roy", contact: "ecell@college.edu", members: 165 },
+            { id: 5, name: "Western Dance Club", category: "cultural", icon: "🕺", shortDescription: "Dance performances – classical to contemporary", fullDescription: "Join us for dance practices and performances in various styles.", achievements: ["Best Dance Group at Fest 2025"], requirements: ["Dance experience preferred"], available: true, tags: ["Dance", "Performance"], coordinator: "Ms. Priya Sharma", contact: "dance@college.edu", members: 74 },
+            { id: 6, name: "IEEE Student Branch", category: "technical", icon: "⚡", shortDescription: "Electrical, electronics & computer engineering society", fullDescription: "IEEE branch for engineering students with seminars and projects.", achievements: ["Hosted International Conference"], requirements: ["Engineering student"], available: true, tags: ["Engineering", "Electronics"], coordinator: "Dr. Vikram Singh", contact: "ieee@college.edu", members: 112 },
+            { id: 7, name: "Sports Council", category: "sports", icon: "🏆", shortDescription: "Organizes inter-college & intra-college sports events", fullDescription: "Manage and participate in sports events across campus.", achievements: ["Champions in Inter-College Cricket"], requirements: ["Sports enthusiasm"], available: false, tags: ["Sports", "Events"], coordinator: "Coach Rahul Verma", contact: "sports@college.edu", members: 230 },
+            { id: 8, name: "Literary Circle", category: "academic", icon: "📖", shortDescription: "Debates, poetry, creative writing & quizzes", fullDescription: "Engage in literary activities and competitions.", achievements: ["Won National Debate Competition"], requirements: ["Good communication skills"], available: true, tags: ["Literature", "Debate"], coordinator: "Dr. Neha Kapoor", contact: "literary@college.edu", members: 71 },
+            { id: 9, name: "MHM Club", category: "cultural", icon: "📸", shortDescription: "Capturing moments – photography & videography", fullDescription: "Learn and practice photography and videography skills.", achievements: ["Exhibited at Art Fest 2025"], requirements: ["Interest in media"], available: true, tags: ["Photography", "Videography"], coordinator: "Mr. Aryan Malhotra", contact: "photo@college.edu", members: 95 },
+            { id: 10, name: "ACM Student Chapter", category: "technical", icon: "🖥️", shortDescription: "Association for Computing Machinery chapter", fullDescription: "ACM chapter for computing enthusiasts with events and certifications.", achievements: ["Best Chapter Award 2024"], requirements: ["CS background"], available: true, tags: ["Computing", "ACM"], coordinator: "Prof. Sameer Khan", contact: "acm@college.edu", members: 103 }
+        ];
+
+        function createEmbers() {
+            const c = document.getElementById('floatingEmbers');
+            for (let i = 0; i < 12; i++) {
+                const em = document.createElement('div');
+                em.className = 'ember';
+                const sz = Math.random() * 6 + 3;
+                em.style.left = `${Math.random() * 100}vw`;
+                em.style.width = em.style.height = sz + 'px';
+                em.style.background = `radial-gradient(circle, hsla(35,100%,60%,0.8), hsla(30,100%,50%,0.4))`;
+                em.style.boxShadow = `0 0 ${sz * 2}px hsla(35,100%,60%,0.3)`;
+                em.style.animationDuration = (Math.random() * 20 + 25) + 's';
+                em.style.animationDelay = (Math.random() * -20) + 's';
+                c.appendChild(em);
+            }
+        }
+
+        function getClubId() {
+            const params = new URLSearchParams(window.location.search);
+            return parseInt(params.get('id'));
+        }
+
+        function renderClub(club) {
+            if (!club) {
+                document.getElementById('noClub').style.display = 'block';
+                return;
+            }
+
+            document.getElementById('clubNameTitle').textContent = club.name + ' Details';
+            document.getElementById('clubLogo').textContent = club.icon;
+            document.getElementById('clubName').textContent = club.name;
+            document.getElementById('clubShortDesc').textContent = club.shortDescription;
+            document.getElementById('clubFullDesc').textContent = club.fullDescription;
+
+            const tagsContainer = document.getElementById('clubTags');
+            club.tags.forEach(tag => {
+                const tagEl = document.createElement('span');
+                tagEl.className = 'club-tag';
+                tagEl.textContent = tag;
+                tagsContainer.appendChild(tagEl);
+            });
+
+            const achievementsContainer = document.getElementById('clubAchievements');
+            const achUl = document.createElement('ul');
+            club.achievements.forEach(ach => {
+                const li = document.createElement('li');
+                li.textContent = ach;
+                achUl.appendChild(li);
+            });
+            achievementsContainer.appendChild(achUl);
+
+            const requirementsContainer = document.getElementById('clubRequirements');
+            const reqUl = document.createElement('ul');
+            club.requirements.forEach(req => {
+                const li = document.createElement('li');
+                li.textContent = req;
+                reqUl.appendChild(li);
+            });
+            requirementsContainer.appendChild(reqUl);
+
+            document.getElementById('clubAvailability').textContent = club.available ? 'Open for new members' : 'Not accepting new members currently';
+
+            document.getElementById('clubCoordinator').textContent = `Coordinator: ${club.coordinator}`;
+            document.getElementById('clubContact').textContent = `Contact: ${club.contact}`;
+            document.getElementById('clubMembers').textContent = `Members: ${club.members}`;
+
+            const joinBtn = document.getElementById('joinButton');
+            if (!club.available) {
+                joinBtn.style.pointerEvents = 'none';
+                joinBtn.style.opacity = '0.5';
+                joinBtn.textContent = 'Membership Closed';
+            }
+        }
+
+        // Event Listeners ─────────────────────────────────────
+        document.getElementById('menuButton').onclick = () => {
+            document.getElementById('sidebar').classList.toggle('open');
+            document.getElementById('sidebarOverlay').classList.toggle('active');
+        };
+
+        document.getElementById('sidebarOverlay').onclick = () => {
+            document.getElementById('sidebar').classList.remove('open');
+            document.getElementById('sidebarOverlay').classList.remove('active');
+        };
+
+        // Init
+        createEmbers();
+        const id = getClubId();
+        const club = clubsData.find(c => c.id === id);
+        renderClub(club);
+    </script>
+</body>
+
+</html>
