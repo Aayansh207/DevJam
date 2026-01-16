@@ -23,7 +23,7 @@ class ClubUpdateSchema(BaseModel):
 class RecommendRequest(BaseModel):
     interests: str
     department: Optional[str] = "General"
-    year: Optional[str] = "1st Year"
+    year: Optional[str] = "Current"
 
 class ClubRecItem(BaseModel):
     id: str
@@ -111,6 +111,7 @@ def update_club_logic(clubs_file, club_id, payload: ClubUpdateSchema, current_us
 
     club = clubs_data[club_idx]
 
+    # Permission check: Only coordinators or professors can update
     if user_reg_no not in club.get("coordinators", []) and current_user.get("role") != "professor":
         raise HTTPException(status_code=403, detail="Access Denied: Only coordinators can update club details.")
 
@@ -146,29 +147,42 @@ def recommend_clubs_ai(clubs_file, request: RecommendRequest):
     with open(clubs_file, "r") as f:
         clubs_data = json.load(f)
 
+    # 1. Prepare minimal club data to save token context
     club_summaries = []
     for c in clubs_data:
         club_summaries.append({
             "id": c["id"],
             "name": c["name"],
             "tags": c.get("tags", []),
-            "description": c.get("full_description", ""),
+            "description": c.get("short_description", "") + " " + c.get("full_description", "")[:100],
             "category": c.get("category", "")
         })
 
+    # 2. Enhanced Prompt Engineering
     prompt_text = f"""
-    You are a university counselor AI. 
-    Match the student profile to the available clubs.
+    You are 'Campus Chanakya', a wise and insightful university student advisor. 
+    Your goal is to connect students with communities where they will thrive.
     
-    Student:
-    - Interests: {request.interests}
-    - Department: {request.department}
-    - Year: {request.year}
+    Student Profile:
+    - User's Interests/Query: "{request.interests}"
+    - Department: "{request.department}"
+    - Year: "{request.year}"
 
-    Clubs:
+    Available Clubs List:
     {json.dumps(club_summaries)}
 
-    Identify the top 3 matches.
+    Task:
+    1. Analyze the student's input and identifying keywords.
+    2. Select the top 3 clubs that best align with their profile.
+    3. If the input is vague (e.g., "I like fun"), infer general social clubs (Cultural/Sports).
+    4. Provide a 'match_score' (0-100) based on relevance.
+    5. Write a 'reason' for each. The reason MUST be conversational, encouraging, and specific. 
+       - Address the student directly (e.g., "Since you enjoy debate...").
+       - Explain *why* this club fits their specific query.
+       - Keep the reason under 2 sentences.
+
+    Output Schema (JSON):
+    Provide a list of objects with 'id', 'match_score', and 'reason'.
     """
 
     client = genai.Client(api_key=api_key)
@@ -184,24 +198,27 @@ def recommend_clubs_ai(clubs_file, request: RecommendRequest):
         )
         
         if not response.parsed:
-            print(f"AI Safety Block or Empty Response: {response.text}")
-            raise HTTPException(status_code=500, detail="AI returned no recommendations.")
+            # Fallback if AI refuses to answer or returns empty
+            return []
 
         recommendations = response.parsed.recommendations
         
+        # 3. Merge AI results with full Club Data
         final_results = []
         for rec in recommendations:
             original_club = next((c for c in clubs_data if c["id"] == rec.id), None)
             if original_club:
-                final_results.append({
-                    **original_club,
-                    "ai_match_score": rec.match_score,
-                    "ai_reason": rec.reason
-                })
+                # Add AI metadata to the club object for frontend display
+                result_obj = original_club.copy()
+                result_obj["ai_match_score"] = rec.match_score
+                result_obj["ai_reason"] = rec.reason
+                final_results.append(result_obj)
         
+        # Sort by match score
         final_results.sort(key=lambda x: x.get("ai_match_score", 0), reverse=True)
         return final_results
 
     except Exception as e:
         print(f"AI Generation Error: {str(e)}")
-        raise HTTPException(status_code=500, detail=f"Failed to generate recommendations: {str(e)}")
+        # Return empty list gracefully so frontend doesn't crash
+        return []
