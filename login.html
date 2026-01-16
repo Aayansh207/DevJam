@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CODE CRAFTERS - Elite Portal</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Lora:ital,wght@0,400;0,600;1,400&family=Inter:wght@300;400;600&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --background: #0f0c08;
+            /* Deep Obsidian */
+            --card-bg: rgba(26, 22, 18, 0.9);
+            --primary: hsl(38, 80%, 55%);
+            /* Gold */
+            --primary-dark: hsl(38, 90%, 35%);
+            --accent: hsl(0, 65%, 45%);
+            /* Crimson */
+            --text-main: #e5e0d8;
+            --text-muted: #a09586;
+            --border-gold: rgba(184, 134, 11, 0.3);
+            --glow: 0 0 15px rgba(184, 134, 11, 0.2);
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--background);
+            /* Soft radial gradient to look like a dimly lit study */
+            background-image: radial-gradient(circle at center, #1a1510 0%, #0a0806 100%);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Ambient Background Graphics */
+        .vignette {
+            position: fixed;
+            inset: 0;
+            background: radial-gradient(circle, transparent 20%, black 120%);
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        .floating-embers {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: -2;
+        }
+
+        .ember {
+            position: absolute;
+            bottom: -30px;
+            border-radius: 50%;
+            background: var(--primary);
+            filter: blur(1px);
+            animation: float-ember linear infinite;
+        }
+
+        @keyframes float-ember {
+            0% {
+                transform: translateY(0) rotate(0deg);
+                opacity: 0;
+            }
+
+            20% {
+                opacity: 0.6;
+            }
+
+            100% {
+                transform: translateY(-110vh) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        /* Login Card */
+        .login-card {
+            width: 100%;
+            max-width: 440px;
+            padding: 50px 40px;
+            background: var(--card-bg);
+            border: 1px solid var(--border-gold);
+            border-radius: 4px;
+            /* Sharper corners for a prestigious look */
+            position: relative;
+            backdrop-filter: blur(12px);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5), var(--glow);
+            text-align: center;
+            animation: card-entrance 1.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+        }
+
+        @keyframes card-entrance {
+            from {
+                opacity: 0;
+                transform: scale(0.95) translateY(30px);
+                filter: blur(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+                filter: blur(0);
+            }
+        }
+
+        /* Decorative Corners */
+        .login-card::before,
+        .login-card::after {
+            content: "";
+            position: absolute;
+            width: 30px;
+            height: 30px;
+            border: 2px solid var(--primary);
+        }
+
+        .login-card::before {
+            top: 10px;
+            left: 10px;
+            border-right: 0;
+            border-bottom: 0;
+        }
+
+        .login-card::after {
+            bottom: 10px;
+            right: 10px;
+            border-left: 0;
+            border-top: 0;
+        }
+
+        /* Header Branding */
+        .logo-box {
+            margin-bottom: 35px;
+        }
+
+        .crown-glow {
+            font-size: 3rem;
+            color: var(--primary);
+            text-shadow: 0 0 20px rgba(184, 134, 11, 0.6);
+            margin-bottom: 15px;
+            display: inline-block;
+            animation: pulse-glow 3s ease-in-out infinite;
+        }
+
+        @keyframes pulse-glow {
+
+            0%,
+            100% {
+                transform: scale(1);
+                filter: brightness(1);
+            }
+
+            50% {
+                transform: scale(1.05);
+                filter: brightness(1.3);
+            }
+        }
+
+        .title {
+            font-family: 'Cinzel', serif;
+            font-size: 2.2rem;
+            letter-spacing: 3px;
+            background: linear-gradient(to bottom, #fff, var(--primary));
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .subtitle {
+            font-family: 'Lora', serif;
+            color: var(--text-muted);
+            font-style: italic;
+            font-size: 0.9rem;
+            margin-top: 5px;
+        }
+
+        /* Forms */
+        .form-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+
+        label {
+            display: block;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            color: var(--primary);
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .input-container {
+            position: relative;
+        }
+
+        input {
+            width: 100%;
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 14px 16px;
+            color: white;
+            font-family: 'Inter', sans-serif;
+            border-radius: 4px;
+            transition: all 0.3s;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: var(--primary);
+            background: rgba(0, 0, 0, 0.5);
+            box-shadow: 0 0 10px rgba(184, 134, 11, 0.2);
+        }
+
+        .toggle-password {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            cursor: pointer;
+            background: none;
+            border: none;
+        }
+
+        /* Action Buttons */
+        .btn-submit {
+            width: 100%;
+            padding: 16px;
+            background: var(--primary);
+            color: #000;
+            border: none;
+            font-family: 'Cinzel', serif;
+            font-weight: 700;
+            font-size: 1rem;
+            cursor: pointer;
+            border-radius: 4px;
+            margin-top: 10px;
+            position: relative;
+            overflow: hidden;
+            transition: 0.3s;
+        }
+
+        /* Shimmer Effect */
+        .btn-submit::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(45deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+            transform: rotate(45deg);
+            transition: 0.5s;
+        }
+
+        .btn-submit:hover::after {
+            left: 100%;
+        }
+
+        .btn-submit:hover {
+            background: #fff;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(184, 134, 11, 0.4);
+        }
+
+        .footer-links {
+            margin-top: 25px;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        .footer-links a {
+            color: var(--primary);
+            text-decoration: none;
+            transition: 0.3s;
+        }
+
+        .footer-links a:hover {
+            color: white;
+            text-decoration: underline;
+        }
+
+        /* Error Shake Animation */
+        .shake {
+            animation: shake 0.4s ease-in-out;
+        }
+
+        @keyframes shake {
+
+            0%,
+            100% {
+                transform: translateX(0);
+            }
+
+            25% {
+                transform: translateX(-10px);
+            }
+
+            75% {
+                transform: translateX(10px);
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="vignette"></div>
+    <div class="floating-embers" id="emberContainer"></div>
+
+    <div class="login-card" id="card">
+        <div class="logo-box">
+            <div class="crown-glow">
+                <i class="fa-solid fa-scroll"></i>
+            </div>
+            <h1 class="title">CAMPUS CHANAKYA</h1>
+            <p class="subtitle">Secure Academic Gateway</p>
+        </div>
+
+        <form id="authForm">
+            <div class="form-group">
+                <label for="username">LOGIN ID</label>
+                <div class="input-container">
+                    <input type="text" id="username" placeholder="e.g.Aayush.2025334@cky-s" required>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="password">Password</label>
+                <div class="input-container">
+                    <input type="password" id="password" placeholder="*********" required>
+                    <button type="button" class="toggle-password" id="eyeBtn">
+                        <i class="fa-solid fa-eye"></i>
+                    </button>
+                </div>
+            </div>
+
+            <button type="submit" class="btn-submit">Initialize Portal</button>
+        </form>
+
+        <div class="footer-links">
+            <p><a href="#">Forgot id?</a></p>
+        </div>
+    </div>
+
+    <script>
+        // Generate Dynamic Embers
+        const container = document.getElementById('emberContainer');
+        const emberCount = 20;
+
+        for (let i = 0; i < emberCount; i++) {
+            const ember = document.createElement('div');
+            ember.className = 'ember';
+
+            const size = Math.random() * 4 + 2;
+            const left = Math.random() * 100;
+            const duration = Math.random() * 15 + 10;
+            const delay = Math.random() * 20;
+
+            ember.style.width = `${size}px`;
+            ember.style.height = `${size}px`;
+            ember.style.left = `${left}vw`;
+            ember.style.animationDuration = `${duration}s`;
+            ember.style.animationDelay = `-${delay}s`;
+            ember.style.opacity = Math.random();
+
+            container.appendChild(ember);
+        }
+
+        // Toggle Password Visibility
+        const passwordInput = document.getElementById('password');
+        const eyeBtn = document.getElementById('eyeBtn');
+
+        eyeBtn.addEventListener('click', () => {
+            const isSecret = passwordInput.type === 'password';
+            passwordInput.type = isSecret ? 'text' : 'password';
+            eyeBtn.innerHTML = isSecret ? '<i class="fa-solid fa-eye-slash"></i>' : '<i class="fa-solid fa-eye"></i>';
+        });
+
+        // Form Submission Animation
+        const form = document.getElementById('authForm');
+        const card = document.getElementById('card');
+
+        form.addEventListener('submit', (e) => {
+            e.preventDefault();
+
+            // Simulation of validation
+            const btn = form.querySelector('.btn-submit');
+            btn.innerText = "VERIFYING...";
+            btn.style.opacity = "0.7";
+
+            setTimeout(() => {
+                // Shake if "invalid" (simulated)
+                card.classList.add('shake');
+                btn.innerText = "INITIALIZE PORTAL";
+                btn.style.opacity = "1";
+
+                setTimeout(() => card.classList.remove('shake'), 500);
+                alert("Identity confirmed. Welcome to the Inner Circle.");
+            }, 1500);
+        });
+    </script>
+</body>
+
+</html>
