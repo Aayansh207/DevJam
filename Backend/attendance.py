@@ -186,7 +186,7 @@ def get_ai_advice(conn: sqlite3.Connection, user: sqlite3.Row, query: str) -> st
     Task: Advise the student based on their attendance. 
     - Warning if attendance < 75%.
     - If asking to bunk, calculate impact.
-    - Keep it under 100 words.
+    - Keep it under 70 words.
     - Tone: Helpful but strict about academic discipline.
     - The reply should be in HTML format which can be sirectly printed on the screen and hence get proper bold text and etc.
     - The text should be like a chanakya is advising and the last line should always be Chanakya advises : "The advise"
