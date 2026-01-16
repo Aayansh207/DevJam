@@ -166,10 +166,16 @@ def calculate_attendance_stats(conn: sqlite3.Connection, user: sqlite3.Row) -> L
     return stats
 
 def get_ai_advice(conn: sqlite3.Connection, user: sqlite3.Row, query: str) -> str:
-    """Generates advice using the NEW Google GenAI SDK."""
+    """Generates advice using the Google GenAI SDK."""
     stats = calculate_attendance_stats(conn, user)
     timetable = fetch_student_timetable(conn, user)
     
+    # 1. Check API Key explicitly before crashing
+    api_key = os.getenv("GEMINI_API_KEY")
+    if not api_key:
+        print("❌ CRITICAL ERROR: 'GEMINI_API_KEY' not found. Check your .env file.")
+        return "Chanakya is currently offline. (System Error: API Key Missing)"
+
     prompt = f"""
     Role: You are 'Campus Chanakya', a smart university advisor.
     User: {user['name']}
@@ -177,22 +183,30 @@ def get_ai_advice(conn: sqlite3.Connection, user: sqlite3.Row, query: str) -> st
     Attendance Stats: {stats}
     Timetable: {timetable}
     
-    Task: Advise the student. 
+    Task: Advise the student based on their attendance. 
     - Warning if attendance < 75%.
     - If asking to bunk, calculate impact.
     - Keep it under 100 words.
+    - Tone: Helpful but strict about academic discipline.
+    - The reply should be in HTML format which can be sirectly printed on the screen and hence get proper bold text and etc.
+    - The text should be like a chanakya is advising and the last line should always be Chanakya advises : "The advise"
     """
     
     try:
-        client = genai.Client(api_key=os.getenv("GEMINI_API_KEY"))
+        # 2. Initialize Client
+        client = genai.Client(api_key=api_key)
+        
         response = client.models.generate_content(
-            model='gemini-3-flash-preview',
+            model='gemini-3-flash-preview', 
             contents=prompt
         )
         return response.text
+        
     except Exception as e:
+        # Log the full error to your terminal so you can see it
+        print(f"❌ AI Generation Error: {str(e)}")
         return f"Chanakya is offline. Error: {str(e)}"
-
+    
 def fetch_attendance_history(conn: sqlite3.Connection, user: sqlite3.Row, subject_filter: Optional[str] = None) -> List[Dict]:
     """
     Fetches attendance logs, optionally filtered by a specific subject.
