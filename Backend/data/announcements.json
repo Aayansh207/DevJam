@@ -31,7 +31,7 @@
             "Scholarship",
             "NSP"
         ],
-        "ai_generated_relevance_score": 95,
+        "ai_generated_relevance_score": 65,
         "extracted_deadline": null,
         "active": true,
         "upload_date": "2026-01-15",
@@ -51,7 +51,7 @@
             "Discipline",
             "Expulsion"
         ],
-        "ai_generated_relevance_score": 95,
+        "ai_generated_relevance_score": 30,
         "extracted_deadline": null,
         "active": true,
         "upload_date": "2026-01-14",
@@ -71,7 +71,7 @@
             "B.Tech",
             "Subject Allotment"
         ],
-        "ai_generated_relevance_score": 95,
+        "ai_generated_relevance_score": 100,
         "extracted_deadline": null,
         "active": true,
         "upload_date": "2026-01-16",
