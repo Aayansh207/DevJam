@@ -53,6 +53,7 @@
             font-family: 'Cinzel', 'Times New Roman', serif;
         }
 
+        /* ─── Floating Embers Effect ─── */
         .floating-embers {
             position: fixed;
             inset: 0;
@@ -94,7 +95,7 @@
             filter: blur(80px);
         }
 
-        /* Navbar */
+        /* ─── Navbar ─── */
         .navbar {
             position: fixed;
             top: 0;
@@ -105,19 +106,16 @@
             backdrop-filter: blur(12px);
             border-bottom: 2px solid var(--gold);
             box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
-        }
-
-        .navbar-border {
-            height: 4px;
-            background: linear-gradient(90deg, var(--gold) 0%, hsl(38, 80%, 40%) 100%);
+            height: 70px;
         }
 
         .navbar-content {
             display: flex;
             align-items: center;
             justify-content: space-between;
-            padding: 13px 24px;
+            padding: 0 24px;
             max-width: 1400px;
+            height: 100%;
             margin: 0 auto;
             gap: 20px;
         }
@@ -135,26 +133,63 @@
             animation: torch-flicker 3s ease-in-out infinite;
         }
 
-        @keyframes torch-flicker {
-
-            0%,
-            100% {
-                opacity: 1;
-                filter: brightness(1);
-            }
-
-            50% {
-                opacity: 0.9;
-                filter: brightness(1.1);
-            }
-        }
-
         .nav-title {
             font-size: 20px;
             font-weight: 700;
             color: var(--primary);
             letter-spacing: 0.05em;
             white-space: nowrap;
+        }
+
+        .nav-stats {
+            display: flex;
+            align-items: center;
+            gap: 24px;
+            margin-left: auto;
+            margin-right: 24px;
+            padding-right: 24px;
+            border-right: 1px solid rgba(184, 134, 11, 0.3);
+            height: 40px;
+        }
+
+        @media (max-width: 900px) {
+            .nav-stats {
+                display: none;
+            }
+        }
+
+        .stat-box {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            line-height: 1.1;
+        }
+
+        .stat-label {
+            font-size: 0.65rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--muted-foreground);
+            font-weight: 600;
+        }
+
+        .stat-value {
+            font-family: 'Cinzel', serif;
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--foreground);
+        }
+
+        .stat-value.safe {
+            color: var(--low);
+        }
+
+        .stat-value.warning {
+            color: var(--gold);
+        }
+
+        .stat-value.danger {
+            color: var(--high);
         }
 
         .nav-button {
@@ -183,12 +218,19 @@
             border: none;
             border-radius: 4px;
             cursor: pointer;
-            display: none;
+            display: flex;
             align-items: center;
             justify-content: center;
+            color: var(--foreground);
         }
 
-        /* Sidebar */
+        @media (min-width: 768px) {
+            .menu-button {
+                display: none;
+            }
+        }
+
+        /* ─── Sidebar ─── */
         .sidebar-overlay {
             display: none;
             position: fixed;
@@ -205,7 +247,7 @@
         .sidebar {
             position: fixed;
             left: 0;
-            top: 68px;
+            top: 70px;
             bottom: 0;
             width: 0;
             background: var(--sidebar);
@@ -279,10 +321,12 @@
             transform: translateX(0);
         }
 
+        /* ─── Main Content ─── */
         .main-content {
             padding-top: 76px;
             margin-left: 0;
             min-height: 100vh;
+            transition: margin-left 0.3s;
         }
 
         @media (min-width: 768px) {
@@ -303,10 +347,10 @@
             }
         }
 
+        /* ─── Page Title ─── */
         .page-title-section {
             text-align: center;
             margin-bottom: 48px;
-            position: relative;
         }
 
         .title-decoration {
@@ -344,24 +388,72 @@
             letter-spacing: 0.06em;
         }
 
-        @media (min-width: 768px) {
-            .page-title {
-                font-size: 3.4rem;
-            }
-
-            .scroll-icon {
-                width: 40px;
-                height: 40px;
-            }
-        }
-
         .page-subtitle {
             color: var(--muted-foreground);
             font-size: 15px;
             font-style: italic;
         }
 
-        /* Sections */
+        /* ─── Search Bar ─── */
+        .search-section {
+            background: var(--card);
+            border-radius: 8px;
+            padding: 24px;
+            margin-bottom: 40px;
+            box-shadow: 0 6px 24px rgba(0, 0, 0, 0.1);
+            border-left: 5px solid var(--gold);
+        }
+
+        .search-bar {
+            display: flex;
+            gap: 12px;
+            width: 100%;
+            margin: 0 auto;
+        }
+
+        .search-input {
+            flex: 1;
+            padding: 16px 22px;
+            font-size: 1.1rem;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            background: white;
+            outline: none;
+            transition: all 0.2s;
+        }
+
+        .search-input:focus {
+            border-color: var(--gold);
+            box-shadow: 0 0 0 3px rgba(184, 134, 11, 0.15);
+        }
+
+        .search-button {
+            padding: 0 28px;
+            background: linear-gradient(135deg, var(--primary), hsl(0, 55%, 22%));
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.25s;
+            white-space: nowrap;
+        }
+
+        .search-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.2);
+        }
+
+        .search-results {
+            margin-top: 24px;
+            padding: 20px;
+            background: #f9f7f0;
+            border-radius: 6px;
+            border: 1px solid var(--border);
+            display: none;
+        }
+
+        /* ─── Sections ─── */
         .section {
             background: var(--card);
             border-radius: 4px;
@@ -380,6 +472,152 @@
             gap: 12px;
         }
 
+        /* ─── NEW: Compact & Aesthetic Timeline ─── */
+        .timeline-container {
+            padding: 0;
+        }
+
+        .timeline {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            /* Reduced gap between boxes */
+        }
+
+        /* ─── The Box Item ─── */
+        .timeline-item {
+            background: white;
+            border: 1px solid rgba(0, 0, 0, 0.08);
+            border-left: 4px solid var(--muted);
+            /* Thinner accent line */
+            border-radius: 6px;
+            /* Slightly tighter radius */
+            padding: 14px 18px;
+            /* Compact padding */
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            position: relative;
+        }
+
+        .timeline-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        }
+
+        /* ─── Status Variants ─── */
+
+        /* ACTIVE: Royal Gold Glow */
+        .timeline-item.active {
+            background: linear-gradient(135deg, #fffcf5 0%, #ffffff 100%);
+            border-left-color: var(--gold);
+            border-color: rgba(184, 134, 11, 0.3);
+            box-shadow: 0 4px 15px rgba(184, 134, 11, 0.15);
+        }
+
+        /* UPCOMING: Clean & Sharp */
+        .timeline-item.upcoming {
+            border-left-color: var(--primary);
+            /* Maroon Accent */
+            background: white;
+        }
+
+        /* PAST: Muted & Minimal */
+        .timeline-item.past {
+            background: #f8f9fa;
+            border-left-color: #d1d5db;
+            opacity: 0.75;
+        }
+
+        /* ─── Left Side Content ─── */
+        .timeline-left {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            /* Tight text spacing */
+        }
+
+        .timeline-time {
+            font-family: 'Cinzel', serif;
+            font-size: 0.75rem;
+            color: var(--gold);
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            margin-bottom: 2px;
+        }
+
+        .timeline-subject {
+            font-size: 1.1rem;
+            /* Slightly smaller for compactness */
+            font-weight: 700;
+            color: var(--foreground);
+            line-height: 1.2;
+        }
+
+        /* ─── Meta Info (Room & Teacher) ─── */
+        .timeline-meta {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-top: 6px;
+            font-size: 0.8rem;
+            color: var(--muted-foreground);
+        }
+
+        .meta-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .meta-icon {
+            width: 14px;
+            height: 14px;
+            color: var(--primary);
+            /* Icon color */
+            opacity: 0.8;
+        }
+
+        /* ─── Right Side Tag ─── */
+        .status-tag {
+            padding: 4px 10px;
+            border-radius: 4px;
+            font-size: 0.65rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            white-space: nowrap;
+        }
+
+        .status-tag.active {
+            background: rgba(184, 134, 11, 0.1);
+            color: var(--gold);
+            border: 1px solid var(--gold);
+            animation: pulse-border 2s infinite;
+        }
+
+        .status-tag.upcoming {
+            background: rgba(100, 20, 20, 0.05);
+            color: var(--primary);
+            border: 1px solid rgba(100, 20, 20, 0.2);
+        }
+
+        @keyframes pulse-border {
+            0% {
+                box-shadow: 0 0 0 0 rgba(184, 134, 11, 0.3);
+            }
+
+            70% {
+                box-shadow: 0 0 0 4px rgba(184, 134, 11, 0);
+            }
+
+            100% {
+                box-shadow: 0 0 0 0 rgba(184, 134, 11, 0);
+            }
+        }
+
+        /* ─── Subject Grid (Preserved) ─── */
         .grid-3 {
             display: grid;
             grid-template-columns: 1fr;
@@ -399,96 +637,18 @@
             }
         }
 
-        .timetable-card,
-        .summary-card,
         .subject-card {
             background: var(--card);
             border-radius: 4px;
             padding: 20px;
             box-shadow: 0 6px 24px rgba(20, 30, 15, 0.12);
             transition: all 0.3s ease;
-        }
-
-        .timetable-card:hover,
-        .summary-card:hover,
-        .subject-card:hover {
-            transform: translateY(-6px);
-            box-shadow: 0 12px 40px rgba(20, 30, 15, 0.18);
-        }
-
-        .timetable-card {
             border-left: 4px solid var(--gold);
         }
 
-        .timetable-card .time {
-            font-size: 0.95rem;
-            color: var(--muted-foreground);
-            margin-bottom: 8px;
-        }
-
-        .timetable-card .subject {
-            font-size: 1.25rem;
-            font-weight: 600;
-            color: var(--primary);
-        }
-
-        .timetable-card .room {
-            font-size: 0.95rem;
-            color: var(--muted-foreground);
-        }
-
-        .summary-card {
-            text-align: center;
-            position: relative;
-            overflow: hidden;
-        }
-
-        .summary-card::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 5px;
-            height: 100%;
-            background: linear-gradient(180deg, var(--gold), transparent);
-        }
-
-        .summary-card h3 {
-            font-size: 1rem;
-            color: var(--muted-foreground);
-            margin-bottom: 12px;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-        }
-
-        .summary-card .value {
-            font-size: 2.6rem;
-            font-weight: 700;
-            color: var(--primary);
-        }
-
-        .status-badge {
-            display: inline-block;
-            padding: 6px 16px;
-            border-radius: 20px;
-            font-size: 0.85rem;
-            font-weight: 600;
-            margin-top: 12px;
-        }
-
-        .status-safe {
-            background: rgba(70, 130, 80, 0.15);
-            color: var(--low);
-        }
-
-        .status-warning {
-            background: rgba(180, 130, 50, 0.15);
-            color: var(--medium);
-        }
-
-        .status-danger {
-            background: rgba(139, 69, 69, 0.15);
-            color: var(--high);
+        .subject-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 12px 40px rgba(20, 30, 15, 0.18);
         }
 
         .subject-header {
@@ -508,6 +668,18 @@
         .subject-perc {
             font-size: 1.8rem;
             font-weight: 700;
+        }
+
+        .subject-perc.safe {
+            color: var(--low);
+        }
+
+        .subject-perc.warning {
+            color: var(--medium);
+        }
+
+        .subject-perc.danger {
+            color: var(--high);
         }
 
         .progress-container {
@@ -550,162 +722,6 @@
             line-height: 1.6;
             margin-top: 16px;
         }
-
-        .message.safe {
-            color: var(--low);
-        }
-
-        .message.warning {
-            color: var(--medium);
-        }
-
-        .message.danger {
-            color: var(--high);
-        }
-
-        /* Modal */
-        .modal-overlay {
-            display: none;
-            position: fixed;
-            inset: 0;
-            z-index: 100;
-            align-items: center;
-            justify-content: center;
-            padding: 16px;
-            background: rgba(0, 0, 0, 0.6);
-            backdrop-filter: blur(4px);
-        }
-
-        .modal-overlay.active {
-            display: flex;
-        }
-
-        .modal {
-            position: relative;
-            width: 100%;
-            max-width: 820px;
-            max-height: 88vh;
-            overflow: hidden;
-            background: var(--card);
-            border-radius: 4px;
-            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
-        }
-
-        .modal-top-border {
-            height: 4px;
-            background: linear-gradient(90deg, var(--gold), hsl(38, 80%, 40%));
-        }
-
-        .modal-close {
-            position: absolute;
-            top: 24px;
-            right: 24px;
-            width: 40px;
-            height: 40px;
-            border-radius: 4px;
-            background: var(--muted);
-            border: none;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: var(--muted-foreground);
-            transition: all 0.3s;
-            z-index: 10;
-        }
-
-        .modal-close:hover {
-            background: var(--high);
-            color: var(--primary-foreground);
-            transform: rotate(90deg);
-        }
-
-        .modal-content {
-            padding: 48px 32px;
-            overflow-y: auto;
-            max-height: calc(88vh - 8px);
-        }
-
-        .modal-title {
-            font-size: 28px;
-            font-weight: 700;
-            color: var(--foreground);
-            margin-bottom: 16px;
-            padding-right: 48px;
-            line-height: 1.3;
-        }
-
-        .modal-divider {
-            height: 1px;
-            background: linear-gradient(90deg, transparent, rgba(184, 134, 11, 0.4), transparent);
-            margin: 24px 0;
-        }
-
-        /* Search bar styling */
-        .search-section {
-            background: var(--card);
-            border-radius: 8px;
-            padding: 24px;
-            margin-bottom: 40px;
-            box-shadow: 0 6px 24px rgba(0, 0, 0, 0.1);
-            border-left: 5px solid var(--gold);
-        }
-
-        /* Parent controls overall width */
-        .search-bar {
-            display: flex;
-            gap: 12px;
-            max-width: 1200px;
-            /* ← INCREASE HERE */
-            width: 100%;
-            margin: 0 auto;
-        }
-
-        /* Child fills available space naturally */
-        .search-input {
-            flex: 1;
-            /* ← let flex do the work */
-            padding: 16px 22px;
-            font-size: 1.1rem;
-            border: 1px solid var(--border);
-            border-radius: 6px;
-            background: white;
-            outline: none;
-            transition: all 0.2s;
-        }
-
-        .search-input:focus {
-            border-color: var(--gold);
-            box-shadow: 0 0 0 3px rgba(184, 134, 11, 0.15);
-        }
-
-        /* Button stays tight */
-        .search-button {
-            padding: 0 28px;
-            background: linear-gradient(135deg, var(--primary), hsl(0, 55%, 22%));
-            color: white;
-            border: none;
-            border-radius: 6px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.25s;
-            white-space: nowrap;
-        }
-
-        .search-button:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.2);
-        }
-
-        .search-results {
-            margin-top: 24px;
-            padding: 20px;
-            background: #f9f7f0;
-            border-radius: 6px;
-            border: 1px solid var(--border);
-            min-height: 120px;
-            display: none;
-        }
     </style>
 </head>
 
@@ -720,9 +736,7 @@
         </div>
     </div>
 
-    <!-- Navbar -->
     <nav class="navbar">
-        <div class="navbar-border"></div>
         <div class="navbar-content">
             <div class="nav-left">
                 <button class="menu-button" id="menuButton">
@@ -737,6 +751,21 @@
                             d="M5 3l1.5 9h11L19 3M12 3v9m-7 9h14a2 2 0 002-2v-1a2 2 0 00-2-2H5a2 2 0 00-2 2v1a2 2 0 002 2z" />
                     </svg>
                     <h1 class="nav-title">Campus Chanakya</h1>
+                </div>
+            </div>
+
+            <div class="nav-stats" id="navbar-stats">
+                <div class="stat-box">
+                    <span class="stat-label">Attended</span>
+                    <span class="stat-value" id="nav-present">--</span>
+                </div>
+                <div class="stat-box">
+                    <span class="stat-label">Missed</span>
+                    <span class="stat-value" id="nav-absent">--</span>
+                </div>
+                <div class="stat-box">
+                    <span class="stat-label">Overall</span>
+                    <span class="stat-value" id="nav-percentage">--%</span>
                 </div>
             </div>
 
@@ -757,7 +786,7 @@
                 </svg>
                 <span class="sidebar-label">Announcement</span>
             </a>
-            <a href="Attendance.html" class="sidebar-item">
+            <a href="Attendance.html" class="sidebar-item active">
                 <svg class="sidebar-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                         d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
@@ -771,7 +800,7 @@
                 </svg>
                 <span class="sidebar-label">Assignments</span>
             </a>
-            <a href="Clubs.html" class="sidebar-item active">
+            <a href="Clubs.html" class="sidebar-item">
                 <svg class="sidebar-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                         d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
@@ -815,40 +844,26 @@
                 <p class="page-subtitle">Real-time attendance tracking and 75% eligibility status</p>
             </div>
 
-            <!-- Search bar moved here - above schedule -->
             <div class="search-section">
                 <div class="search-bar">
                     <input type="text" id="searchInput" class="search-input"
                         placeholder="Ask your attendance and relatable queries to Chanakya.">
                     <button class="search-button" id="searchButton">Ask Chanakya</button>
                 </div>
-                <div class="search-results" id="searchResults">
-                    <!-- Backend response goes here later -->
+                <div class="search-results" id="searchResults"></div>
+            </div>
+
+            <div class="section">
+                <h2>📅 Today's Schedule – <span id="current-day">Loading...</span></h2>
+                <div class="timeline-container">
+                    <div class="timeline" id="timeline-grid">
+                    </div>
                 </div>
             </div>
 
-            <!-- Today's Schedule -->
-            <div class="section">
-                <h2>📅 Today's Schedule – <span id="current-day">Loading...</span></h2>
-                <div class="grid-3" id="timetable-grid"></div>
-            </div>
-
-            <!-- Attendance Summary -->
-            <div class="section">
-                <h2>📊 Attendance Summary</h2>
-                <div class="grid-3" id="summary-grid"></div>
-            </div>
-
-            <!-- Subject-wise Attendance -->
             <div class="section">
                 <h2>📚 Subject-wise Attendance</h2>
                 <div class="grid-3" id="subjects-grid"></div>
-            </div>
-
-            <!-- 75% Calculator -->
-            <div class="section">
-                <h2>🧮 75% Attendance Requirement Calculator</h2>
-                <div id="calculator-output"></div>
             </div>
 
         </div>
@@ -856,19 +871,29 @@
 
     <script>
         // ── Configuration ───────────────────────────────────────
-        const API_BASE = "http://127.0.0.1:8000"; // Ensure this matches your FastAPI port
+        const API_BASE = "http://127.0.0.1:8000";
 
-        // Helper to get JWT Token (assumed stored in localStorage after login)
+        // Toggle Sidebar Functionality
+        const menuBtn = document.getElementById('menuButton');
+        const sidebar = document.getElementById('sidebar');
+        const overlay = document.getElementById('sidebarOverlay');
+
+        menuBtn.addEventListener('click', () => {
+            sidebar.classList.toggle('open');
+            overlay.classList.toggle('active');
+        });
+
+        overlay.addEventListener('click', () => {
+            sidebar.classList.remove('open');
+            overlay.classList.remove('active');
+        });
+
         function getToken() {
             const token = localStorage.getItem("access_token");
-            if (!token) {
-                window.location.href = "login.html"; // Redirect if not logged in
-                return null;
-            }
+            if (!token) return null;
             return token;
         }
 
-        // ── Helper Functions ────────────────────────────────────
         function getStatus(pct) {
             const n = parseFloat(pct);
             if (n >= 75) return { class: 'safe', text: 'Safe' };
@@ -876,16 +901,13 @@
             return { class: 'danger', text: 'Danger' };
         }
 
-        // Logic to calculate how many classes to attend/miss to maintain 75%
         function calculate75Requirement(attended, total) {
-            // Prevent division by zero
             if (total === 0) return "No classes held yet.";
 
             const currentPct = (attended / total) * 100;
 
             if (currentPct >= 75) {
                 let canMiss = 0, a = attended, t = total;
-                // Loop to see how many we can miss until it drops below 75
                 while (true) {
                     t++;
                     if ((a / t) * 100 >= 75) canMiss++;
@@ -894,7 +916,6 @@
                 return `You can miss <strong>${canMiss}</strong> more ${canMiss === 1 ? 'class' : 'classes'} while staying above 75%.`;
             } else {
                 let mustAttend = 0, a = attended, t = total;
-                // Loop to see how many we must attend to reach 75
                 while (true) {
                     t++; a++; mustAttend++;
                     if ((a / t) * 100 >= 75) break;
@@ -906,10 +927,11 @@
         // ── Data Fetching ───────────────────────────────────────
         async function loadDashboardData() {
             const token = getToken();
-            if (!token) return;
+            if (!token) {
+                return;
+            }
 
             try {
-                // Fetch Stats and Timetable in parallel
                 const [statsRes, timetableRes] = await Promise.all([
                     fetch(`${API_BASE}/api/attendance/stats`, {
                         headers: { "Authorization": `Bearer ${token}` }
@@ -921,91 +943,106 @@
 
                 if (statsRes.status === 401 || timetableRes.status === 401) {
                     alert("Session expired. Please login again.");
-                    window.location.href = "login.html";
                     return;
                 }
 
                 const stats = await statsRes.json();
                 const timetable = await timetableRes.json();
 
-                renderSummary(stats);
+                renderNavbarStats(stats);
                 renderSubjects(stats);
-                renderCalculator(stats);
                 showTodaysTimetable(timetable);
 
             } catch (error) {
                 console.error("Error loading dashboard:", error);
-                document.getElementById('timetable-grid').innerHTML =
+                document.getElementById('timeline-grid').innerHTML =
                     `<p style="color:var(--high)">Error loading data. Is the backend running?</p>`;
             }
         }
 
-        // ── Render: Today's Timetable ───────────────────────────
+        // ── Render: Navbar Stats ────────────────────────────────
+        function renderNavbarStats(stats) {
+            let total = 0, present = 0, absent = 0;
+            stats.forEach(s => {
+                total += s.total;
+                present += s.present;
+                absent += s.absent;
+            });
+
+            const pct = total > 0 ? ((present / total) * 100).toFixed(2) : "0.00";
+            const st = getStatus(pct);
+
+            document.getElementById('nav-present').textContent = present;
+            document.getElementById('nav-absent').textContent = absent;
+
+            const pctEl = document.getElementById('nav-percentage');
+            pctEl.textContent = `${pct}%`;
+            pctEl.className = `stat-value ${st.class}`;
+        }
+
+        // ── Render: Today's Timetable (TIMELINE VIEW) ───────────────────────────
         function showTodaysTimetable(fullTimetable) {
             const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
-            const todayName = days[new Date().getDay()];
+            const todayIndex = new Date().getDay();
+            const todayName = days[todayIndex];
 
             document.getElementById('current-day').textContent = todayName;
-            const container = document.getElementById('timetable-grid');
+            const container = document.getElementById('timeline-grid');
 
-            // Filter the full week's timetable for just today
-            const todaysClasses = fullTimetable.filter(t => t.day_of_week === todayName);
-
-            // Sort by start time just in case
-            todaysClasses.sort((a, b) => a.start_time.localeCompare(b.start_time));
+            const todaysClasses = fullTimetable.filter(t => t.day_of_week === todayName)
+                .sort((a, b) => a.start_time.localeCompare(b.start_time));
 
             if (todaysClasses.length === 0) {
-                container.innerHTML = '<p style="grid-column:1/-1; text-align:center; padding:40px; color:var(--muted-foreground);">No classes scheduled today.</p>';
+                container.innerHTML = '<p style="text-align:center; padding:20px; color:var(--muted-foreground); font-size:0.9rem;">No classes scheduled today.</p>';
                 return;
             }
 
-            container.innerHTML = todaysClasses.map(slot => `
-            <div class="timetable-card">
-                <div class="time">🕒 ${slot.start_time} - ${slot.end_time}</div>
-                <div class="subject">${slot.subject}</div>
-                <div class="room">📍 ${slot.room_number || "TBA"}</div>
-                <div style="font-size:0.85rem; color:var(--muted); margin-top:4px;">👤 ${slot.teacher || "Staff"}</div>
-            </div>
-        `).join('');
-        }
+            const now = new Date();
+            const currentMins = now.getHours() * 60 + now.getMinutes();
 
-        // ── Render: Summary Cards ───────────────────────────────
-        function renderSummary(stats) {
-            let totalClasses = 0;
-            let attendedClasses = 0;
-            let absentClasses = 0;
+            container.innerHTML = todaysClasses.map(slot => {
+                const [sh, sm] = slot.start_time.split(':').map(Number);
+                const [eh, em] = slot.end_time.split(':').map(Number);
+                const startMins = sh * 60 + sm;
+                const endMins = eh * 60 + em;
 
-            stats.forEach(s => {
-                totalClasses += s.total;
-                attendedClasses += s.present;
-                absentClasses += s.absent;
-            });
+                let status = 'past';
+                let label = '';
 
-            const overallPct = totalClasses > 0
-                ? ((attendedClasses / totalClasses) * 100).toFixed(2)
-                : "0.00";
+                if (currentMins >= startMins && currentMins < endMins) {
+                    status = 'active';
+                    label = 'Live';
+                } else if (currentMins < startMins) {
+                    status = 'upcoming';
+                    label = 'Next';
+                }
 
-            const status = getStatus(overallPct);
+                // Only show tag if it's not past
+                const tagHTML = (status !== 'past')
+                    ? `<div class="timeline-right"><span class="status-tag ${status}">${label}</span></div>`
+                    : '';
 
-            document.getElementById('summary-grid').innerHTML = `
-            <div class="summary-card">
-                <h3>Overall %</h3>
-                <div class="value">${overallPct}%</div>
-                <span class="status-badge status-${status.class}">${status.text}</span>
+                return `
+        <div class="timeline-item ${status}">
+            <div class="timeline-left">
+                <div class="timeline-time">${slot.start_time} - ${slot.end_time}</div>
+                <div class="timeline-subject">${slot.subject}</div>
+                
+                <div class="timeline-meta">
+                    <div class="meta-item">
+                        <svg class="meta-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                        <span>${slot.room_number || "TBA"}</span>
+                    </div>
+                    <div class="meta-item">
+                        <svg class="meta-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" /></svg>
+                        <span>${slot.teacher || "Faculty"}</span>
+                    </div>
+                </div>
             </div>
-            <div class="summary-card">
-                <h3>Total Classes</h3>
-                <div class="value">${totalClasses}</div>
-            </div>
-            <div class="summary-card">
-                <h3>Classes Attended</h3>
-                <div class="value">${attendedClasses}</div>
-            </div>
-            <div class="summary-card">
-                <h3>Classes Missed</h3>
-                <div class="value">${absentClasses}</div>
-            </div>
+            ${tagHTML}
+        </div>
         `;
+            }).join('');
         }
 
         // ── Render: Subject Cards ───────────────────────────────
@@ -1023,60 +1060,23 @@
                 const reqMessage = calculate75Requirement(sub.present, sub.total);
 
                 return `
-                <div class="subject-card">
-                    <div class="subject-header">
-                        <div class="subject-name">${sub.subject}</div>
-                        <div class="subject-perc ${st.class}">${pct}%</div>
+                    <div class="subject-card">
+                        <div class="subject-header">
+                            <div class="subject-name">${sub.subject}</div>
+                            <div class="subject-perc ${st.class}">${pct}%</div>
+                        </div>
+                        <div class="stats">
+                            <span>Total: ${sub.total}</span>
+                            <span>Attended: ${sub.present}</span>
+                            <span>Missed: ${sub.absent}</span>
+                        </div>
+                        <div class="progress-container">
+                            <div class="progress-bar progress-${st.class}" style="width:${pct}%"></div>
+                        </div>
+                        <div class="message ${st.class}">${reqMessage}</div>
                     </div>
-                    <div class="stats">
-                        <span>Total: ${sub.total}</span>
-                        <span>Present: ${sub.present}</span>
-                        <span>Absent: ${sub.absent}</span>
-                    </div>
-                    <div class="progress-container">
-                        <div class="progress-bar progress-${st.class}" style="width:${pct}%"></div>
-                    </div>
-                    <div class="message ${st.class}">${reqMessage}</div>
-                </div>
-            `;
+                `;
             }).join('');
-        }
-
-        // ── Render: 75% Calculator ──────────────────────────────
-        function renderCalculator(stats) {
-            let total = 0, attended = 0;
-            stats.forEach(s => { total += s.total; attended += s.present; });
-
-            const overallPct = total > 0 ? ((attended / total) * 100).toFixed(2) : "0.00";
-            const overallReq = calculate75Requirement(attended, total);
-            const overallSt = getStatus(overallPct);
-
-            let subjectBlocks = stats.map(s => {
-                const pct = s.percentage;
-                const req = calculate75Requirement(s.present, s.total);
-                const st = getStatus(pct);
-
-                return `
-                <div style="background:rgba(184,134,11,0.06); padding:18px; border-radius:6px; margin:16px 0; border-left:4px solid ${st.class === 'safe' ? 'var(--low)' : st.class === 'warning' ? 'var(--medium)' : 'var(--high)'}">
-                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-                        <strong style="font-size:1.15rem;">${s.subject}</strong>
-                        <span style="font-size:1.4rem; font-weight:700; color:${st.class === 'safe' ? 'var(--low)' : st.class === 'warning' ? 'var(--medium)' : 'var(--high)'};">${pct}%</span>
-                    </div>
-                    <div style="color:var(--muted-foreground); line-height:1.5;">${req}</div>
-                </div>
-            `;
-            }).join('');
-
-            document.getElementById('calculator-output').innerHTML = `
-            <div style="background:linear-gradient(135deg, var(--primary), hsl(0,55%,22%)); color:white; padding:28px; border-radius:8px; text-align:center; margin-bottom:32px;">
-                <h3 style="font-size:1.6rem; margin-bottom:16px;">Overall 75% Target Status</h3>
-                <div style="font-size:2.8rem; font-weight:700; margin:16px 0;">${overallPct}%</div>
-                <div style="font-size:1.2rem; opacity:0.95; line-height:1.6;">${overallReq}</div>
-            </div>
-
-            <h3 style="font-size:1.5rem; color:var(--primary); margin:32px 0 20px; text-align:center;">Subject Analysis</h3>
-            ${subjectBlocks}
-        `;
         }
 
         // ── AI Chanakya Search Integration ──────────────────────
@@ -1090,13 +1090,12 @@
                 return;
             }
 
-            // Show loading state
             results.style.display = 'block';
             results.innerHTML = `
-            <p style="color:var(--muted-foreground); display:flex; align-items:center; gap:10px;">
-                <svg class="crown-icon" style="width:20px; height:20px;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"/></svg>
-                <span>Chanakya is thinking...</span>
-            </p>`;
+                <p style="color:var(--muted-foreground); display:flex; align-items:center; gap:10px;">
+                    <svg class="crown-icon" style="width:20px; height:20px;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"/></svg>
+                    <span>Chanakya is thinking...</span>
+                </p>`;
 
             try {
                 const response = await fetch(`${API_BASE}/api/attendance/chanakya-consult`, {
@@ -1112,20 +1111,15 @@
 
                 const data = await response.json();
 
-                // Render Markdown-like response cleanly
                 results.innerHTML = `
-                <div style="border-left: 3px solid var(--gold); padding-left: 12px;">
-                    <strong style="color:var(--primary);">Chanakya says:</strong>
-                    <p style="margin-top:8px; line-height:1.6; color:var(--foreground);">${data.response.replace(/\n/g, '<br>')}</p>
-                </div>`;
+                    <div style="border-left: 3px solid var(--gold); padding-left: 12px;">
+                        <strong style="color:var(--primary);">Chanakya says:</strong>
+                        <p style="margin-top:8px; line-height:1.6; color:var(--foreground);">${data.response.replace(/\n/g, '<br>')}</p>
+                    </div>`;
 
             } catch (error) {
                 results.innerHTML = `<p style="color:var(--high);">Connection error. Chanakya is currently unavailable.</p>`;
             }
-        };
-
-        document.getElementById('searchInput').onkeypress = e => {
-            if (e.key === 'Enter') document.getElementById('searchButton').click();
         };
 
         // ── Visual Effects ──────────────────────────────────────
@@ -1145,7 +1139,6 @@
             }
         }
 
-        // ── Initialization ──────────────────────────────────────
         document.addEventListener("DOMContentLoaded", () => {
             createEmbers();
             loadDashboardData();
