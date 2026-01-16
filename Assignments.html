@@ -1,0 +1,1304 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CODE CRAFTERS - Assignments</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Lora:ital,wght@0,400;0,500;0,600;1,400&display=swap"
+        rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --background: hsl(35, 35%, 92%);
+            --foreground: hsl(20, 30%, 15%);
+            --card: hsl(38, 40%, 95%);
+            --primary: hsl(0, 65%, 30%);
+            --primary-foreground: hsl(40, 50%, 95%);
+            --muted: hsl(35, 30%, 85%);
+            --muted-foreground: hsl(20, 20%, 40%);
+            --gold: hsl(43, 75%, 45%);
+            --high: hsl(0, 70%, 35%);
+            --medium: hsl(35, 90%, 50%);
+            --low: hsl(145, 50%, 35%);
+            --sidebar: hsl(35, 30%, 90%);
+            --sidebar-foreground: hsl(20, 30%, 20%);
+            --border: hsl(35, 25%, 75%);
+        }
+
+        body {
+            font-family: 'Lora', Georgia, serif;
+            background-color: var(--background);
+            color: var(--foreground);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        h1,
+        h2,
+        h3,
+        h4,
+        .font-royal {
+            font-family: 'Cinzel', 'Times New Roman', serif;
+        }
+
+        .floating-embers {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .ember {
+            position: absolute;
+            bottom: -20px;
+            border-radius: 50%;
+            animation: float-ember linear infinite;
+        }
+
+        @keyframes float-ember {
+            0% {
+                transform: translateY(0) scale(0.4);
+                opacity: 0;
+            }
+
+            10% {
+                opacity: 0.7;
+            }
+
+            90% {
+                opacity: 0.4;
+            }
+
+            100% {
+                transform: translateY(-100vh) scale(1);
+                opacity: 0;
+            }
+        }
+
+        .ambient-glow {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(80px);
+        }
+
+        /* ── Navbar (without hamburger menu) ── */
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 50;
+            background: rgba(245, 242, 233, 0.95);
+            backdrop-filter: blur(12px);
+            border-bottom: 2px solid var(--gold);
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+        }
+
+        .navbar-border {
+            height: 4px;
+            background: linear-gradient(90deg, var(--gold) 0%, hsl(38, 80%, 40%) 100%);
+        }
+
+        .navbar-content {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 13px 24px;
+            max-width: 1400px;
+            margin: 0 auto;
+            gap: 20px;
+        }
+
+        .nav-left {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            flex-shrink: 0;
+        }
+
+        .crown-icon {
+            width: 28px;
+            height: 28px;
+            color: var(--gold);
+            animation: torch-flicker 3s ease-in-out infinite;
+        }
+
+        @keyframes torch-flicker {
+
+            0%,
+            100% {
+                opacity: 1;
+                filter: brightness(1);
+            }
+
+            50% {
+                opacity: 0.9;
+                filter: brightness(1.1);
+            }
+        }
+
+        .nav-title {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--primary);
+            letter-spacing: 0.05em;
+            white-space: nowrap;
+        }
+
+        .nav-center {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 8px;
+            background: rgba(255, 255, 255, 0.25);
+            padding: 6px 20px;
+            border-radius: 8px;
+            border: 1px solid rgba(184, 134, 11, 0.12);
+        }
+
+        .nav-link {
+            padding: 8px 16px;
+            border-radius: 4px;
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--muted-foreground);
+            text-decoration: none;
+            transition: all 0.3s;
+        }
+
+        .nav-link:hover {
+            color: var(--primary);
+            background: var(--muted);
+        }
+
+        .nav-right {
+            flex-shrink: 0;
+        }
+
+        .nav-button {
+            padding: 8px 24px;
+            background: linear-gradient(135deg, var(--primary), hsl(0, 55%, 22%));
+            color: var(--primary-foreground);
+            font-family: 'Cinzel', serif;
+            font-size: 14px;
+            font-weight: 500;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            transition: all 0.3s;
+        }
+
+        .nav-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.2);
+        }
+
+        /* ── Sidebar (kept but no toggle possible now) ── */
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 68px;
+            bottom: 0;
+            width: 0;
+            background: var(--sidebar);
+            transition: width 0.3s ease-out;
+            overflow: hidden;
+            z-index: 50;
+            border-right: 1px solid rgba(184, 134, 11, 0.15);
+        }
+
+        @media (min-width:768px) {
+            .sidebar {
+                width: 72px;
+            }
+
+            .sidebar:hover {
+                width: 240px;
+            }
+        }
+
+        .sidebar-items {
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .sidebar-item {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 12px 16px;
+            border-radius: 4px;
+            color: var(--sidebar-foreground);
+            text-decoration: none;
+            transition: all 0.3s;
+            white-space: nowrap;
+        }
+
+        .sidebar-item:hover {
+            background: var(--muted);
+            color: var(--primary);
+        }
+
+        .sidebar-item.active {
+            background: linear-gradient(135deg, var(--primary), hsl(0, 55%, 22%));
+            color: var(--primary-foreground);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .sidebar-icon {
+            width: 20px;
+            height: 20px;
+            flex-shrink: 0;
+        }
+
+        .sidebar-label {
+            font-size: 14px;
+            font-weight: 500;
+            opacity: 0;
+            transform: translateX(-8px);
+            transition: all 0.3s;
+        }
+
+        .sidebar:hover .sidebar-label {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        .main-content {
+            padding-top: 76px;
+            margin-left: 0;
+            min-height: 100vh;
+        }
+
+        @media (min-width:768px) {
+            .main-content {
+                margin-left: 72px;
+            }
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 32px 16px;
+        }
+
+        @media (min-width:768px) {
+            .container {
+                padding: 48px 32px;
+            }
+        }
+
+        .page-title-section {
+            text-align: center;
+            margin-bottom: 48px;
+            position: relative;
+        }
+
+        .title-decoration {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 16px;
+            margin-bottom: 8px;
+        }
+
+        .scroll-icon {
+            width: 36px;
+            height: 36px;
+            color: var(--gold);
+            animation: float-gentle 5s ease-in-out infinite;
+        }
+
+        @keyframes float-gentle {
+
+            0%,
+            100% {
+                transform: translateY(0);
+            }
+
+            50% {
+                transform: translateY(-6px);
+            }
+        }
+
+        .page-title {
+            font-size: 2.8rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin: 0;
+            letter-spacing: 0.06em;
+        }
+
+        @media (min-width:768px) {
+            .page-title {
+                font-size: 3.4rem;
+            }
+
+            .scroll-icon {
+                width: 40px;
+                height: 40px;
+            }
+        }
+
+        .page-subtitle {
+            color: var(--muted-foreground);
+            font-size: 15px;
+            font-style: italic;
+        }
+
+        /* ── Sections ─────────────────────────────────────────── */
+        .section {
+            background: var(--card);
+            border-radius: 4px;
+            padding: 28px;
+            margin-bottom: 40px;
+            box-shadow: 0 8px 32px rgba(20, 30, 15, 0.15);
+            border-left: 4px solid var(--gold);
+        }
+
+        .section h2 {
+            font-size: 1.9rem;
+            margin-bottom: 24px;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .calendar-controls {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .calendar-controls button {
+            width: 38px;
+            height: 38px;
+            border: none;
+            border-radius: 4px;
+            background: var(--muted);
+            color: var(--primary);
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.25s;
+        }
+
+        .calendar-controls button:hover {
+            background: var(--gold);
+            color: white;
+            transform: translateY(-1px);
+        }
+
+        .current-month {
+            font-size: 1.3rem;
+            font-weight: 600;
+            min-width: 180px;
+            text-align: center;
+            color: var(--primary);
+        }
+
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 10px;
+        }
+
+        .calendar-day-header {
+            text-align: center;
+            font-weight: 600;
+            color: var(--gold);
+            padding: 12px 0;
+            font-size: 1rem;
+        }
+
+        .calendar-day {
+            aspect-ratio: 1;
+            border-radius: 6px;
+            background: var(--muted);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+            padding: 8px;
+        }
+
+        .calendar-day:hover {
+            background: rgba(184, 134, 11, 0.15);
+            transform: scale(1.06);
+        }
+
+        .calendar-day.today {
+            background: var(--gold);
+            color: white;
+            font-weight: 700;
+        }
+
+        .calendar-day.has-assignment {
+            background: rgba(184, 134, 11, 0.12);
+            border: 1px solid var(--gold);
+        }
+
+        .calendar-day.other-month {
+            opacity: 0.35;
+        }
+
+        .calendar-day-number {
+            font-size: 1.15rem;
+            font-weight: 600;
+        }
+
+        .calendar-indicators {
+            display: flex;
+            gap: 5px;
+            margin-top: 6px;
+        }
+
+        .indicator-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+        }
+
+        .indicator-urgent {
+            background: var(--high);
+        }
+
+        .indicator-upcoming {
+            background: var(--medium);
+        }
+
+        .indicator-normal {
+            background: var(--low);
+        }
+
+        .controls-section {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 36px;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .filters {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            padding: 8px 18px;
+            border-radius: 6px;
+            border: 1px solid var(--border);
+            background: transparent;
+            color: var(--muted-foreground);
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.25s;
+        }
+
+        .filter-btn:hover {
+            background: var(--muted);
+            color: var(--primary);
+        }
+
+        .filter-btn.active {
+            background: linear-gradient(135deg, var(--primary), hsl(0, 55%, 22%));
+            color: white;
+            border: none;
+        }
+
+        .sort-dropdown {
+            padding: 10px 16px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            background: var(--card);
+            color: var(--foreground);
+            font-weight: 500;
+            cursor: pointer;
+        }
+
+        .assignments-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 28px;
+            margin-bottom: 48px;
+        }
+
+        @media (min-width:768px) {
+            .assignments-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (min-width:1024px) {
+            .assignments-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        .assignment-card {
+            background: var(--card);
+            border-radius: 4px;
+            border-left: 4px solid;
+            box-shadow: 0 8px 32px rgba(20, 30, 15, 0.15);
+            transition: all 0.4s ease-out;
+            overflow: hidden;
+            position: relative;
+            opacity: 0;
+            animation: unfurl 0.7s ease-out forwards;
+        }
+
+        @keyframes unfurl {
+            0% {
+                opacity: 0;
+                transform: translateY(-20px) scaleY(0.85);
+            }
+
+            100% {
+                opacity: 1;
+                transform: translateY(0) scaleY(1);
+            }
+        }
+
+        .assignment-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 12px 40px rgba(20, 30, 15, 0.22);
+        }
+
+        .assignment-card.urgent {
+            border-left-color: var(--high);
+        }
+
+        .assignment-card.upcoming {
+            border-left-color: var(--medium);
+        }
+
+        .assignment-card.normal {
+            border-left-color: var(--low);
+        }
+
+        .assignment-card.overdue {
+            border-left-color: var(--high);
+        }
+
+        .card-top-border {
+            height: 2px;
+            background: linear-gradient(90deg, transparent, rgba(184, 134, 11, 0.4), transparent);
+        }
+
+        .card-content {
+            padding: 24px;
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .subject-tag {
+            padding: 5px 14px;
+            border-radius: 4px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            background: rgba(184, 134, 11, 0.12);
+            color: var(--primary);
+        }
+
+        .priority-badge {
+            padding: 4px 12px;
+            border-radius: 4px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .priority-urgent {
+            background: rgba(139, 69, 69, 0.15);
+            color: var(--high);
+        }
+
+        .priority-upcoming {
+            background: rgba(180, 130, 50, 0.15);
+            color: var(--medium);
+        }
+
+        .priority-normal {
+            background: rgba(70, 130, 80, 0.15);
+            color: var(--low);
+        }
+
+        .assignment-title {
+            font-size: 1.35rem;
+            font-weight: 600;
+            margin-bottom: 10px;
+            transition: color 0.3s;
+        }
+
+        .assignment-card:hover .assignment-title {
+            color: var(--primary);
+        }
+
+        .assignment-description {
+            font-size: 0.95rem;
+            color: var(--muted-foreground);
+            line-height: 1.6;
+            margin-bottom: 16px;
+            display: -webkit-box;
+            line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .assignment-meta {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 20px;
+            font-size: 0.95rem;
+            color: var(--muted-foreground);
+        }
+
+        .meta-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .meta-icon {
+            color: var(--gold);
+            width: 18px;
+            text-align: center;
+        }
+
+        .deadline-emphasis {
+            font-weight: 600;
+            color: var(--foreground);
+        }
+
+        .countdown {
+            padding: 3px 10px;
+            border-radius: 4px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-left: 8px;
+        }
+
+        .countdown.urgent {
+            background: rgba(139, 69, 69, 0.15);
+            color: var(--high);
+        }
+
+        .countdown.upcoming {
+            background: rgba(180, 130, 50, 0.15);
+            color: var(--medium);
+        }
+
+        .card-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 16px;
+            border-top: 1px solid var(--border);
+        }
+
+        .status-badge {
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .status-pending {
+            background: rgba(180, 130, 50, 0.15);
+            color: var(--medium);
+        }
+
+        .status-submitted {
+            background: rgba(70, 130, 80, 0.15);
+            color: var(--low);
+        }
+
+        .status-overdue {
+            background: rgba(139, 69, 69, 0.15);
+            color: var(--high);
+        }
+
+        .view-details-btn {
+            background: linear-gradient(135deg, var(--primary), hsl(0, 55%, 22%));
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 500;
+            font-size: 0.95rem;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .view-details-btn:hover {
+            transform: translateX(4px);
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.2);
+        }
+
+        .empty-state {
+            grid-column: 1/-1;
+            text-align: center;
+            padding: 100px 20px;
+            color: var(--muted-foreground);
+        }
+
+        .empty-state svg {
+            width: 80px;
+            height: 80px;
+            margin-bottom: 20px;
+            opacity: 0.6;
+        }
+
+        /* Modal */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 100;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(4px);
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal {
+            position: relative;
+            width: 100%;
+            max-width: 820px;
+            max-height: 88vh;
+            overflow: hidden;
+            background: var(--card);
+            border-radius: 4px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            animation: unfurl 0.6s ease-out forwards;
+        }
+
+        .modal-top-border {
+            height: 4px;
+            background: linear-gradient(90deg, var(--gold), hsl(38, 80%, 40%));
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 24px;
+            right: 24px;
+            width: 40px;
+            height: 40px;
+            border-radius: 4px;
+            background: var(--muted);
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--muted-foreground);
+            transition: all 0.3s;
+            z-index: 10;
+        }
+
+        .modal-close:hover {
+            background: var(--high);
+            color: white;
+            transform: rotate(90deg);
+        }
+
+        .modal-content {
+            padding: 48px 32px;
+            overflow-y: auto;
+            max-height: calc(88vh - 8px);
+        }
+
+        .modal-title {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--foreground);
+            margin-bottom: 16px;
+            padding-right: 48px;
+            line-height: 1.3;
+        }
+
+        .modal-divider {
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(184, 134, 11, 0.4), transparent);
+            margin: 24px 0;
+        }
+
+        .icon {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="floating-embers" id="floatingEmbers">
+        <div class="ambient-glow" style="top:0;left:15%;width:384px;height:384px;background:rgba(184,134,11,0.05);">
+        </div>
+        <div class="ambient-glow" style="top:25%;right:10%;width:320px;height:320px;background:rgba(180,130,50,0.05);">
+        </div>
+        <div class="ambient-glow" style="bottom:33%;left:5%;width:288px;height:288px;background:rgba(139,69,69,0.05);">
+        </div>
+    </div>
+
+    <!-- Navbar (no hamburger menu) -->
+    <nav class="navbar">
+        <div class="navbar-border"></div>
+        <div class="navbar-content">
+            <div class="nav-left">
+                <div style="display:flex;align-items:center;gap:12px;">
+                    <svg class="crown-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M5 3l1.5 9h11L19 3M12 3v9m-7 9h14a2 2 0 002-2v-1a2 2 0 00-2-2H5a2 2 0 00-2 2v1a2 2 0 002 2z" />
+                    </svg>
+                    <h1 class="nav-title">Campus Chanakya</h1>
+                </div>
+            </div>
+
+            <div class="nav-right">
+                <button class="nav-button">Login</button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Sidebar remains but cannot be opened without button -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-items">
+
+            <a href="profile.html" class="sidebar-item">
+                <svg class="sidebar-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+                </svg>
+                <span class="sidebar-label">Dashboard</span>
+            </a>
+            <a href="Announcement.html" class="sidebar-item">
+                <svg class="sidebar-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+                </svg>
+                <span class="sidebar-label">Announcement</span>
+            </a>
+            <a href="timetable.html" class="sidebar-item">
+                <svg class="sidebar-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                </svg>
+                <span class="sidebar-label">Timetable</span>
+            </a>
+            <a href="Attendance.html" class="sidebar-item">
+                <svg class="sidebar-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+                </svg>
+                <span class="sidebar-label">Attendance</span>
+            </a>
+            <a href="Assignments.html" class="sidebar-item active">
+                <svg class="sidebar-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                </svg>
+                <span class="sidebar-label">Assignments</span>
+            </a>
+            <a href="Clubs.html" class="sidebar-item">
+                <svg class="sidebar-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
+                </svg>
+                <span class="sidebar-label">Clubs & Committees</span>
+            </a>
+            <a href="results.html" class="sidebar-item">
+                <svg class="sidebar-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z" />
+                </svg>
+                <span class="sidebar-label">Exam Results</span>
+            </a>
+            <a href="help.html" class="sidebar-item">
+                <svg class="sidebar-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+                <span class="sidebar-label">Help</span>
+            </a>
+        </div>
+    </aside>
+
+    <main class="main-content">
+        <div class="container">
+            <div class="page-title-section">
+                <div class="title-decoration">
+                    <svg class="scroll-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+                    </svg>
+                    <h1 class="page-title font-royal">Assignments</h1>
+                    <svg class="scroll-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"
+                        style="transform: scaleX(-1);">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+                    </svg>
+                </div>
+                <p class="page-subtitle">Track your pending, submitted and upcoming assignments</p>
+            </div>
+
+            <!-- Calendar Section -->
+            <div class="section">
+                <div
+                    style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px; margin-bottom:24px;">
+                    <h2><svg class="icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                        </svg> Deadline Calendar</h2>
+                    <div class="calendar-controls">
+                        <button id="prevMonth"><svg class="icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M15 19l-7-7 7-7" />
+                            </svg></button>
+                        <span class="current-month" id="currentMonth"></span>
+                        <button id="nextMonth"><svg class="icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M9 5l7 7-7 7" />
+                            </svg></button>
+                    </div>
+                </div>
+                <div class="calendar-grid" id="calendarGrid"></div>
+            </div>
+
+            <!-- Filters & Sort -->
+            <div class="controls-section">
+                <div class="filters">
+                    <button class="filter-btn active" data-filter="all">All</button>
+                    <button class="filter-btn" data-filter="due-soon">Due Soon</button>
+                    <button class="filter-btn" data-filter="overdue">Overdue</button>
+                    <button class="filter-btn" data-filter="submitted">Submitted</button>
+                </div>
+                <select class="sort-dropdown" id="sortDropdown">
+                    <option value="deadline">Sort by Deadline</option>
+                    <option value="subject">Sort by Subject</option>
+                    <option value="priority">Sort by Priority</option>
+                </select>
+            </div>
+
+            <!-- Assignments Grid -->
+            <div class="assignments-grid" id="assignmentsGrid"></div>
+        </div>
+    </main>
+
+    <!-- Modal -->
+    <div class="modal-overlay" id="modalOverlay">
+        <div class="modal">
+            <div class="modal-top-border"></div>
+            <button class="modal-close" id="modalClose">
+                <svg style="width:20px;height:20px;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+            </button>
+            <div class="modal-content" id="modalContent"></div>
+            <div class="modal-top-border"></div>
+        </div>
+    </div>
+
+    <script>
+        const assignments = [
+            { id: 1, subject: "Computer Science", title: "Data Structures Project", description: "Implement a binary search tree with insertion, deletion, and traversal operations. Include test cases and documentation.", dueDate: new Date(2026, 0, 15, 23, 59), status: "pending", priority: "urgent" },
+            { id: 2, subject: "Mathematics", title: "Calculus Problem Set", description: "Complete problems 1-20 from Chapter 5. Show all work and provide explanations for each solution.", dueDate: new Date(2026, 0, 18, 17, 0), status: "pending", priority: "upcoming" },
+            { id: 3, subject: "Physics", title: "Lab Report - Mechanics", description: "Submit a comprehensive lab report on the mechanics experiment conducted last week.", dueDate: new Date(2026, 0, 10, 12, 0), status: "overdue", priority: "urgent" },
+            { id: 4, subject: "English Literature", title: "Essay on Shakespeare", description: "Write a 2000-word analytical essay on the themes of power and betrayal in Macbeth.", dueDate: new Date(2026, 0, 25, 23, 59), status: "pending", priority: "normal" },
+            { id: 5, subject: "Chemistry", title: "Organic Chemistry Quiz", description: "Prepare for the online quiz covering chapters 8-10 on organic reactions and mechanisms.", dueDate: new Date(2026, 0, 20, 14, 30), status: "pending", priority: "upcoming" },
+            { id: 6, subject: "History", title: "Research Paper", description: "Submit the final draft of your research paper on the Industrial Revolution.", dueDate: new Date(2026, 0, 8, 23, 59), status: "submitted", priority: "normal" }
+        ];
+
+        let selectedMonth = new Date().getMonth();
+        let selectedYear = new Date().getFullYear();
+
+        function createEmbers() {
+            const c = document.getElementById('floatingEmbers');
+            for (let i = 0; i < 12; i++) {
+                const em = document.createElement('div');
+                em.className = 'ember';
+                const sz = Math.random() * 6 + 3;
+                em.style.left = `${Math.random() * 100}vw`;
+                em.style.width = em.style.height = sz + 'px';
+                em.style.background = `radial-gradient(circle, hsla(35,100%,60%,0.8), hsla(30,100%,50%,0.4))`;
+                em.style.boxShadow = `0 0 ${sz * 2}px hsla(35,100%,60%,0.3)`;
+                em.style.animationDuration = (Math.random() * 20 + 25) + 's';
+                em.style.animationDelay = (Math.random() * -20) + 's';
+                c.appendChild(em);
+            }
+        }
+
+        function renderCalendar() {
+            const grid = document.getElementById('calendarGrid');
+            grid.innerHTML = '';
+
+            const monthNames = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+            document.getElementById('currentMonth').textContent = `${monthNames[selectedMonth]} ${selectedYear}`;
+
+            ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].forEach(d => {
+                const el = document.createElement('div');
+                el.className = 'calendar-day-header';
+                el.textContent = d;
+                grid.appendChild(el);
+            });
+
+            const firstDay = new Date(selectedYear, selectedMonth, 1).getDay();
+            const daysInMonth = new Date(selectedYear, selectedMonth + 1, 0).getDate();
+            const prevDays = new Date(selectedYear, selectedMonth, 0).getDate();
+
+            for (let i = firstDay - 1; i >= 0; i--) {
+                grid.appendChild(createDay(prevDays - i, true));
+            }
+            for (let i = 1; i <= daysInMonth; i++) {
+                grid.appendChild(createDay(i, false));
+            }
+
+            const filled = grid.children.length - 7;
+            for (let i = 1; i <= 42 - filled; i++) {
+                grid.appendChild(createDay(i, true));
+            }
+        }
+
+        function createDay(num, otherMonth) {
+            const day = document.createElement('div');
+            day.className = 'calendar-day' + (otherMonth ? ' other-month' : '');
+
+            const today = new Date();
+            const thisDay = new Date(selectedYear, selectedMonth, num);
+
+            if (!otherMonth && num === today.getDate() && selectedMonth === today.getMonth() && selectedYear === today.getFullYear()) {
+                day.classList.add('today');
+            }
+
+            const assToday = assignments.filter(a => {
+                const d = new Date(a.dueDate);
+                return !otherMonth && d.getDate() === num && d.getMonth() === selectedMonth && d.getFullYear() === selectedYear;
+            });
+
+            if (assToday.length) day.classList.add('has-assignment');
+
+            const numEl = document.createElement('div');
+            numEl.className = 'calendar-day-number';
+            numEl.textContent = num;
+            day.appendChild(numEl);
+
+            if (assToday.length) {
+                const ind = document.createElement('div');
+                ind.className = 'calendar-indicators';
+                assToday.forEach(a => {
+                    const dot = document.createElement('div');
+                    dot.className = `indicator-dot indicator-${a.priority}`;
+                    ind.appendChild(dot);
+                });
+                day.appendChild(ind);
+            }
+
+            return day;
+        }
+
+        function renderAssignments(filter = 'all', sort = 'deadline') {
+            const grid = document.getElementById('assignmentsGrid');
+            grid.innerHTML = '';
+
+            let list = [...assignments];
+
+            if (filter === 'due-soon') {
+                const soon = new Date(); soon.setDate(soon.getDate() + 2);
+                list = list.filter(a => a.status === 'pending' && a.dueDate <= soon);
+            } else if (filter === 'overdue') {
+                list = list.filter(a => a.status === 'overdue');
+            } else if (filter === 'submitted') {
+                list = list.filter(a => a.status === 'submitted');
+            }
+
+            if (sort === 'deadline') {
+                list.sort((a, b) => a.dueDate - b.dueDate);
+            } else if (sort === 'subject') {
+                list.sort((a, b) => a.subject.localeCompare(b.subject));
+            } else if (sort === 'priority') {
+                const prio = { urgent: 1, upcoming: 2, normal: 3 };
+                list.sort((a, b) => prio[a.priority] - prio[b.priority]);
+            }
+
+            if (!list.length) {
+                grid.innerHTML = `
+                    <div class="empty-state">
+                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                        <h2>No assignments found</h2>
+                        <p>You're all caught up! Enjoy your time.</p>
+                    </div>`;
+                return;
+            }
+
+            list.forEach((a, i) => {
+                const card = document.createElement('article');
+                card.className = `assignment-card ${a.status} ${a.priority}`;
+                card.style.animationDelay = `${i * 0.12}s`;
+
+                const now = new Date();
+                const diff = a.dueDate - now;
+                const days = Math.ceil(diff / (1000 * 60 * 60 * 24));
+                let countdown = '';
+
+                if (a.status === 'pending') {
+                    if (days <= 2 && days >= 0) {
+                        const cls = days <= 0 ? 'urgent' : 'upcoming';
+                        if (days === 0) {
+                            const hrs = Math.ceil(diff / (1000 * 60 * 60));
+                            countdown = hrs > 0 ? `<span class="countdown ${cls}">${hrs} hrs left</span>` : `<span class="countdown urgent">Due today</span>`;
+                        } else {
+                            countdown = `<span class="countdown ${cls}">${days} day${days > 1 ? 's' : ''} left</span>`;
+                        }
+                    }
+                }
+
+                const dateStr = a.dueDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+                const timeStr = a.dueDate.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+                const urgentCls = (a.status === 'overdue' || (days <= 1 && a.status === 'pending')) ? 'urgent' : '';
+
+                card.innerHTML = `
+                    <div class="card-top-border"></div>
+                    <div class="card-content">
+                        <div class="card-header">
+                            <span class="subject-tag">${a.subject}</span>
+                            <span class="priority-badge priority-${a.priority}">${a.priority.toUpperCase()}</span>
+                        </div>
+                        <h3 class="assignment-title font-royal">${a.title}</h3>
+                        <p class="assignment-description">${a.description}</p>
+                        <div class="assignment-meta">
+                            <div class="meta-row">
+                                <svg class="meta-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                                <span class="deadline-emphasis ${urgentCls}">${dateStr} at ${timeStr}${countdown}</span>
+                            </div>
+                        </div>
+                        <div class="card-footer">
+                            <span class="status-badge status-${a.status}">${a.status.charAt(0).toUpperCase() + a.status.slice(1)}</span>
+                            <button class="view-details-btn" onclick="showAssignmentModal(${a.id})">
+                                View Details
+                                <svg class="icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="card-bottom-border"></div>
+                `;
+
+                grid.appendChild(card);
+            });
+        }
+
+        function showAssignmentModal(id) {
+            const a = assignments.find(x => x.id === id);
+            if (!a) return;
+
+            const modal = document.getElementById('modalOverlay');
+            const cont = document.getElementById('modalContent');
+
+            const dateStr = a.dueDate.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
+            const timeStr = a.dueDate.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+
+            cont.innerHTML = `
+                <h2 class="modal-title font-royal">${a.title}</h2>
+                <div class="modal-divider"></div>
+                <div style="margin:24px 0;">
+                    <strong style="color:var(--primary);">Subject:</strong> ${a.subject}<br>
+                    <strong style="color:var(--primary);">Due:</strong> ${dateStr} at ${timeStr}
+                </div>
+                <p style="line-height:1.7; font-size:1.05rem;">${a.description}</p>
+                <div style="margin-top:32px; padding:16px; background:rgba(184,134,11,0.08); border-radius:6px;">
+                    <strong>Status:</strong> <span style="color:${a.status === 'submitted' ? 'var(--low)' : a.status === 'overdue' ? 'var(--high)' : 'var(--medium)'};">${a.status.toUpperCase()}</span><br>
+                    <strong>Priority:</strong> ${a.priority.toUpperCase()}
+                </div>
+            `;
+
+            modal.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function hideModal() {
+            document.getElementById('modalOverlay').classList.remove('active');
+            document.body.style.overflow = '';
+        }
+
+        // ── Event Listeners ─────────────────────────────────────
+        document.getElementById('modalClose').onclick = hideModal;
+        document.getElementById('modalOverlay').onclick = e => {
+            if (e.target === document.getElementById('modalOverlay')) hideModal();
+        };
+
+        document.addEventListener('keydown', e => {
+            if (e.key === 'Escape') hideModal();
+        });
+
+        document.getElementById('prevMonth').onclick = () => {
+            selectedMonth--;
+            if (selectedMonth < 0) { selectedMonth = 11; selectedYear--; }
+            renderCalendar();
+        };
+
+        document.getElementById('nextMonth').onclick = () => {
+            selectedMonth++;
+            if (selectedMonth > 11) { selectedMonth = 0; selectedYear++; }
+            renderCalendar();
+        };
+
+        document.querySelectorAll('.filter-btn').forEach(btn => {
+            btn.onclick = function () {
+                document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+                renderAssignments(this.dataset.filter, document.getElementById('sortDropdown').value);
+            };
+        });
+
+        document.getElementById('sortDropdown').onchange = function () {
+            const activeFilter = document.querySelector('.filter-btn.active').dataset.filter;
+            renderAssignments(activeFilter, this.value);
+        };
+
+        // Init
+        createEmbers();
+        renderCalendar();
+        renderAssignments();
+    </script>
+</body>
+
+</html>
