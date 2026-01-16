@@ -36,7 +36,6 @@
         body {
             font-family: 'Inter', sans-serif;
             background-color: var(--background);
-            /* Soft radial gradient to look like a dimly lit study */
             background-image: radial-gradient(circle at center, #1a1510 0%, #0a0806 100%);
             color: var(--text-main);
             min-height: 100vh;
@@ -96,7 +95,6 @@
             background: var(--card-bg);
             border: 1px solid var(--border-gold);
             border-radius: 4px;
-            /* Sharper corners for a prestigious look */
             position: relative;
             backdrop-filter: blur(12px);
             box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5), var(--glow);
@@ -157,17 +155,8 @@
         }
 
         @keyframes pulse-glow {
-
-            0%,
-            100% {
-                transform: scale(1);
-                filter: brightness(1);
-            }
-
-            50% {
-                transform: scale(1.05);
-                filter: brightness(1.3);
-            }
+            0%, 100% { transform: scale(1); filter: brightness(1); }
+            50% { transform: scale(1.05); filter: brightness(1.3); }
         }
 
         .title {
@@ -254,23 +243,6 @@
             transition: 0.3s;
         }
 
-        /* Shimmer Effect */
-        .btn-submit::after {
-            content: '';
-            position: absolute;
-            top: -50%;
-            left: -50%;
-            width: 200%;
-            height: 200%;
-            background: linear-gradient(45deg, transparent, rgba(255, 255, 255, 0.4), transparent);
-            transform: rotate(45deg);
-            transition: 0.5s;
-        }
-
-        .btn-submit:hover::after {
-            left: 100%;
-        }
-
         .btn-submit:hover {
             background: #fff;
             transform: translateY(-2px);
@@ -300,19 +272,9 @@
         }
 
         @keyframes shake {
-
-            0%,
-            100% {
-                transform: translateX(0);
-            }
-
-            25% {
-                transform: translateX(-10px);
-            }
-
-            75% {
-                transform: translateX(10px);
-            }
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
         }
     </style>
 </head>
@@ -334,7 +296,7 @@
             <div class="form-group">
                 <label for="username">LOGIN ID</label>
                 <div class="input-container">
-                    <input type="text" id="username" placeholder="e.g.Aayush.2025334@cky-s" required>
+                    <input type="text" id="username" placeholder="e.g. Aayush.2025334" required>
                 </div>
             </div>
 
@@ -357,62 +319,97 @@
     </div>
 
     <script>
-        // Generate Dynamic Embers
-        const container = document.getElementById('emberContainer');
-        const emberCount = 20;
-
-        for (let i = 0; i < emberCount; i++) {
+    // --- 1. Visual Effects (Embers) ---
+    // (Keep your existing ember code here...)
+    const container = document.getElementById('emberContainer');
+    if(container) {
+        for (let i = 0; i < 20; i++) {
             const ember = document.createElement('div');
             ember.className = 'ember';
-
             const size = Math.random() * 4 + 2;
-            const left = Math.random() * 100;
-            const duration = Math.random() * 15 + 10;
-            const delay = Math.random() * 20;
-
-            ember.style.width = `${size}px`;
-            ember.style.height = `${size}px`;
-            ember.style.left = `${left}vw`;
-            ember.style.animationDuration = `${duration}s`;
-            ember.style.animationDelay = `-${delay}s`;
-            ember.style.opacity = Math.random();
-
+            ember.style.left = `${Math.random() * 100}vw`;
+            ember.style.animationDuration = `${Math.random() * 15 + 10}s`;
+            ember.style.animationDelay = `-${Math.random() * 20}s`;
             container.appendChild(ember);
         }
+    }
 
-        // Toggle Password Visibility
-        const passwordInput = document.getElementById('password');
-        const eyeBtn = document.getElementById('eyeBtn');
+    // --- 2. Auth Logic ---
+    const form = document.getElementById('authForm');
+    const submitBtn = form.querySelector('.btn-submit');
+    const usernameInput = document.getElementById('username');
+    const passwordInput = document.getElementById('password');
 
+    // Toggle Password
+    const eyeBtn = document.getElementById('eyeBtn');
+    if(eyeBtn) {
         eyeBtn.addEventListener('click', () => {
             const isSecret = passwordInput.type === 'password';
             passwordInput.type = isSecret ? 'text' : 'password';
             eyeBtn.innerHTML = isSecret ? '<i class="fa-solid fa-eye-slash"></i>' : '<i class="fa-solid fa-eye"></i>';
         });
+    }
 
-        // Form Submission Animation
-        const form = document.getElementById('authForm');
-        const card = document.getElementById('card');
+    form.addEventListener('submit', async (e) => {
+        e.preventDefault();
 
-        form.addEventListener('submit', (e) => {
-            e.preventDefault();
+        submitBtn.innerText = "AUTHENTICATING...";
+        submitBtn.disabled = true;
 
-            // Simulation of validation
-            const btn = form.querySelector('.btn-submit');
-            btn.innerText = "VERIFYING...";
-            btn.style.opacity = "0.7";
+        // OAuth2 standard expects x-www-form-urlencoded
+        const formData = new URLSearchParams();
+        formData.append('username', usernameInput.value); 
+        formData.append('password', passwordInput.value);
 
+        try {
+            const response = await fetch('http://127.0.0.1:8000/api/login', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                body: formData
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) throw new Error(data.detail || "Invalid credentials");
+
+            // --- STORE SESSION DATA ---
+            localStorage.setItem('access_token', data.access_token);
+            localStorage.setItem('user_role', data.role);
+            
+            // Backend sends 'student_name' for students, 'name' for professors
+            const realName = data.student_name || data.name || "User";
+            localStorage.setItem('user_name', realName);
+
+            // Store academic details if available
+            if(data.year) localStorage.setItem('user_year', data.year);
+            if(data.section) localStorage.setItem('user_section', data.section);
+            if(data.reg_no) localStorage.setItem('user_reg_no', data.reg_no);
+
+            submitBtn.innerText = "ACCESS GRANTED";
+            submitBtn.style.background = "#4caf50"; 
+            
             setTimeout(() => {
-                // Shake if "invalid" (simulated)
-                card.classList.add('shake');
-                btn.innerText = "INITIALIZE PORTAL";
-                btn.style.opacity = "1";
+                // Redirect based on role
+                if(data.role === 'professor') {
+                    window.location.href = 'professor_dashboard.html'; // Or relevant page
+                } else {
+                    window.location.href = 'profile.html';
+                }
+            }, 800);
 
-                setTimeout(() => card.classList.remove('shake'), 500);
-                alert("Identity confirmed. Welcome to the Inner Circle.");
-            }, 1500);
-        });
-    </script>
+        } catch (error) {
+            console.error(error);
+            submitBtn.innerText = "ACCESS DENIED";
+            submitBtn.style.background = "var(--accent)"; 
+            submitBtn.disabled = false;
+            
+            // Simple shake effect
+            const card = document.getElementById('card');
+            card.classList.add('shake');
+            setTimeout(() => card.classList.remove('shake'), 500);
+        }
+    });
+</script>
 </body>
 
 </html>
