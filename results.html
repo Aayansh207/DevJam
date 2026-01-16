@@ -1,0 +1,1647 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CODE CRAFTERS - Exam Results</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Lora:ital,wght@0,400;0,500;0,600;1,400&display=swap"
+        rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --background: hsl(35, 35%, 92%);
+            --foreground: hsl(20, 30%, 15%);
+            --card: hsl(38, 40%, 95%);
+            --primary: hsl(0, 65%, 30%);
+            --primary-foreground: hsl(40, 50%, 95%);
+            --muted: hsl(35, 30%, 85%);
+            --muted-foreground: hsl(20, 20%, 40%);
+            --gold: hsl(43, 75%, 45%);
+            --high: hsl(0, 70%, 35%);
+            --medium: hsl(35, 90%, 50%);
+            --low: hsl(145, 50%, 35%);
+            --sidebar: hsl(35, 30%, 90%);
+            --sidebar-foreground: hsl(20, 30%, 20%);
+            --border: hsl(35, 25%, 75%);
+        }
+
+        body {
+            font-family: 'Lora', Georgia, serif;
+            background-color: var(--background);
+            color: var(--foreground);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        h1,
+        h2,
+        h3,
+        .font-royal {
+            font-family: 'Cinzel', 'Times New Roman', serif;
+        }
+
+        .floating-embers {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .ember {
+            position: absolute;
+            bottom: -20px;
+            border-radius: 50%;
+            animation: float-ember linear infinite;
+        }
+
+        @keyframes float-ember {
+            0% {
+                transform: translateY(0) scale(0.4);
+                opacity: 0;
+            }
+
+            10% {
+                opacity: 0.7;
+            }
+
+            90% {
+                opacity: 0.4;
+            }
+
+            100% {
+                transform: translateY(-100vh) scale(1);
+                opacity: 0;
+            }
+        }
+
+        .ambient-glow {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(80px);
+        }
+
+        /* Navbar */
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 50;
+            background: rgba(245, 242, 233, 0.95);
+            backdrop-filter: blur(12px);
+            border-bottom: 2px solid var(--gold);
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+        }
+
+        .navbar-border {
+            height: 4px;
+            background: linear-gradient(90deg, var(--gold) 0%, hsl(38, 80%, 40%) 100%);
+        }
+
+        .navbar-content {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 7px 24px;
+            max-width: 1400px;
+            margin: 0 auto;
+            gap: 20px;
+        }
+
+        .nav-left {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            flex-shrink: 0;
+        }
+
+        .crown-icon {
+            width: 28px;
+            height: 28px;
+            color: var(--gold);
+            animation: torch-flicker 3s ease-in-out infinite;
+        }
+
+        @keyframes torch-flicker {
+
+            0%,
+            100% {
+                opacity: 1;
+                filter: brightness(1);
+            }
+
+            50% {
+                opacity: 0.9;
+                filter: brightness(1.1);
+            }
+        }
+
+        .nav-title {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--primary);
+            letter-spacing: 0.05em;
+            white-space: nowrap;
+        }
+
+        .nav-center {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 8px;
+            background: rgba(255, 255, 255, 0.25);
+            padding: 6px 20px;
+            border-radius: 8px;
+            border: 1px solid rgba(184, 134, 11, 0.12);
+        }
+
+        .nav-link {
+            padding: 8px 16px;
+            border-radius: 4px;
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--muted-foreground);
+            text-decoration: none;
+            transition: all 0.3s;
+        }
+
+        .nav-link:hover,
+        .nav-link.active {
+            color: var(--primary);
+            background: var(--muted);
+        }
+
+        .nav-right {
+            flex-shrink: 0;
+        }
+
+        .nav-button {
+            padding: 8px 24px;
+            background: linear-gradient(135deg, var(--primary), hsl(0, 55%, 22%));
+            color: var(--primary-foreground);
+            font-family: 'Cinzel', serif;
+            font-size: 14px;
+            font-weight: 500;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            transition: all 0.3s;
+        }
+
+        .nav-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.2);
+        }
+
+        .menu-button {
+            width: 40px;
+            height: 40px;
+            background: var(--muted);
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            display: none !important;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+        }
+
+        .menu-button:hover {
+            background: var(--gold);
+        }
+
+        /* Sidebar */
+        .sidebar-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(4px);
+            z-index: 40;
+        }
+
+        .sidebar-overlay.active {
+            display: block;
+        }
+
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 68px;
+            bottom: 0;
+            width: 0;
+            background: var(--sidebar);
+            transition: width 0.3s ease-out;
+            overflow: hidden;
+            z-index: 50;
+            border-right: 1px solid rgba(184, 134, 11, 0.15);
+        }
+
+        .sidebar.open {
+            width: 240px;
+        }
+
+        @media (min-width: 768px) {
+            .sidebar {
+                width: 72px;
+            }
+
+            .sidebar:hover {
+                width: 240px;
+            }
+        }
+
+        .sidebar-items {
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .sidebar-item {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 12px 16px;
+            border-radius: 4px;
+            color: var(--sidebar-foreground);
+            text-decoration: none;
+            transition: all 0.3s;
+            white-space: nowrap;
+        }
+
+        .sidebar-item:hover {
+            background: var(--muted);
+            color: var(--primary);
+        }
+
+        .sidebar-item.active {
+            background: linear-gradient(135deg, var(--primary), hsl(0, 55%, 22%));
+            color: var(--primary-foreground);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .sidebar-icon {
+            width: 20px;
+            height: 20px;
+            flex-shrink: 0;
+        }
+
+        .sidebar-label {
+            font-size: 14px;
+            font-weight: 500;
+            opacity: 0;
+            transform: translateX(-8px);
+            transition: all 0.3s;
+        }
+
+        .sidebar.open .sidebar-label,
+        .sidebar:hover .sidebar-label {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        .main-content {
+            padding-top: 76px;
+            margin-left: 0;
+            min-height: 100vh;
+        }
+
+        @media (min-width:768px) {
+            .main-content {
+                margin-left: 72px;
+            }
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 32px 16px;
+        }
+
+        @media (min-width:768px) {
+            .container {
+                padding: 48px 32px;
+            }
+        }
+
+        .page-title-section {
+            text-align: center;
+            margin-bottom: 48px;
+            position: relative;
+        }
+
+        .title-decoration {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 16px;
+            margin-bottom: 8px;
+        }
+
+        .scroll-icon {
+            width: 36px;
+            height: 36px;
+            color: var(--gold);
+            animation: float-gentle 5s ease-in-out infinite;
+        }
+
+        @keyframes float-gentle {
+
+            0%,
+            100% {
+                transform: translateY(0);
+            }
+
+            50% {
+                transform: translateY(-6px);
+            }
+        }
+
+        .page-title {
+            font-size: 2.8rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin: 0;
+            letter-spacing: 0.06em;
+        }
+
+        @media (min-width:768px) {
+            .page-title {
+                font-size: 3.4rem;
+            }
+
+            .scroll-icon {
+                width: 40px;
+                height: 40px;
+            }
+        }
+
+        .page-subtitle {
+            color: var(--muted-foreground);
+            font-size: 15px;
+            font-style: italic;
+        }
+
+        /* Exam Results Specific */
+        .status-banner {
+            background: linear-gradient(135deg, var(--primary), hsl(0, 55%, 22%));
+            color: white;
+            padding: 24px;
+            border-radius: 4px;
+            margin-bottom: 40px;
+            box-shadow: 0 8px 32px rgba(20, 30, 15, 0.2);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        .status-banner h2 {
+            margin: 0;
+            font-size: 1.6rem;
+        }
+
+        .filters-section {
+            background: var(--card);
+            border-radius: 12px;
+            padding: 28px 32px;
+            margin-bottom: 48px;
+            box-shadow: 0 8px 32px rgba(20, 30, 15, 0.14);
+            border-left: 5px solid var(--gold);
+            border-top: 1px solid rgba(184, 134, 11, 0.12);
+            display: flex;
+            flex-wrap: wrap;
+            gap: 32px;
+            align-items: flex-end;
+        }
+
+        .filter-group {
+            display: flex;
+            gap: 28px;
+            flex-wrap: wrap;
+        }
+
+        .filter-item {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            min-width: 180px;
+        }
+
+        .filter-item label {
+            font-family: 'Cinzel', serif;
+            font-size: 1.05rem;
+            font-weight: 600;
+            color: var(--primary);
+            letter-spacing: 0.4px;
+        }
+
+        .filter-item select,
+        .download-format {
+            padding: 12px 16px;
+            font-size: 1rem;
+            border: 2px solid rgba(184, 134, 11, 0.3);
+            border-radius: 10px;
+            background: linear-gradient(to bottom, #fffaf0, #fff8e8);
+            color: var(--foreground);
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.22s ease;
+            box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.06);
+        }
+
+        .filter-item select:focus,
+        .download-format:focus {
+            outline: none;
+            border-color: var(--gold);
+            box-shadow: 0 0 0 3px rgba(184, 134, 11, 0.18);
+            background: #fffdf7;
+        }
+
+        .actions-section {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px;
+            align-items: flex-end;
+        }
+
+        .format-wrapper {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            min-width: 110px;
+        }
+
+        .small-label {
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: var(--muted-foreground);
+        }
+
+        .action-btn {
+            height: 46px;
+            padding: 0 20px;
+            font-size: 0.98rem;
+            min-width: 140px;
+            border-radius: 10px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.12);
+            transition: all 0.25s ease;
+        }
+
+        .action-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 7px 18px rgba(0, 0, 0, 0.18);
+        }
+
+        .action-btn svg.icon {
+            width: 20px;
+            height: 20px;
+        }
+
+        .btn-download {
+            background: linear-gradient(135deg, var(--primary), hsl(0, 89%, 63%));
+        }
+
+        .btn-print {
+            background: linear-gradient(135deg, hsl(200, 75%, 48%), hsl(200, 75%, 38%));
+        }
+
+        .btn-reval {
+            background: linear-gradient(135deg, hsl(43, 85%, 52%), hsl(43, 85%, 42%));
+        }
+
+        .btn-reval:disabled {
+            background: #d1ccc4;
+            opacity: 0.65;
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+
+        /* Better mobile stacking */
+        @media (max-width: 680px) {
+            .filters-section {
+                flex-direction: column;
+                gap: 24px;
+                padding: 24px;
+            }
+
+            .filter-group {
+                flex-direction: column;
+                gap: 20px;
+            }
+
+            .actions-section {
+                flex-direction: column;
+                width: 100%;
+            }
+
+            .action-btn {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+
+        .download-format {
+            padding: 10px 16px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            background: var(--muted);
+            color: var(--foreground);
+            font-weight: 500;
+            min-width: 120px;
+        }
+
+        .summary-section {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 24px;
+            margin-bottom: 40px;
+        }
+
+        @media (min-width:768px) {
+            .summary-section {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (min-width:1024px) {
+            .summary-section {
+                grid-template-columns: repeat(4, 1fr);
+            }
+        }
+
+        .stat-card {
+            background: var(--card);
+            padding: 24px;
+            border-radius: 4px;
+            box-shadow: 0 8px 32px rgba(20, 30, 15, 0.15);
+            position: relative;
+            overflow: hidden;
+            transition: all 0.4s ease-out;
+            border-left: 4px solid var(--gold);
+        }
+
+        .stat-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 12px 40px rgba(20, 30, 15, 0.2);
+        }
+
+        .stat-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            margin-bottom: 12px;
+            color: white;
+            background: var(--gold);
+        }
+
+        .stat-label {
+            font-size: 0.95rem;
+            color: var(--muted-foreground);
+            margin-bottom: 6px;
+        }
+
+        .stat-value {
+            font-size: 2.4rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .results-section {
+            background: var(--card);
+            border-radius: 4px;
+            padding: 28px;
+            margin-bottom: 40px;
+            box-shadow: 0 8px 32px rgba(20, 30, 15, 0.15);
+            border-left: 4px solid var(--gold);
+        }
+
+        .section-title {
+            font-size: 1.3rem;
+            font-weight: 700;
+            margin-bottom: 24px;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section-icon {
+            width: 30px;
+            height: 30px;
+            min-width: 26px;
+            stroke-width: 2;
+            stroke: var(--gold);
+            flex-shrink: 0;
+            filter: drop-shadow(0 0 6px rgba(184, 134, 11, 0.35));
+        }
+
+
+        .results-table-wrapper {
+            overflow-x: auto;
+        }
+
+        .results-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 16px;
+        }
+
+        .results-table th {
+            padding: 14px;
+            text-align: left;
+            background: linear-gradient(135deg, var(--primary), hsl(0, 55%, 22%));
+            color: white;
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+
+        .results-table td {
+            padding: 14px;
+            color: var(--muted-foreground);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .results-table tr:hover {
+            background: rgba(184, 134, 11, 0.08);
+        }
+
+        .grade-badge {
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .grade-a-plus {
+            background: rgba(46, 139, 87, 0.18);
+            color: hsl(150, 60%, 35%);
+        }
+
+        .grade-a {
+            background: rgba(70, 130, 80, 0.15);
+            color: var(--low);
+        }
+
+        .grade-b {
+            background: rgba(180, 130, 50, 0.15);
+            color: var(--medium);
+        }
+
+        .grade-c {
+            background: rgba(180, 160, 50, 0.15);
+            color: hsl(45, 70%, 45%);
+        }
+
+        .grade-f {
+            background: rgba(139, 69, 69, 0.15);
+            color: var(--high);
+        }
+
+        .result-badge {
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .result-pass {
+            background: rgba(70, 130, 80, 0.15);
+            color: var(--low);
+        }
+
+        .result-fail {
+            background: rgba(139, 69, 69, 0.15);
+            color: var(--high);
+        }
+
+        .top-score td {
+            background: rgba(184, 134, 11, 0.08);
+            font-weight: 600;
+        }
+
+        .subject-cards {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 24px;
+            margin-bottom: 40px;
+        }
+
+        @media (min-width:768px) {
+            .subject-cards {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        .subject-card {
+            background: var(--card);
+            padding: 24px;
+            border-radius: 4px;
+            box-shadow: 0 8px 32px rgba(20, 30, 15, 0.15);
+            transition: all 0.4s;
+            border-left: 4px solid var(--gold);
+            cursor: pointer;
+        }
+
+        .subject-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 12px 40px rgba(20, 30, 15, 0.2);
+        }
+
+        .subject-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 12px;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .subject-name {
+            font-size: 1.25rem;
+            font-weight: 600;
+        }
+
+        .subject-code {
+            font-size: 0.9rem;
+            color: var(--muted-foreground);
+        }
+
+        .progress-container {
+            height: 12px;
+            background: var(--muted);
+            border-radius: 6px;
+            overflow: hidden;
+            margin: 16px 0;
+        }
+
+        .progress-bar {
+            height: 100%;
+            transition: width 1.2s ease;
+        }
+
+        .progress-high {
+            background: linear-gradient(90deg, var(--low), hsl(145, 50%, 45%));
+        }
+
+        .progress-medium {
+            background: linear-gradient(90deg, var(--medium), hsl(35, 90%, 55%));
+        }
+
+        .progress-low {
+            background: linear-gradient(90deg, var(--high), hsl(0, 70%, 45%));
+        }
+
+        .charts-section {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 28px;
+        }
+
+        @media (min-width:768px) {
+            .charts-section {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (min-width:1024px) {
+            .charts-section {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        .chart-card {
+            background: var(--card);
+            padding: 28px;
+            border-radius: 4px;
+            box-shadow: 0 8px 32px rgba(20, 30, 15, 0.15);
+            border-left: 4px solid var(--gold);
+            height: 380px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .chart-card canvas {
+            flex-grow: 1;
+            width: 100% !important;
+            height: auto !important;
+        }
+
+        /* Modal */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 100;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(4px);
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal {
+            position: relative;
+            width: 100%;
+            max-width: 820px;
+            max-height: 88vh;
+            overflow: hidden;
+            background: var(--card);
+            border-radius: 4px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        .modal-top-border {
+            height: 4px;
+            background: linear-gradient(90deg, var(--gold), hsl(38, 80%, 40%));
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 24px;
+            right: 24px;
+            width: 40px;
+            height: 40px;
+            border-radius: 4px;
+            background: var(--muted);
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--muted-foreground);
+            transition: all 0.3s;
+            z-index: 10;
+        }
+
+        .modal-close:hover {
+            background: var(--high);
+            color: white;
+            transform: rotate(90deg);
+        }
+
+        .modal-content {
+            padding: 48px 32px;
+            overflow-y: auto;
+            max-height: calc(88vh - 8px);
+        }
+
+        .modal-title {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--foreground);
+            margin-bottom: 16px;
+            padding-right: 48px;
+            line-height: 1.3;
+        }
+
+        .modal-divider {
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(184, 134, 11, 0.4), transparent);
+            margin: 24px 0;
+        }
+
+        .icon {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+        }
+
+        /* New Features */
+        .search-input {
+            padding: 10px 16px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            background: var(--muted);
+            color: var(--foreground);
+            font-weight: 500;
+            width: 100%;
+            max-width: 300px;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="floating-embers" id="floatingEmbers">
+        <div class="ambient-glow" style="top:0;left:15%;width:384px;height:384px;background:rgba(184,134,11,0.05);">
+        </div>
+        <div class="ambient-glow" style="top:25%;right:10%;width:320px;height:320px;background:rgba(180,130,50,0.05);">
+        </div>
+        <div class="ambient-glow" style="bottom:33%;left:5%;width:288px;height:288px;background:rgba(139,69,69,0.05);">
+        </div>
+    </div>
+
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="navbar-border"></div>
+        <div class="navbar-content">
+            <div class="nav-left">
+                <button class="menu-button" id="menuButton">
+                    <svg class="icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M4 6h16M4 12h16M4 18h16" />
+                    </svg>
+                </button>
+                <div style="display:flex;align-items:center;gap:12px;">
+                    <svg class="crown-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M5 3l1.5 9h11L19 3M12 3v9m-7 9h14a2 2 0 002-2v-1a2 2 0 00-2-2H5a2 2 0 00-2 2v1a2 2 0 002 2z" />
+                    </svg>
+                    <h1 class="nav-title">CAMPUS CHANAKYA</h1>
+                </div>
+            </div>
+
+            <div class="nav-center">
+                <div class="nav-links">
+                    <a href="announcements.html" class="nav-link">Announcements</a>
+                    <a href="exams.html" class="nav-link">Exams</a>
+                    <a href="fees.html" class="nav-link">Fees</a>
+                    <a href="general.html" class="nav-link">General</a>
+                </div>
+            </div>
+
+            <div class="nav-right">
+                <button class="nav-button">Login</button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-items">
+
+            <a href="profile.html" class="sidebar-item">
+                <svg class="sidebar-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+                </svg>
+                <span class="sidebar-label">Dashboard</span>
+            </a>
+
+            <a href="announcements.html" class="sidebar-item">
+                <svg class="sidebar-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+                </svg>
+                <span class="sidebar-label">Announcements</span>
+            </a>
+            <a href="timetable.html" class="sidebar-item">
+                <svg class="sidebar-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                </svg>
+                <span class="sidebar-label">Timetable</span>
+            </a>
+            <a href="attendance.html" class="sidebar-item">
+                <svg class="sidebar-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+                </svg>
+                <span class="sidebar-label">Attendance</span>
+            </a>
+            <a href="assignments.html" class="sidebar-item">
+                <svg class="sidebar-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                </svg>
+                <span class="sidebar-label">Assignments</span>
+            </a>
+            <a href="clubs.html" class="sidebar-item">
+                <svg class="sidebar-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
+                </svg>
+                <span class="sidebar-label">Clubs & Committees</span>
+            </a>
+            <a href="results.html" class="sidebar-item active">
+                <svg class="sidebar-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z" />
+                </svg>
+                <span class="sidebar-label">Exam Results</span>
+            </a>
+            <a href="help.html" class="sidebar-item">
+                <svg class="sidebar-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+                <span class="sidebar-label">Help</span>
+            </a>
+        </div>
+    </aside>
+
+    <main class="main-content">
+        <div class="container">
+            <div class="page-title-section">
+                <div class="title-decoration">
+                    <svg class="scroll-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+                    </svg>
+                    <h1 class="page-title font-royal">Exam Results</h1>
+                    <svg class="scroll-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"
+                        style="transform: scaleX(-1);">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+                    </svg>
+                </div>
+                <p class="page-subtitle">Semester 5 - End Semester Examination Results (Published: January 5, 2026)</p>
+            </div>
+
+            <div class="status-banner">
+                <div>
+                    <div style="font-size:1.6rem; font-weight:700; margin-bottom:8px;">✅ Results Declared</div>
+                    <div style="font-size:1.05rem; opacity:0.95;">End Semester Examination – Semester 5 • Academic Year
+                        2025-26</div>
+                </div>
+            </div>
+
+            <div class="filters-section">
+                <div class="filter-group">
+                    <div class="filter-item">
+                        <label for="semesterFilter">Semester</label>
+                        <select id="semesterFilter">
+                            <option value="1">Semester 1</option>
+                            <option value="2">Semester 2</option>
+                            <option value="3">Semester 3</option>
+                            <option value="4">Semester 4</option>
+                            <option value="5" selected>Semester 5</option>
+                            <option value="6">Semester 6</option>
+                            <option value="7">Semester 7</option>
+                            <option value="8">Semester 8</option>
+                        </select>
+                    </div>
+
+                    <div class="filter-item">
+                        <label for="examTypeFilter">Exam Type</label>
+                        <select id="examTypeFilter">
+                            <option value="mid">Mid-Semester</option>
+                            <option value="end" selected>End-Semester</option>
+                            <option value="supp">Supplementary</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="actions-section">
+                    <div class="format-wrapper">
+                        <label for="downloadFormat" class="small-label">Format</label>
+                        <select id="downloadFormat" class="download-format">
+                            <option value="pdf">PDF</option>
+                            <option value="png">PNG</option>
+                            <option value="jpg">JPG</option>
+                        </select>
+                    </div>
+
+                    <button class="action-btn btn-download" id="downloadButton" title="Download marksheet">
+                        <svg class="icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                        </svg>
+                        Download
+                    </button>
+
+                    <button class="action-btn btn-print" id="printButton" title="Print marksheet">
+                        <svg class="icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+                        </svg>
+                        Print
+                    </button>
+
+                    <button class="action-btn btn-reval" id="revalButton" disabled title="Revaluation request">
+                        <svg class="icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                        Revaluation
+                    </button>
+                </div>
+            </div>
+
+            <div class="summary-section" id="summarySection">
+
+                <!-- SGPA / CGPA -->
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                            <polyline points="3 17 9 11 13 15 21 7"></polyline>
+                            <polyline points="21 7 21 13 15 13"></polyline>
+                        </svg>
+                    </div>
+                    <div class="stat-label">SGPA / CGPA</div>
+                    <div class="stat-value">
+                        <span id="sgpaValue">0.00</span> / <span id="cgpaValue">0.00</span>
+                    </div>
+                </div>
+
+                <!-- Credits Earned -->
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                            <path d="M22 10L12 5 2 10l10 5 10-5z"></path>
+                            <path d="M6 12v5c0 1.1 2.7 2 6 2s6-.9 6-2v-5"></path>
+                        </svg>
+                    </div>
+                    <div class="stat-label">Credits Earned</div>
+                    <div class="stat-value">
+                        <span id="creditsValue">0</span>
+                    </div>
+                </div>
+
+                <!-- Subjects Passed -->
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                            <path d="M4 4h14a2 2 0 0 1 2 2v14"></path>
+                            <path d="M4 4v16a2 2 0 0 0 2 2h14"></path>
+                            <path d="M8 8h8"></path>
+                            <path d="M8 12h8"></path>
+                            <path d="M8 16h5"></path>
+                        </svg>
+                    </div>
+                    <div class="stat-label">Subjects Passed</div>
+                    <div class="stat-value">
+                        <span id="passedValue">0</span>
+                    </div>
+                </div>
+
+                <!-- Backlogs -->
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                            <circle cx="12" cy="12" r="10"></circle>
+                            <line x1="12" y1="7" x2="12" y2="13"></line>
+                            <line x1="12" y1="17" x2="12.01" y2="17"></line>
+                        </svg>
+                    </div>
+                    <div class="stat-label">Backlogs</div>
+                    <div class="stat-value">
+                        <span id="backlogsValue">0</span>
+                    </div>
+                </div>
+
+            </div>
+
+
+            <div class="results-section">
+                <h2 class="section-title">📋 Detailed Results</h2>
+                <input type="text" id="searchInput" class="search-input" placeholder="Search subjects...">
+                <div class="results-table-wrapper">
+                    <table class="results-table">
+                        <thead>
+                            <tr>
+                                <th>Subject Code</th>
+                                <th>Subject Name</th>
+                                <th>Credits</th>
+                                <th>Internal</th>
+                                <th>External</th>
+                                <th>Total</th>
+                                <th>Grade</th>
+                                <th>Result</th>
+                            </tr>
+                        </thead>
+                        <tbody id="resultsTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="subject-cards" id="subjectCards"></div>
+
+            <div class="charts-section">
+
+                <!-- Marks Distribution -->
+                <div class="chart-card">
+                    <h2 class="section-title">
+                        <svg class="section-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                            <rect x="3" y="10" width="4" height="10" rx="1"></rect>
+                            <rect x="10" y="6" width="4" height="14" rx="1"></rect>
+                            <rect x="17" y="3" width="4" height="17" rx="1"></rect>
+                        </svg>
+                        Marks Distribution
+                    </h2>
+                    <canvas id="marksChart"></canvas>
+                </div>
+
+                <!-- SGPA Progression -->
+                <div class="chart-card">
+                    <h2 class="section-title">
+                        <svg class="section-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                            <polyline points="3 17 9 11 13 15 21 7"></polyline>
+                            <polyline points="21 7 21 13 15 13"></polyline>
+                        </svg>
+                        SGPA Progression
+                    </h2>
+                    <canvas id="sgpaChart"></canvas>
+                </div>
+
+                <!-- Grade Distribution -->
+                <div class="chart-card">
+                    <h2 class="section-title">
+                        <svg class="section-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                            <path d="M21 12a9 9 0 1 1-9-9"></path>
+                            <path d="M21 12h-9V3"></path>
+                        </svg>
+                        Grade Distribution
+                    </h2>
+                    <canvas id="gradeChart"></canvas>
+                </div>
+
+            </div>
+
+        </div>
+    </main>
+
+    <!-- Modal -->
+    <div class="modal-overlay" id="modalOverlay">
+        <div class="modal">
+            <div class="modal-top-border"></div>
+            <button class="modal-close" id="modalClose">
+                <svg style="width:20px;height:20px;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+            </button>
+            <div class="modal-content" id="modalContent"></div>
+            <div class="modal-top-border"></div>
+        </div>
+    </div>
+
+    <script>
+        // ── DATA ────────────────────────────────────────────────
+
+        const examResults = [
+            { code: 'CS501', name: 'Advanced Algorithms', credits: 4, internal: 38, external: 56, grade: 'A+', result: 'Pass' },
+            { code: 'CS502', name: 'Database Management Systems', credits: 4, internal: 35, external: 52, grade: 'A', result: 'Pass' },
+            { code: 'CS503', name: 'Computer Networks', credits: 3, internal: 32, external: 48, grade: 'B+', result: 'Pass' },
+            { code: 'CS504', name: 'Operating Systems', credits: 4, internal: 36, external: 54, grade: 'A', result: 'Pass' },
+            { code: 'CS505', name: 'Software Engineering', credits: 3, internal: 30, external: 45, grade: 'B', result: 'Pass' },
+            { code: 'CS506', name: 'Web Technologies Lab', credits: 2, internal: 40, external: 58, grade: 'A+', result: 'Pass' },
+            { code: 'MA501', name: 'Advanced Mathematics', credits: 4, internal: 22, external: 31, grade: 'F', result: 'Fail' }
+        ];
+
+        const sgpaProgression = [
+            { semester: 'Sem 1', sgpa: 7.8 },
+            { semester: 'Sem 2', sgpa: 8.2 },
+            { semester: 'Sem 3', sgpa: 8.5 },
+            { semester: 'Sem 4', sgpa: 8.7 },
+            { semester: 'Sem 5', sgpa: 8.4 }   // adjusted slightly due to one fail
+        ];
+
+        // ── HELPERS ─────────────────────────────────────────────
+
+        const cssGold = getComputedStyle(document.documentElement).getPropertyValue('--gold').trim();
+
+        function createEmbers() {
+            const container = document.getElementById('floatingEmbers');
+            if (!container) return;
+            for (let i = 0; i < 12; i++) {
+                const em = document.createElement('div');
+                em.className = 'ember';
+                const sz = Math.random() * 6 + 3;
+                em.style.left = Math.random() * 100 + 'vw';
+                em.style.width = em.style.height = sz + 'px';
+                em.style.background = 'radial-gradient(circle, hsla(35,100%,60%,0.8), hsla(30,100%,50%,0.4))';
+                em.style.boxShadow = `0 0 ${sz * 2}px hsla(35,100%,60%,0.3)`;
+                em.style.animationDuration = (Math.random() * 20 + 25) + 's';
+                em.style.animationDelay = (Math.random() * -20) + 's';
+                container.appendChild(em);
+            }
+        }
+
+        function animateValue(id, start, end, duration, decimals = 0) {
+            const el = document.getElementById(id);
+            if (!el) return;
+            let current = start;
+            const range = end - start;
+            const step = range / (duration / 16);
+            const timer = setInterval(() => {
+                current += step;
+                el.textContent = current.toFixed(decimals);
+                if ((step > 0 && current >= end) || (step < 0 && current <= end)) {
+                    el.textContent = end.toFixed(decimals);
+                    clearInterval(timer);
+                }
+            }, 16);
+        }
+
+        // ── CALCULATIONS ────────────────────────────────────────
+
+        function calculateStats() {
+            const totalCredits = examResults.reduce((sum, r) => sum + r.credits, 0);
+            const passed = examResults.filter(r => r.result === 'Pass').length;
+            const backlogs = examResults.filter(r => r.result === 'Fail').length;
+
+            const gpMap = { 'A+': 10, 'A': 9, 'B+': 8.5, 'B': 7, 'C': 6, 'F': 0 };
+            let totalGradePoints = 0;
+            examResults.forEach(r => {
+                totalGradePoints += (gpMap[r.grade] || 0) * r.credits;
+            });
+            const sgpa = totalCredits ? Number((totalGradePoints / totalCredits).toFixed(2)) : 0;
+
+            // More realistic CGPA: weighted by credits per semester (simplified)
+            const prevCgpa = sgpaProgression.slice(0, -1).reduce((sum, s) => sum + s.sgpa, 0) / (sgpaProgression.length - 1 || 1);
+            const cgpa = Number(((prevCgpa * 4 + sgpa) / 5).toFixed(2)); // rough approximation
+
+            animateValue('sgpaValue', 0, sgpa, 1800, 2);
+            animateValue('cgpaValue', 0, cgpa, 1800, 2);
+            animateValue('creditsValue', 0, totalCredits, 1200);
+            animateValue('passedValue', 0, passed, 1200);
+            animateValue('backlogsValue', 0, backlogs, 1200);
+
+            // Enable/disable revaluation
+            document.getElementById('revalButton').disabled = backlogs === 0;
+        }
+
+        // ── TABLE ───────────────────────────────────────────────
+
+        function populateTable(results = examResults) {
+            const tbody = document.getElementById('resultsTableBody');
+            if (!tbody) return;
+            tbody.innerHTML = '';
+
+            let maxScore = -1;
+            let topIndex = -1;
+            results.forEach((r, i) => {
+                const total = r.internal + r.external;
+                if (total > maxScore) {
+                    maxScore = total;
+                    topIndex = i;
+                }
+            });
+
+            results.forEach((r, i) => {
+                const tr = document.createElement('tr');
+                if (i === topIndex) tr.classList.add('top-score');
+
+                const gradeClass =
+                    r.grade === 'A+' ? 'grade-a-plus' :
+                        r.grade.includes('A') ? 'grade-a' :
+                            r.grade.includes('B') ? 'grade-b' :
+                                r.grade === 'F' ? 'grade-f' : 'grade-c';
+
+                const resultClass = r.result === 'Pass' ? 'result-pass' : 'result-fail';
+
+                tr.innerHTML = `
+            <td>${r.code}</td>
+            <td>${r.name}</td>
+            <td>${r.credits}</td>
+            <td>${r.internal}/40</td>
+            <td>${r.external}/60</td>
+            <td><strong>${r.internal + r.external}/100</strong></td>
+            <td><span class="grade-badge ${gradeClass}">${r.grade}</span></td>
+            <td><span class="result-badge ${resultClass}">${r.result}</span></td>
+        `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        // ── SUBJECT CARDS ───────────────────────────────────────
+
+        function populateCards(results = examResults) {
+            const container = document.getElementById('subjectCards');
+            if (!container) return;
+
+            container.innerHTML = results.map(r => {
+                const total = r.internal + r.external;
+
+                const progressClass =
+                    r.grade === 'A+' || r.grade.includes('A') ? 'progress-high' :
+                        r.grade === 'F' ? 'progress-low' : 'progress-medium';
+
+                const gradeClass =
+                    r.grade === 'A+' ? 'grade-a-plus' :
+                        r.grade.includes('A') ? 'grade-a' :
+                            r.grade.includes('B') ? 'grade-b' :
+                                r.grade === 'F' ? 'grade-f' : 'grade-c';
+
+                const resultClass = r.result === 'Pass' ? 'result-pass' : 'result-fail';
+
+                return `
+            <div class="subject-card" onclick="showSubjectModal('${r.code}')">
+                <div class="subject-header">
+                    <div>
+                        <div class="subject-name">${r.name}</div>
+                        <div class="subject-code">${r.code}</div>
+                    </div>
+                    <span class="grade-badge ${gradeClass}">${r.grade}</span>
+                </div>
+
+                <div style="display:flex;justify-content:space-between;margin-bottom:12px;">
+                    <span>Credits: ${r.credits}</span>
+                    <strong>${total}/100</strong>
+                </div>
+
+                <div class="progress-container">
+                    <div class="progress-bar ${progressClass}" style="width:${total}%"></div>
+                </div>
+
+                <div style="margin-top:12px;text-align:right;">
+                    <span class="result-badge ${resultClass}">${r.result}</span>
+                </div>
+            </div>
+        `;
+            }).join('');
+        }
+        function showSubjectModal(code) {
+            const subject = examResults.find(s => s.code === code);
+            if (!subject) return;
+
+            const modal = document.getElementById('modalOverlay');
+            const content = document.getElementById('modalContent');
+
+            content.innerHTML = `
+        <h2 class="modal-title">${subject.name} (${subject.code})</h2>
+        <div class="modal-divider"></div>
+
+        <p><strong>Credits:</strong> ${subject.credits}</p>
+        <p><strong>Internal:</strong> ${subject.internal}/40</p>
+        <p><strong>External:</strong> ${subject.external}/60</p>
+        <p><strong>Total:</strong> ${subject.internal + subject.external}/100</p>
+        <p><strong>Grade:</strong> ${subject.grade}</p>
+        <p><strong>Result:</strong> ${subject.result}</p>
+    `;
+
+            modal.classList.add('active');
+        }
+
+
+        // ── CHARTS ──────────────────────────────────────────────
+
+        function createCharts() {
+            new Chart(document.getElementById('marksChart'), {
+                type: 'bar',
+                data: {
+                    labels: examResults.map(r => r.code),
+                    datasets: [{
+                        data: examResults.map(r => r.internal + r.external),
+                        backgroundColor: 'rgba(184,134,11,0.6)',
+                        borderColor: cssGold,
+                        borderWidth: 2,
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: { y: { beginAtZero: true, max: 100 } }
+                }
+            });
+
+            new Chart(document.getElementById('sgpaChart'), {
+                type: 'line',
+                data: {
+                    labels: sgpaProgression.map(s => s.semester),
+                    datasets: [{
+                        data: sgpaProgression.map(s => s.sgpa),
+                        borderColor: cssGold,
+                        backgroundColor: 'rgba(184,134,11,0.15)',
+                        fill: true,
+                        tension: 0.4,
+                        pointRadius: 6,
+                        pointBackgroundColor: cssGold
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: { y: { min: 6, max: 10 } }
+                }
+            });
+
+            const gradeCount = {};
+            examResults.forEach(r => {
+                gradeCount[r.grade] = (gradeCount[r.grade] || 0) + 1;
+            });
+
+            new Chart(document.getElementById('gradeChart'), {
+                type: 'doughnut',
+                data: {
+                    labels: Object.keys(gradeCount),
+                    datasets: [{
+                        data: Object.values(gradeCount),
+                        backgroundColor: [
+                            'rgba(46,139,87,0.8)',   // A+
+                            'rgba(70,130,80,0.8)',   // A
+                            'rgba(180,130,50,0.8)',  // B+
+                            'rgba(180,130,50,0.7)',  // B
+                            'rgba(139,69,69,0.8)'    // F
+                        ],
+                        borderColor: '#fff',
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { position: 'bottom' } }
+                }
+            });
+        }
+
+        // ── DOWNLOAD & PRINT ────────────────────────────────────
+
+        function downloadMarksheet(format) {
+            const element = document.querySelector('.container'); // Capture the main content
+            const options = { scale: 2, useCORS: true, logging: false };
+
+            html2canvas(element, options).then(canvas => {
+                if (format === 'pdf') {
+                    const { jsPDF } = window.jspdf;
+                    const doc = new jsPDF('p', 'mm', 'a4');
+                    const imgData = canvas.toDataURL('image/png');
+                    const pdfWidth = doc.internal.pageSize.getWidth() - 20;
+                    const pdfHeight = (canvas.height * pdfWidth) / canvas.width;
+                    doc.addImage(imgData, 'PNG', 10, 10, pdfWidth, pdfHeight);
+                    doc.save('marksheet.pdf');
+                } else {
+                    const mime = format === 'jpg' ? 'image/jpeg' : 'image/png';
+                    const link = document.createElement('a');
+                    link.download = `marksheet.${format}`;
+                    link.href = canvas.toDataURL(mime);
+                    link.click();
+                }
+            }).catch(error => console.error('Download error:', error));
+        }
+
+        // ── SEARCH ──────────────────────────────────────────────
+
+        function setupSearch() {
+            const searchInput = document.getElementById('searchInput');
+            searchInput.addEventListener('input', (e) => {
+                const query = e.target.value.toLowerCase();
+                const filtered = examResults.filter(r =>
+                    r.code.toLowerCase().includes(query) || r.name.toLowerCase().includes(query)
+                );
+                populateTable(filtered);
+                populateCards(filtered);
+            });
+        }
+
+        // ── EVENT LISTENERS & INIT ──────────────────────────────
+
+        document.getElementById('menuButton')?.addEventListener('click', () => {
+            document.getElementById('sidebar')?.classList.toggle('open');
+            document.getElementById('sidebarOverlay')?.classList.toggle('active');
+        });
+
+        document.getElementById('sidebarOverlay')?.addEventListener('click', () => {
+            document.getElementById('sidebar')?.classList.remove('open');
+            document.getElementById('sidebarOverlay')?.classList.remove('active');
+        });
+
+        document.getElementById('modalClose')?.addEventListener('click', () => {
+            document.getElementById('modalOverlay')?.classList.remove('active');
+            document.body.style.overflow = '';
+        });
+
+        document.getElementById('downloadButton')?.addEventListener('click', () => {
+            const format = document.getElementById('downloadFormat').value;
+            downloadMarksheet(format);
+        });
+
+        document.getElementById('printButton')?.addEventListener('click', () => {
+            window.print();
+        });
+
+        createEmbers();
+        calculateStats();
+        populateTable();
+        populateCards();
+        setTimeout(createCharts, 400);
+        setupSearch();
+    </script>
+</body>
+
+</html>
