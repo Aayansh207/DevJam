@@ -155,8 +155,17 @@
         }
 
         @keyframes pulse-glow {
-            0%, 100% { transform: scale(1); filter: brightness(1); }
-            50% { transform: scale(1.05); filter: brightness(1.3); }
+
+            0%,
+            100% {
+                transform: scale(1);
+                filter: brightness(1);
+            }
+
+            50% {
+                transform: scale(1.05);
+                filter: brightness(1.3);
+            }
         }
 
         .title {
@@ -272,9 +281,19 @@
         }
 
         @keyframes shake {
-            0%, 100% { transform: translateX(0); }
-            25% { transform: translateX(-10px); }
-            75% { transform: translateX(10px); }
+
+            0%,
+            100% {
+                transform: translateX(0);
+            }
+
+            25% {
+                transform: translateX(-10px);
+            }
+
+            75% {
+                transform: translateX(10px);
+            }
         }
     </style>
 </head>
@@ -319,97 +338,98 @@
     </div>
 
     <script>
-    // --- 1. Visual Effects (Embers) ---
-    // (Keep your existing ember code here...)
-    const container = document.getElementById('emberContainer');
-    if(container) {
-        for (let i = 0; i < 20; i++) {
-            const ember = document.createElement('div');
-            ember.className = 'ember';
-            const size = Math.random() * 4 + 2;
-            ember.style.left = `${Math.random() * 100}vw`;
-            ember.style.animationDuration = `${Math.random() * 15 + 10}s`;
-            ember.style.animationDelay = `-${Math.random() * 20}s`;
-            container.appendChild(ember);
+        // --- 1. Visual Effects (Embers) ---
+        // (Keep your existing ember code here...)
+        const container = document.getElementById('emberContainer');
+        if (container) {
+            for (let i = 0; i < 20; i++) {
+                const ember = document.createElement('div');
+                ember.className = 'ember';
+                const size = Math.random() * 4 + 2;
+                ember.style.left = `${Math.random() * 100}vw`;
+                ember.style.animationDuration = `${Math.random() * 15 + 10}s`;
+                ember.style.animationDelay = `-${Math.random() * 20}s`;
+                container.appendChild(ember);
+            }
         }
-    }
 
-    // --- 2. Auth Logic ---
-    const form = document.getElementById('authForm');
-    const submitBtn = form.querySelector('.btn-submit');
-    const usernameInput = document.getElementById('username');
-    const passwordInput = document.getElementById('password');
+        // --- 2. Auth Logic ---
+        const form = document.getElementById('authForm');
+        const submitBtn = form.querySelector('.btn-submit');
+        const usernameInput = document.getElementById('username');
+        const passwordInput = document.getElementById('password');
 
-    // Toggle Password
-    const eyeBtn = document.getElementById('eyeBtn');
-    if(eyeBtn) {
-        eyeBtn.addEventListener('click', () => {
-            const isSecret = passwordInput.type === 'password';
-            passwordInput.type = isSecret ? 'text' : 'password';
-            eyeBtn.innerHTML = isSecret ? '<i class="fa-solid fa-eye-slash"></i>' : '<i class="fa-solid fa-eye"></i>';
-        });
-    }
-
-    form.addEventListener('submit', async (e) => {
-        e.preventDefault();
-
-        submitBtn.innerText = "AUTHENTICATING...";
-        submitBtn.disabled = true;
-
-        // OAuth2 standard expects x-www-form-urlencoded
-        const formData = new URLSearchParams();
-        formData.append('username', usernameInput.value); 
-        formData.append('password', passwordInput.value);
-
-        try {
-            const response = await fetch('http://127.0.0.1:8000/api/login', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-                body: formData
+        // Toggle Password
+        const eyeBtn = document.getElementById('eyeBtn');
+        if (eyeBtn) {
+            eyeBtn.addEventListener('click', () => {
+                const isSecret = passwordInput.type === 'password';
+                passwordInput.type = isSecret ? 'text' : 'password';
+                eyeBtn.innerHTML = isSecret ? '<i class="fa-solid fa-eye-slash"></i>' : '<i class="fa-solid fa-eye"></i>';
             });
-
-            const data = await response.json();
-
-            if (!response.ok) throw new Error(data.detail || "Invalid credentials");
-
-            // --- STORE SESSION DATA ---
-            localStorage.setItem('access_token', data.access_token);
-            localStorage.setItem('user_role', data.role);
-            
-            // Backend sends 'student_name' for students, 'name' for professors
-            const realName = data.student_name || data.name || "User";
-            localStorage.setItem('user_name', realName);
-
-            // Store academic details if available
-            if(data.year) localStorage.setItem('user_year', data.year);
-            if(data.section) localStorage.setItem('user_section', data.section);
-            if(data.reg_no) localStorage.setItem('user_reg_no', data.reg_no);
-
-            submitBtn.innerText = "ACCESS GRANTED";
-            submitBtn.style.background = "#4caf50"; 
-            
-            setTimeout(() => {
-                // Redirect based on role
-                if(data.role === 'professor') {
-                    window.location.href = 'professor_dashboard.html'; // Or relevant page
-                } else {
-                    window.location.href = 'profile.html';
-                }
-            }, 800);
-
-        } catch (error) {
-            console.error(error);
-            submitBtn.innerText = "ACCESS DENIED";
-            submitBtn.style.background = "var(--accent)"; 
-            submitBtn.disabled = false;
-            
-            // Simple shake effect
-            const card = document.getElementById('card');
-            card.classList.add('shake');
-            setTimeout(() => card.classList.remove('shake'), 500);
         }
-    });
-</script>
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            submitBtn.innerText = "VERIFYING...";
+            submitBtn.disabled = true;
+
+            const params = new URLSearchParams();
+            params.append('username', document.getElementById('username').value);
+            params.append('password', document.getElementById('password').value);
+
+            try {
+                const response = await fetch('http://127.0.0.1:8000/api/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                    body: params
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) throw new Error(data.detail || "Unauthorized");
+
+                // --- SUCCESS ---
+                localStorage.setItem('access_token', data.access_token);
+                localStorage.setItem('user_role', data.role);
+                localStorage.setItem('user_name', data.student_name || data.name);
+
+                if (data.role === 'student') {
+                    localStorage.setItem('user_year', data.year);
+                    localStorage.setItem('user_section', data.section);
+
+                    // CHECK FOR FIRST LOGIN
+                    if (data.is_first_login) {
+                        alert("Security Notice: You are using your default password. Please update your password in the profile section.");
+                        localStorage.setItem('force_password_change', 'true');
+                    }
+                }
+
+                submitBtn.innerText = "ACCESS GRANTED";
+                submitBtn.style.background = "#22c55e";
+
+                setTimeout(() => {
+                    if (data.role === 'professor') {
+                        window.location.href = 'professor_dashboard.html';
+                    } else {
+                        window.location.href = 'profile.html';
+                    }
+                }, 1000);
+
+            } catch (error) {
+                console.error(error);
+                submitBtn.innerText = "ACCESS DENIED";
+                submitBtn.style.background = "var(--accent)";
+                submitBtn.disabled = false;
+
+                // Shake Animation trigger
+                const card = document.getElementById('card');
+                card.classList.remove('shake'); // reset
+                void card.offsetWidth; // trigger reflow
+                card.classList.add('shake');
+            }
+        });
+    </script>
 </body>
 
 </html>

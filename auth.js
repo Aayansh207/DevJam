@@ -1,78 +1,84 @@
-// auth.js - Include this in every protected page
+// auth.js - Master Authentication & Session Controller
+const API_BASE_URL = "http://127.0.0.1:8000/api";
 
-const API_BASE_URL = "http://127.0.0.1:8000";
-
-document.addEventListener("DOMContentLoaded", () => {
-    checkAuth();
-    displayUserName();
-    setupLogout();
-});
-
-// 1. Check if user is logged in
-function checkAuth() {
+/**
+ * 1. IMMEDIATE ROUTE PROTECTION
+ * Prevents unauthorized users from seeing page content.
+ */
+(function protectRoute() {
     const token = localStorage.getItem('access_token');
-    
     if (!token) {
-        // No token found, redirect to login
+        // Redirect to login if no token is found
         window.location.href = 'login.html';
     }
+})();
+
+document.addEventListener("DOMContentLoaded", () => {
+    // Reveal the body only after the check passes (body is hidden by default in CSS)
+    document.body.style.display = 'block'; 
     
-    // Optional: You could verify token validity with an API call here if needed
+    updateGlobalUI();
+    setupGlobalLogout();
+});
+
+/**
+ * 2. UNIVERSAL UI UPDATER
+ * Populates user names and details across the dashboard and navbar.
+ */
+function updateGlobalUI() {
+    const userName = localStorage.getItem('user_name') || 'Scholar';
+    
+    // Selectors match the IDs in your profile.html
+    const navName = document.getElementById('nav-user-name');
+    const welcomeMsg = document.getElementById('welcome-msg');
+    
+    if (navName) navName.textContent = `Welcome, ${userName}`;
+    if (welcomeMsg) welcomeMsg.textContent = `Welcome back, ${userName}`;
 }
 
-// 2. Display User Name
-function displayUserName() {
-    const userName = localStorage.getItem('user_name');
-    const userRole = localStorage.getItem('user_role');
-    
-    // Find elements with specific IDs and update them
-    const nameElement = document.getElementById('display-name');
-    const roleElement = document.getElementById('display-role');
-    const welcomeElement = document.getElementById('welcome-message');
-
-    if (nameElement && userName) nameElement.textContent = userName;
-    if (roleElement && userRole) roleElement.textContent = userRole.toUpperCase();
-    if (welcomeElement && userName) welcomeElement.textContent = `Welcome back, ${userName}`;
-}
-
-// 3. Handle Logout
-function setupLogout() {
-    const logoutBtn = document.getElementById('logout-btn');
+/**
+ * 3. LOGOUT LOGIC
+ * Clears the session and redirects to the login portal.
+ */
+function setupGlobalLogout() {
+    const logoutBtn = document.getElementById('logoutBtn'); // ID from profile.html navbar
     if (logoutBtn) {
         logoutBtn.addEventListener('click', (e) => {
             e.preventDefault();
-            logout();
+            localStorage.clear(); 
+            window.location.href = 'login.html';
         });
     }
 }
 
-// Global Logout Function
-function logout() {
-    localStorage.removeItem('access_token');
-    localStorage.removeItem('user_role');
-    localStorage.removeItem('user_name');
-    window.location.href = 'login.html';
-}
-
-// Helper for making authenticated API requests
+/**
+ * 4. SECURE DATA FETCHER (The authFetch Helper)
+ * Use this for all API calls to ensure the Bearer token is sent.
+ */
 async function authFetch(endpoint, options = {}) {
     const token = localStorage.getItem('access_token');
     
-    const headers = {
+    const defaultHeaders = {
         'Authorization': `Bearer ${token}`,
-        ...options.headers
+        'Content-Type': 'application/json'
     };
 
-    const response = await fetch(`${API_BASE_URL}${endpoint}`, {
-        ...options,
-        headers
-    });
+    try {
+        const response = await fetch(`${API_BASE_URL}${endpoint}`, {
+            ...options,
+            headers: { ...defaultHeaders, ...options.headers }
+        });
 
-    if (response.status === 401) {
-        // Token expired or invalid
-        logout();
+        // If the token is expired or invalid (401), force a logout
+        if (response.status === 401) {
+            localStorage.clear();
+            window.location.href = 'login.html';
+            return null;
+        }
+
+        return await response.json();
+    } catch (error) {
+        console.error("Critical API Error:", error);
         return null;
     }
-
-    return response;
 }
