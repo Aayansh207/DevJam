@@ -5,6 +5,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>CAMPUS CHANAKYA - Scholarly Feed</title>
+    <script src="auth.js"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link
@@ -464,6 +465,7 @@
             color: #881391;
             border-color: rgba(136, 19, 145, 0.3);
         }
+
         .tag-admin {
             background: rgba(184, 134, 11, 0.15);
             color: #b8860b;
@@ -521,7 +523,9 @@
                 </div>
             </div>
             <div class="nav-right">
-                <button class="nav-button">Login</button>
+                <span id="nav-user-name"
+                    style="font-weight:600; color:var(--primary); margin-right:15px; display:none;"></span>
+                <button class="nav-button" id="logoutBtn">Logout</button>
             </div>
         </div>
     </nav>

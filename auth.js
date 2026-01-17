@@ -15,8 +15,8 @@ const API_BASE_URL = "http://127.0.0.1:8000/api";
 
 document.addEventListener("DOMContentLoaded", () => {
     // Reveal the body only after the check passes (body is hidden by default in CSS)
-    document.body.style.display = 'block'; 
-    
+    document.body.style.display = 'block';
+
     updateGlobalUI();
     setupGlobalLogout();
 });
@@ -27,11 +27,11 @@ document.addEventListener("DOMContentLoaded", () => {
  */
 function updateGlobalUI() {
     const userName = localStorage.getItem('user_name') || 'Scholar';
-    
+
     // Selectors match the IDs in your profile.html
     const navName = document.getElementById('nav-user-name');
     const welcomeMsg = document.getElementById('welcome-msg');
-    
+
     if (navName) navName.textContent = `Welcome, ${userName}`;
     if (welcomeMsg) welcomeMsg.textContent = `Welcome back, ${userName}`;
 }
@@ -45,7 +45,7 @@ function setupGlobalLogout() {
     if (logoutBtn) {
         logoutBtn.addEventListener('click', (e) => {
             e.preventDefault();
-            localStorage.clear(); 
+            localStorage.clear();
             window.location.href = 'login.html';
         });
     }
@@ -57,7 +57,7 @@ function setupGlobalLogout() {
  */
 async function authFetch(endpoint, options = {}) {
     const token = localStorage.getItem('access_token');
-    
+
     const defaultHeaders = {
         'Authorization': `Bearer ${token}`,
         'Content-Type': 'application/json'

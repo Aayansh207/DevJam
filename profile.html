@@ -5,6 +5,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>CODE CRAFTERS - Student Profile</title>
+    <script src="auth.js"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link
@@ -38,6 +39,7 @@
         }
 
         body {
+            display: none;
             font-family: 'Lora', Georgia, serif;
             background-color: var(--background);
             color: var(--foreground);
@@ -718,13 +720,6 @@
     const API_BASE = "http://127.0.0.1:8000/api";
 
     document.addEventListener('DOMContentLoaded', () => {
-        const token = localStorage.getItem('access_token');
-        if (!token) {
-            window.location.href = 'login.html';
-            return;
-        }
-
-        document.body.style.display = 'block';
         updateUserInfo();
         fetchDashboardData(token);
         setupLogout();
@@ -860,13 +855,6 @@
             const percent = totalClasses > 0 ? Math.round((totalPresent / totalClasses) * 100) : 0;
             if(valDiv) valDiv.innerText = `${percent}%`;
         }
-    }
-
-    function setupLogout() {
-        document.getElementById('logoutBtn').addEventListener('click', () => {
-            localStorage.clear();
-            window.location.href = 'login.html';
-        });
     }
     
     // Sidebar toggle (keep existing logic)

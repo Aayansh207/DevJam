@@ -5,7 +5,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>CAMPUS CHANAKYA • Timetable</title>
-
+    <script src="auth.js"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link
@@ -168,7 +168,7 @@
             white-space: nowrap;
         }
 
-        .nav-user {
+        .nav-button {
             padding: 8px 24px;
             background: linear-gradient(135deg, var(--primary), hsl(0, 55%, 22%));
             color: var(--primary-fg);
@@ -177,8 +177,16 @@
             font-weight: 500;
             border: none;
             border-radius: 4px;
-            cursor: default;
+            cursor: pointer;
+            /* Changed from default */
             box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            transition: all 0.3s;
+            /* Added transition */
+        }
+
+        .nav-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.2);
         }
 
         /* ─── Sidebar ─── */
@@ -507,13 +515,16 @@
                 </div>
             </div>
 
-            <div class="nav-user">AAYUSH KUMAR</div>
+            <div class="nav-right">
+                <span id="nav-user-name" style="font-weight:600; color:var(--primary); margin-right:15px; display:none;"></span>
+                <button class="nav-button" id="logoutBtn">Logout</button>
+            </div>
         </div>
     </nav>
 
     <div class="sidebar-overlay" id="sidebarOverlay"></div>
 
-        <aside class="sidebar" id="sidebar">
+    <aside class="sidebar" id="sidebar">
         <div class="sidebar-items">
             <a href="profile.html" class="sidebar-item">
                 <svg class="sidebar-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
