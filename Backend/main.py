@@ -245,65 +245,73 @@ def get_attendance_history(
     return attendance.fetch_attendance_history(conn, current_user, subject)
 
 @app.post("/api/login")
-def login(form_data: OAuth2PasswordRequestForm = Depends(), conn: sqlite3.Connection = Depends(get_db_connection)):
+def login(
+    form_data: OAuth2PasswordRequestForm = Depends(), 
+    conn: sqlite3.Connection = Depends(get_db_connection)
+):
     cursor = conn.cursor()
-    email = form_data.username
-    password = form_data.password
-    cursor.execute("SELECT * FROM teachers WHERE email = ?", (email,))
-    teacher = cursor.fetchone()
-    if teacher and teacher['password'] == password:
-         token_data = {
-            "sub": teacher['email'], 
-            "name": teacher['name'],
-            "role": "professor",
-            "exp": datetime.utcnow() + timedelta(days=7)
-        }
-         token = jwt.encode(token_data, SECRET_KEY, algorithm=ALGORITHM)
-         return {
-            "access_token": token,
-            "token_type": "bearer",
-            "role": "professor",
-            "name": teacher['name'],
-            "id": teacher['id']
-        }
+    identifier = form_data.username # This is the input Login ID (e.g., Aayush.2025334)
+    password_input = form_data.password
 
-    cursor.execute("SELECT * FROM students WHERE email = ?", (email,))
+    # 1. CHECK PROFESSORS (Standard Logic)
+    cursor.execute("SELECT * FROM teachers WHERE email = ?", (identifier,))
+    teacher = cursor.fetchone()
+    if teacher:
+        # For production, you should hash teacher passwords too. 
+        # Assuming plaintext for teachers based on your provided code:
+        if teacher['password'] == password_input:
+             token_data = {"sub": teacher['email'], "role": "professor", "id": teacher['id']}
+             token = jwt.encode(token_data, SECRET_KEY, algorithm=ALGORITHM)
+             return {
+                "access_token": token, 
+                "token_type": "bearer", 
+                "role": "professor",
+                "name": teacher['name']
+            }
+
+    # 2. CHECK STUDENTS (Hybrid Logic)
+    cursor.execute("SELECT * FROM students WHERE email = ?", (identifier,))
     student = cursor.fetchone()
 
     if student:
-        stored_password = str(student['password'])
-        reg_no = str(student['reg_no'])
-        
+        stored_pw = str(student['password']) # DB Value
+        reg_no = str(student['reg_no'])    # Reg No
         is_first_login = False
         password_valid = False
 
-        if stored_password == reg_no:
-            if password == reg_no:
+        # --- HYBRID AUTHENTICATION LOGIC ---
+        
+        # Case A: User has NEVER changed password (Stored PW == Reg No)
+        if stored_pw == reg_no:
+            if password_input == reg_no:
                 password_valid = True
-                is_first_login = True
-        elif pwd_context.verify(password, stored_password):
-            password_valid = True
-            is_first_login = False
+                is_first_login = True # Flag to prompt password change on frontend
+        
+        # Case B: User HAS changed password (Stored PW is a Hash)
+        # We assume if it's not the Reg No, it's a Hash.
+        else:
+            if pwd_context.verify(password_input, stored_pw):
+                password_valid = True
 
         if password_valid:
             token_data = {
                 "sub": student['email'], 
-                "name": student['name'],
                 "role": "student",
                 "exp": datetime.utcnow() + timedelta(days=7)
             }
             token = jwt.encode(token_data, SECRET_KEY, algorithm=ALGORITHM)
-
+            
             return {
                 "access_token": token,
                 "token_type": "bearer",
                 "role": "student",
-                "is_first_login": is_first_login,
+                "is_first_login": is_first_login, # Frontend uses this
                 "student_name": student['name'],
-                "reg_no": student['reg_no']
+                "year": student['year'],
+                "section": student['section']
             }
 
-    raise HTTPException(status_code=400, detail="Incorrect email or password")
+    raise HTTPException(status_code=401, detail="Invalid Credentials")
 
 @app.post("/api/change-password")
 def change_password(request: ChangePasswordRequest, current_user: Dict = Depends(get_current_user), conn: sqlite3.Connection = Depends(get_db_connection)):
