@@ -45,10 +45,17 @@
             color: var(--foreground);
             min-height: 100vh;
             overflow-x: hidden;
-            display: none; /* Hidden by default until auth check passes */
+            display: none;
+            /* Hidden by default until auth check passes */
         }
 
-        h1, h2, h3, h4, h5, h6, .font-royal {
+        h1,
+        h2,
+        h3,
+        h4,
+        h5,
+        h6,
+        .font-royal {
             font-family: 'Cinzel', 'Times New Roman', serif;
         }
 
@@ -69,10 +76,23 @@
         }
 
         @keyframes float-ember {
-            0% { transform: translateY(0) scale(0.4); opacity: 0; }
-            10% { opacity: 0.7; }
-            90% { opacity: 0.4; }
-            100% { transform: translateY(-100vh) scale(1); opacity: 0; }
+            0% {
+                transform: translateY(0) scale(0.4);
+                opacity: 0;
+            }
+
+            10% {
+                opacity: 0.7;
+            }
+
+            90% {
+                opacity: 0.4;
+            }
+
+            100% {
+                transform: translateY(-100vh) scale(1);
+                opacity: 0;
+            }
         }
 
         /* Navbar */
@@ -118,8 +138,17 @@
         }
 
         @keyframes torch-flicker {
-            0%, 100% { opacity: 1; filter: brightness(1); }
-            50% { opacity: 0.9; filter: brightness(1.1); }
+
+            0%,
+            100% {
+                opacity: 1;
+                filter: brightness(1);
+            }
+
+            50% {
+                opacity: 0.9;
+                filter: brightness(1.1);
+            }
         }
 
         .nav-title {
@@ -142,11 +171,14 @@
             font-weight: 600;
             font-size: 0.9rem;
             color: var(--primary);
-            display: none; /* Shown on larger screens via media query */
+            display: none;
+            /* Shown on larger screens via media query */
         }
-        
+
         @media(min-width: 768px) {
-            .user-greeting { display: block; }
+            .user-greeting {
+                display: block;
+            }
         }
 
         .nav-button {
@@ -182,7 +214,9 @@
         }
 
         @media (min-width: 768px) {
-            .menu-button { display: none !important; }
+            .menu-button {
+                display: none !important;
+            }
         }
 
         /* Sidebar */
@@ -195,7 +229,9 @@
             z-index: 40;
         }
 
-        .sidebar-overlay.active { display: block; }
+        .sidebar-overlay.active {
+            display: block;
+        }
 
         .sidebar {
             position: fixed;
@@ -210,11 +246,18 @@
             border-right: 1px solid rgba(184, 134, 11, 0.15);
         }
 
-        .sidebar.open { width: 240px; }
+        .sidebar.open {
+            width: 240px;
+        }
 
         @media (min-width: 768px) {
-            .sidebar { width: 72px; }
-            .sidebar:hover { width: 240px; }
+            .sidebar {
+                width: 72px;
+            }
+
+            .sidebar:hover {
+                width: 240px;
+            }
         }
 
         .sidebar-items {
@@ -275,7 +318,9 @@
         }
 
         @media (min-width: 768px) {
-            .main-content { margin-left: 72px; }
+            .main-content {
+                margin-left: 72px;
+            }
         }
 
         .container {
@@ -306,8 +351,15 @@
         }
 
         @keyframes float-gentle {
-            0%, 100% { transform: translateY(0); }
-            50% { transform: translateY(-6px); }
+
+            0%,
+            100% {
+                transform: translateY(0);
+            }
+
+            50% {
+                transform: translateY(-6px);
+            }
         }
 
         .page-title {
@@ -332,8 +384,17 @@
             margin-bottom: 48px;
         }
 
-        @media (min-width: 640px) { .metrics-grid { grid-template-columns: repeat(2, 1fr); } }
-        @media (min-width: 1024px) { .metrics-grid { grid-template-columns: repeat(4, 1fr); } }
+        @media (min-width: 640px) {
+            .metrics-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (min-width: 1024px) {
+            .metrics-grid {
+                grid-template-columns: repeat(4, 1fr);
+            }
+        }
 
         .metric-card {
             background: var(--card);
@@ -396,7 +457,9 @@
         }
 
         @media (min-width: 992px) {
-            .portal-grid { grid-template-columns: 2fr 1fr; }
+            .portal-grid {
+                grid-template-columns: 2fr 1fr;
+            }
         }
 
         .assignment-row {
@@ -407,7 +470,9 @@
             transition: all 0.25s;
         }
 
-        .assignment-row:hover { background: rgba(255, 215, 0, 0.06); }
+        .assignment-row:hover {
+            background: rgba(255, 215, 0, 0.06);
+        }
 
         .due-date {
             min-width: 80px;
@@ -506,12 +571,14 @@
             <div class="nav-left">
                 <button class="menu-button" id="menuButton">
                     <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" width="24" height="24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M4 6h16M4 12h16M4 18h16" />
                     </svg>
                 </button>
                 <div style="display:flex; align-items:center; gap:12px;">
                     <svg class="crown-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3l1.5 9h11L19 3M12 3v9m-7 9h14a2 2 0 002-2v-1a2 2 0 00-2-2H5a2 2 0 00-2 2v1a2 2 0 002 2z" />
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M5 3l1.5 9h11L19 3M12 3v9m-7 9h14a2 2 0 002-2v-1a2 2 0 00-2-2H5a2 2 0 00-2 2v1a2 2 0 002 2z" />
                     </svg>
                     <h1 class="nav-title">CAMPUS CHANAKYA</h1>
                 </div>
@@ -525,7 +592,7 @@
     </nav>
 
     <div class="sidebar-overlay" id="sidebarOverlay"></div>
- <aside class="sidebar" id="sidebar">
+    <aside class="sidebar" id="sidebar">
         <div class="sidebar-items">
             <a href="profile.html" class="sidebar-item active">
                 <svg class="sidebar-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -572,7 +639,7 @@
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                         d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
                 </svg>
-                <span class="sidebar-label">Clubs</span>
+                <span class="sidebar-label">Clubs & Committees</span>
             </a>
 
             <a href="results.html" class="sidebar-item">
@@ -600,11 +667,13 @@
             <div class="page-title-section">
                 <div class="title-decoration">
                     <svg class="scroll-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
                     </svg>
                     <h1 class="page-title font-royal">Student Dashboard</h1>
                     <svg class="scroll-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
                     </svg>
                 </div>
                 <p class="page-subtitle" id="welcome-msg">Welcome back, Initiate...</p>
@@ -683,7 +752,8 @@
                         <div class="class-card">
                             <span class="class-time">11:00 – 12:30 PM</span>
                             <h4>Distributed Systems Lab</h4>
-                            <p style="color:var(--muted-foreground); font-size:0.9rem;">Grand Library – Computing Hub</p>
+                            <p style="color:var(--muted-foreground); font-size:0.9rem;">Grand Library – Computing Hub
+                            </p>
                         </div>
                     </div>
                 </div>
@@ -717,79 +787,79 @@
     </main>
 
     <script>
-    const API_BASE = "http://127.0.0.1:8000/api";
+        const API_BASE = "http://127.0.0.1:8000/api";
 
-    document.addEventListener('DOMContentLoaded', () => {
-        updateUserInfo();
-        fetchDashboardData(token);
-        setupLogout();
-    });
+        document.addEventListener('DOMContentLoaded', () => {
+            updateUserInfo();
+            fetchDashboardData(token);
+            setupLogout();
+        });
 
-    function updateUserInfo() {
-        const userName = localStorage.getItem('user_name') || 'Student';
-        const year = localStorage.getItem('user_year') || 'Year';
-        
-        const welcomeMsg = document.getElementById('welcome-msg');
-        if(welcomeMsg) welcomeMsg.innerText = `Welcome back, ${userName}`;
-        
-        const navName = document.getElementById('nav-user-name');
-        if(navName) navName.innerText = `Welcome, ${userName}`;
-    }
+        function updateUserInfo() {
+            const userName = localStorage.getItem('user_name') || 'Student';
+            const year = localStorage.getItem('user_year') || 'Year';
 
-    async function fetchDashboardData(token) {
-        const headers = { 'Authorization': `Bearer ${token}` };
+            const welcomeMsg = document.getElementById('welcome-msg');
+            if (welcomeMsg) welcomeMsg.innerText = `Welcome back, ${userName}`;
 
-        try {
-            // 1. Fetch Assignments
-            const assignResp = await fetch(`${API_BASE}/student/assignments`, { headers });
-            if(assignResp.ok) {
-                const assignments = await assignResp.json();
-                renderAssignments(assignments);
-            }
-
-            // 2. Fetch Timetable (For "Today's Schedule")
-            const timeResp = await fetch(`${API_BASE}/attendance/timetable`, { headers });
-            if(timeResp.ok) {
-                const timetable = await timeResp.json();
-                renderTodaySchedule(timetable);
-            }
-
-            // 3. Fetch Attendance Stats
-            const statsResp = await fetch(`${API_BASE}/attendance/stats`, { headers });
-            if(statsResp.ok) {
-                const stats = await statsResp.json();
-                renderAttendanceMetric(stats);
-            }
-
-        } catch (error) {
-            console.error("Dashboard Load Error:", error);
-        }
-    }
-
-    function renderAssignments(assignments) {
-        // Find container (Assuming the first .section-card contains assignments)
-        // Ideally, add id="assignments-container" to the .section-card in HTML
-        // For now, we select via class structure
-        const container = document.querySelector('.section-card'); 
-        if(!container) return;
-
-        // Clear existing rows except the header
-        const header = container.querySelector('.section-header');
-        container.innerHTML = '';
-        container.appendChild(header);
-
-        if(assignments.length === 0) {
-            container.innerHTML += `<div style="padding:20px; text-align:center; color:#888;">No pending assignments</div>`;
-            return;
+            const navName = document.getElementById('nav-user-name');
+            if (navName) navName.innerText = `Welcome, ${userName}`;
         }
 
-        // Take top 3
-        assignments.slice(0, 3).forEach(ass => {
-            const dateObj = new Date(ass.deadline);
-            const day = dateObj.getDate();
-            const month = dateObj.toLocaleString('default', { month: 'short' });
-            
-            const html = `
+        async function fetchDashboardData(token) {
+            const headers = { 'Authorization': `Bearer ${token}` };
+
+            try {
+                // 1. Fetch Assignments
+                const assignResp = await fetch(`${API_BASE}/student/assignments`, { headers });
+                if (assignResp.ok) {
+                    const assignments = await assignResp.json();
+                    renderAssignments(assignments);
+                }
+
+                // 2. Fetch Timetable (For "Today's Schedule")
+                const timeResp = await fetch(`${API_BASE}/attendance/timetable`, { headers });
+                if (timeResp.ok) {
+                    const timetable = await timeResp.json();
+                    renderTodaySchedule(timetable);
+                }
+
+                // 3. Fetch Attendance Stats
+                const statsResp = await fetch(`${API_BASE}/attendance/stats`, { headers });
+                if (statsResp.ok) {
+                    const stats = await statsResp.json();
+                    renderAttendanceMetric(stats);
+                }
+
+            } catch (error) {
+                console.error("Dashboard Load Error:", error);
+            }
+        }
+
+        function renderAssignments(assignments) {
+            // Find container (Assuming the first .section-card contains assignments)
+            // Ideally, add id="assignments-container" to the .section-card in HTML
+            // For now, we select via class structure
+            const container = document.querySelector('.section-card');
+            if (!container) return;
+
+            // Clear existing rows except the header
+            const header = container.querySelector('.section-header');
+            container.innerHTML = '';
+            container.appendChild(header);
+
+            if (assignments.length === 0) {
+                container.innerHTML += `<div style="padding:20px; text-align:center; color:#888;">No pending assignments</div>`;
+                return;
+            }
+
+            // Take top 3
+            assignments.slice(0, 3).forEach(ass => {
+                const dateObj = new Date(ass.deadline);
+                const day = dateObj.getDate();
+                const month = dateObj.toLocaleString('default', { month: 'short' });
+
+                const html = `
             <div class="assignment-row">
                 <div class="due-date">
                     <div class="date-num">${day}</div>
@@ -801,75 +871,75 @@
                 </div>
                 <span class="status-pill status-open">Open</span>
             </div>`;
-            container.insertAdjacentHTML('beforeend', html);
-        });
-    }
-
-    function renderTodaySchedule(timetable) {
-        // Find 2nd section card or add id="schedule-container" in HTML
-        const containers = document.querySelectorAll('.section-card');
-        if(containers.length < 2) return;
-        const container = containers[1]; // Assuming 2nd card is schedule
-
-        const header = container.querySelector('.section-header');
-        container.innerHTML = '';
-        container.appendChild(header);
-
-        // Get today's day name (e.g., "Monday")
-        const days = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
-        const today = days[new Date().getDay()];
-
-        const todaysClasses = timetable.filter(t => t.day_of_week === today);
-        
-        todaysClasses.sort((a, b) => a.start_time.localeCompare(b.start_time));
-
-        if(todaysClasses.length === 0) {
-             container.innerHTML += `<div style="padding:20px; text-align:center; color:#888;">No classes today</div>`;
-             return;
+                container.insertAdjacentHTML('beforeend', html);
+            });
         }
 
-        todaysClasses.forEach(cls => {
-            const html = `
+        function renderTodaySchedule(timetable) {
+            // Find 2nd section card or add id="schedule-container" in HTML
+            const containers = document.querySelectorAll('.section-card');
+            if (containers.length < 2) return;
+            const container = containers[1]; // Assuming 2nd card is schedule
+
+            const header = container.querySelector('.section-header');
+            container.innerHTML = '';
+            container.appendChild(header);
+
+            // Get today's day name (e.g., "Monday")
+            const days = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+            const today = days[new Date().getDay()];
+
+            const todaysClasses = timetable.filter(t => t.day_of_week === today);
+
+            todaysClasses.sort((a, b) => a.start_time.localeCompare(b.start_time));
+
+            if (todaysClasses.length === 0) {
+                container.innerHTML += `<div style="padding:20px; text-align:center; color:#888;">No classes today</div>`;
+                return;
+            }
+
+            todaysClasses.forEach(cls => {
+                const html = `
             <div class="class-card">
                 <span class="class-time">${cls.start_time} – ${cls.end_time}</span>
                 <h4>${cls.subject}</h4>
                 <p style="color:var(--muted-foreground); font-size:0.9rem;">${cls.room_number || 'Room TBD'}</p>
             </div>`;
-            container.insertAdjacentHTML('beforeend', html);
-        });
-    }
-
-    function renderAttendanceMetric(stats) {
-        // Find the "Attendance" metric card
-        const cards = document.querySelectorAll('.metric-card');
-        // Assuming 2nd card is Attendance based on original HTML order
-        if(cards.length >= 2) {
-            const valDiv = cards[1].querySelector('.metric-value');
-            // Calculate total percentage
-            let totalClasses = 0;
-            let totalPresent = 0;
-            stats.forEach(s => {
-                totalClasses += s.total_classes;
-                totalPresent += s.present_count;
+                container.insertAdjacentHTML('beforeend', html);
             });
-            const percent = totalClasses > 0 ? Math.round((totalPresent / totalClasses) * 100) : 0;
-            if(valDiv) valDiv.innerText = `${percent}%`;
         }
-    }
-    
-    // Sidebar toggle (keep existing logic)
-    const menuBtn = document.getElementById('menuButton');
-    if(menuBtn) {
-        menuBtn.addEventListener('click', () => {
-            document.getElementById('sidebar').classList.toggle('open');
-            document.getElementById('sidebarOverlay').classList.toggle('active');
+
+        function renderAttendanceMetric(stats) {
+            // Find the "Attendance" metric card
+            const cards = document.querySelectorAll('.metric-card');
+            // Assuming 2nd card is Attendance based on original HTML order
+            if (cards.length >= 2) {
+                const valDiv = cards[1].querySelector('.metric-value');
+                // Calculate total percentage
+                let totalClasses = 0;
+                let totalPresent = 0;
+                stats.forEach(s => {
+                    totalClasses += s.total_classes;
+                    totalPresent += s.present_count;
+                });
+                const percent = totalClasses > 0 ? Math.round((totalPresent / totalClasses) * 100) : 0;
+                if (valDiv) valDiv.innerText = `${percent}%`;
+            }
+        }
+
+        // Sidebar toggle (keep existing logic)
+        const menuBtn = document.getElementById('menuButton');
+        if (menuBtn) {
+            menuBtn.addEventListener('click', () => {
+                document.getElementById('sidebar').classList.toggle('open');
+                document.getElementById('sidebarOverlay').classList.toggle('active');
+            });
+        }
+        document.getElementById('sidebarOverlay').addEventListener('click', () => {
+            document.getElementById('sidebar').classList.remove('open');
+            document.getElementById('sidebarOverlay').classList.remove('active');
         });
-    }
-    document.getElementById('sidebarOverlay').addEventListener('click', () => {
-        document.getElementById('sidebar').classList.remove('open');
-        document.getElementById('sidebarOverlay').classList.remove('active');
-    });
-</script>
+    </script>
 
 </body>
 

@@ -34,6 +34,8 @@
         }
 
         body {
+            /* Hidden by default, auth.js will set this to block */
+            display: none;
             font-family: 'Lora', Georgia, serif;
             background-color: var(--background);
             color: var(--foreground);
@@ -293,9 +295,7 @@
             }
         }
 
-        /* ─────────────────────────────────────────────────────────────
-           CHANNEL HEADER STYLES (UPDATED)
-           ───────────────────────────────────────────────────────────── */
+        /* Channel Header Styles */
         .channel-header {
             background: var(--card);
             border-radius: 16px;
@@ -340,7 +340,6 @@
             padding: 0 32px 32px 32px;
             display: flex;
             align-items: flex-start;
-            /* Changed from flex-end to flex-start to control top padding better */
             position: relative;
             margin-top: -60px;
             gap: 24px;
@@ -367,13 +366,11 @@
             padding-bottom: 8px;
             min-width: 250px;
             padding-top: 80px;
-            /* Increased for mobile/default */
         }
 
         @media (min-width: 768px) {
             .channel-info {
                 padding-top: 85px;
-                /* Increased padding to push name down from banner edge */
             }
         }
 
@@ -397,7 +394,6 @@
             padding-bottom: 12px;
             flex-shrink: 0;
             padding-top: 85px;
-            /* Aligns button with text on desktop */
         }
 
         @media (max-width: 768px) {
@@ -578,9 +574,9 @@
                 </svg>
                 <span class="sidebar-label">Back to Clubs</span>
             </a>
-            <a href="Announcement.html" class="sidebar-item"><span class="sidebar-label">Announcement</span></a>
-            <a href="Attendance.html" class="sidebar-item"><span class="sidebar-label">Attendance</span></a>
-            <a href="Assignments.html" class="sidebar-item"><span class="sidebar-label">Assignments</span></a>
+            <a href="announcements.html" class="sidebar-item"><span class="sidebar-label">Announcement</span></a>
+            <a href="attendance.html" class="sidebar-item"><span class="sidebar-label">Attendance</span></a>
+            <a href="assignments.html" class="sidebar-item"><span class="sidebar-label">Assignments</span></a>
             <a href="results.html" class="sidebar-item"><span class="sidebar-label">Exam Results</span></a>
             <a href="help.html" class="sidebar-item"><span class="sidebar-label">Help</span></a>
         </div>
@@ -666,7 +662,7 @@
     </main>
 
     <script>
-        const API_BASE_URL = 'http://localhost:8000/api';
+        // Removed duplicate API_BASE_URL to fix syntax error (auth.js handles it)
 
         function createEmbers() {
             const c = document.getElementById('floatingEmbers');
@@ -693,12 +689,12 @@
             if (club.icon) return club.icon;
             const cat = (club.category || '').toLowerCase();
             const name = (club.name || '').toLowerCase();
-            if (cat === 'technical' || name.includes('code') || name.includes('robot')) return '💻';
-            if (cat === 'cultural' || name.includes('dance') || name.includes('drama')) return '🎭';
-            if (cat === 'sports') return '🏆';
-            if (cat === 'academic') return '📖';
-            if (cat === 'committee' || name.includes('cell')) return '💼';
-            return '✨';
+            if (cat === 'technical' || name.includes('code') || name.includes('robot')) return '捗';
+            if (cat === 'cultural' || name.includes('dance') || name.includes('drama')) return '鹿';
+            if (cat === 'sports') return '醇';
+            if (cat === 'academic') return '当';
+            if (cat === 'committee' || name.includes('cell')) return '直';
+            return '笨ｨ';
         }
 
         function getBannerClass(category) {
@@ -717,35 +713,31 @@
                 return;
             }
 
-            const token = localStorage.getItem('access_token');
-
             try {
-                const response = await fetch(`${API_BASE_URL}/clubs`, {
-                    headers: { 'Authorization': `Bearer ${token}` }
-                });
+                // Use authFetch to automatically include the token and handle errors
+                const allClubs = await authFetch('/clubs');
 
-                if (!response.ok) throw new Error("Failed to fetch");
+                // authFetch returns null if there's an error/redirect
+                if (!allClubs) return; 
 
-                const allClubs = await response.json();
                 // Find matching club loosely to support string/int mismatch
                 const club = allClubs.find(c => c.id == id);
 
-                renderClub(club);
+                if (club) {
+                    renderClub(club);
+                } else {
+                    document.getElementById('loadingState').style.display = 'none';
+                    document.getElementById('errorState').style.display = 'block';
+                }
             } catch (e) {
                 console.error(e);
                 document.getElementById('loadingState').style.display = 'none';
-                document.getElementById('errorState').innerHTML = "<h2>Error loading details.</h2><p>Please login and try again.</p>";
+                document.getElementById('errorState').innerHTML = "<h2>Error loading details.</h2><p>Please check your connection.</p>";
                 document.getElementById('errorState').style.display = 'block';
             }
         }
 
         function renderClub(club) {
-            if (!club) {
-                document.getElementById('loadingState').style.display = 'none';
-                document.getElementById('errorState').style.display = 'block';
-                return;
-            }
-
             document.getElementById('loadingState').style.display = 'none';
             document.getElementById('clubContent').style.display = 'block';
 

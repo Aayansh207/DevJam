@@ -13,6 +13,7 @@
         rel="stylesheet">
 
     <style>
+        /* ─── RESET & VARS ─── */
         * {
             margin: 0;
             padding: 0;
@@ -40,6 +41,7 @@
             min-height: 100vh;
             line-height: 1.5;
             overflow-x: hidden;
+            display: none;
         }
 
         h1,
@@ -50,45 +52,7 @@
             font-family: 'Cinzel', 'Times New Roman', serif;
         }
 
-        /* Floating embers */
-        .floating-embers {
-            position: fixed;
-            inset: 0;
-            pointer-events: none;
-            z-index: -1;
-            overflow: hidden;
-        }
-
-        .ember {
-            position: absolute;
-            bottom: -20px;
-            border-radius: 50%;
-            background: radial-gradient(circle at 30% 30%, hsla(43, 90%, 65%, 0.8), hsla(30, 100%, 50%, 0.4));
-            box-shadow: 0 0 12px hsla(43, 90%, 60%, 0.4);
-            animation: float-ember linear infinite;
-        }
-
-        @keyframes float-ember {
-            0% {
-                transform: translateY(0) scale(0.4);
-                opacity: 0;
-            }
-
-            10% {
-                opacity: 0.7;
-            }
-
-            90% {
-                opacity: 0.4;
-            }
-
-            100% {
-                transform: translateY(-100vh) scale(1);
-                opacity: 0;
-            }
-        }
-
-        /* ─── Navbar ─── */
+        /* ─── NAVBAR & SIDEBAR (Unchanged Styles) ─── */
         .navbar {
             position: fixed;
             top: 0;
@@ -178,10 +142,8 @@
             border: none;
             border-radius: 4px;
             cursor: pointer;
-            /* Changed from default */
             box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
             transition: all 0.3s;
-            /* Added transition */
         }
 
         .nav-button:hover {
@@ -189,7 +151,6 @@
             box-shadow: 0 6px 16px rgba(0, 0, 0, 0.2);
         }
 
-        /* ─── Sidebar ─── */
         .sidebar-overlay {
             display: none;
             position: fixed;
@@ -284,9 +245,9 @@
             transform: translateX(0);
         }
 
-        /* ─── Main Content ─── */
+        /* ─── MAIN LAYOUT ─── */
         .main-content {
-            padding-top: 76px;
+            padding-top: 30px;
             margin-left: 0;
             min-height: 100vh;
             transition: margin-left 0.3s;
@@ -298,15 +259,16 @@
             }
         }
 
-        .container {
-            max-width: 1400px;
-            margin: 0 auto;
-            padding: 32px 16px;
-        }
+        .container { 
+    max-width: 1400px; 
+    margin: 0 auto; 
+    padding: 1px 16px 20px 16px; /* Top padding reduced to 10px */
+}
 
         .page-header {
             text-align: center;
-            margin-bottom: 48px;
+            margin-bottom: 16px;
+            /* Reduced from 32px */
         }
 
         .title-wrap {
@@ -321,23 +283,10 @@
             width: 36px;
             height: 36px;
             color: var(--gold);
-            animation: float-gentle 5s ease-in-out infinite;
-        }
-
-        @keyframes float-gentle {
-
-            0%,
-            100% {
-                transform: translateY(0);
-            }
-
-            50% {
-                transform: translateY(-6px);
-            }
         }
 
         .page-title {
-            font-size: clamp(2.4rem, 6vw, 3.2rem);
+            font-size: clamp(2rem, 5vw, 2.8rem);
             font-weight: 700;
             color: var(--primary);
             letter-spacing: 0.06em;
@@ -349,22 +298,46 @@
             font-size: 1.05rem;
         }
 
-        /* ─── Timetable ─── */
+        /* ─── TIMETABLE (FIXED LAYOUT) ─── */
         .timetable-container {
             background: var(--card);
             border: 2px solid var(--border);
             border-radius: 12px;
             box-shadow: 0 12px 40px rgba(0, 0, 0, 0.12);
+            width: 100%;
+            /* Removed overflow-x: auto to prevent scrolling */
             overflow: hidden;
-            overflow-x: auto;
         }
 
         table {
             width: 100%;
-            min-width: 1100px;
             border-collapse: collapse;
             background: white;
+            /* STRICTLY FIXED LAYOUT */
             table-layout: fixed;
+        }
+
+        /* Column Widths */
+        th:first-child {
+            width: 10%;
+        }
+
+        /* Day column */
+        /* Remaining 8 columns get auto-distributed (approx 11.25% each) */
+
+        th,
+        td {
+            border: 1px solid var(--border);
+            padding: 10px 6px;
+            /* Tighter padding */
+            text-align: center;
+            vertical-align: middle;
+
+            /* KEY FIX: Text Wrapping */
+            word-wrap: break-word;
+            overflow-wrap: break-word;
+            word-break: break-word;
+            white-space: normal;
         }
 
         th {
@@ -372,128 +345,152 @@
             color: var(--primary-fg);
             font-family: 'Cinzel', serif;
             font-weight: 600;
-            padding: 14px 10px;
-            font-size: 0.98rem;
-            letter-spacing: 0.4px;
-            position: sticky;
-            top: 0;
-            z-index: 10;
+            font-size: 0.85rem;
+            letter-spacing: 0.5px;
         }
 
         th:first-child {
             background: linear-gradient(135deg, var(--gold), hsl(43, 75%, 35%));
             color: var(--primary);
-            font-size: 1.05rem;
-            min-width: 120px;
-            position: sticky;
-            left: 0;
-            z-index: 20;
-            border-right: 2px solid var(--gold);
+            font-weight: 700;
         }
 
-        td {
-            border: 1px solid var(--border);
-            padding: 12px 10px;
-            font-size: 0.92rem;
-            text-align: center;
-            vertical-align: middle;
-            transition: all 0.2s ease;
-        }
-
-        td:hover {
-            background: hsl(38, 40%, 97.5%);
-            transform: translateY(-1px);
-            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.05);
-        }
-
-        .time-header {
-            background: linear-gradient(135deg, hsl(35, 30%, 94%), hsl(35, 30%, 97%));
-            font-family: 'Cinzel', serif;
-            font-weight: 600;
-            color: var(--primary);
-            font-size: 1rem;
-            position: sticky;
-            left: 0;
-            z-index: 15;
-            border-right: 2px solid var(--gold);
-        }
-
+        /* Content Styling */
         .subject-name {
             display: block;
             font-family: 'Cinzel', serif;
-            font-size: 1.02rem;
+            font-size: 0.85rem;
+            /* Smaller font to fit */
             font-weight: 700;
             color: var(--primary);
             margin-bottom: 4px;
+            line-height: 1.2;
+            /* Tighter line height */
         }
 
         .prof-name {
-            font-size: 0.78rem;
+            display: block;
+            font-size: 0.75rem;
             color: var(--muted-fg);
             font-style: italic;
-            margin-bottom: 6px;
+            margin-bottom: 4px;
+            line-height: 1.2;
         }
 
         .room-tag {
             display: inline-block;
-            font-size: 0.72rem;
+            font-size: 0.65rem;
             font-weight: 600;
-            padding: 3px 9px;
-            border-radius: 12px;
+            padding: 2px 6px;
+            border-radius: 8px;
             background: linear-gradient(135deg, var(--gold), hsl(43, 75%, 38%));
             color: white;
             text-transform: uppercase;
-            letter-spacing: 0.3px;
         }
 
         .break-cell {
             background: linear-gradient(135deg, rgba(184, 134, 11, 0.14), rgba(184, 134, 11, 0.06));
             font-family: 'Cinzel', serif;
-            font-size: 1.15rem;
+            font-size: 0.9rem;
             font-weight: 700;
             color: var(--gold);
-            letter-spacing: 1.2px;
+            writing-mode: vertical-rl;
+            /* Vertical text for break often saves space */
+            transform: rotate(180deg);
+            padding: 0;
         }
 
         .lab-cell {
             background: linear-gradient(135deg, rgba(0, 140, 60, 0.10), rgba(0, 120, 50, 0.05));
-            border-left: 4px solid hsl(120, 60%, 42%);
+            border-left: 3px solid hsl(120, 60%, 42%);
         }
 
         .research-cell {
             background: linear-gradient(135deg, rgba(100, 120, 200, 0.09), rgba(80, 100, 180, 0.04));
-            font-style: italic;
-            color: var(--muted-fg);
-            font-size: 0.96rem;
         }
 
-        @media (max-width: 768px) {
-            .timetable-container {
-                border-radius: 0;
-                border-left: none;
-                border-right: none;
+        /* ─── MOBILE: CARD TRANSFORMATION (No Scroll) ─── */
+        @media (max-width: 900px) {
+
+            /* Hide the table headers completely */
+            thead {
+                display: none;
             }
 
-            th,
+            /* Make everything block level */
+            table,
+            tbody,
+            tr,
             td {
-                padding: 10px 8px;
-                font-size: 0.86rem;
+                display: block;
+                width: 100%;
             }
+
+            tr {
+                margin-bottom: 20px;
+                border: 2px solid var(--border);
+                border-radius: 8px;
+                overflow: hidden;
+                box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            }
+
+            /* The Day becomes the card header */
+            td.time-header {
+                background: linear-gradient(135deg, var(--gold), hsl(43, 75%, 35%));
+                color: white;
+                font-size: 1.2rem;
+                padding: 12px;
+                text-align: center;
+                border: none;
+            }
+
+            td {
+                text-align: left;
+                padding: 12px 16px;
+                border: none;
+                border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                min-height: 60px;
+            }
+
+            /* Hide empty cells on mobile to save space */
+            td:empty {
+                display: none;
+            }
+
+            /* Inject Time Labels via CSS is tricky with dynamic data. 
+               Instead, we rely on the flex layout below. */
 
             .subject-name {
-                font-size: 0.95rem;
+                font-size: 1rem;
+                margin-bottom: 2px;
+            }
+
+            .prof-name {
+                font-size: 0.85rem;
             }
 
             .room-tag {
-                font-size: 0.68rem;
-                padding: 2px 7px;
+                margin-top: 4px;
+            }
+
+            /* Reset Break cell for mobile */
+            .break-cell {
+                writing-mode: horizontal-tb;
+                transform: none;
+                text-align: center;
+                justify-content: center;
+                opacity: 0.5;
+                font-size: 0.8rem;
+                padding: 5px;
             }
         }
     </style>
 </head>
 
 <body>
-
     <div class="floating-embers" id="embers"></div>
 
     <nav class="navbar">
@@ -514,9 +511,9 @@
                     <span class="nav-title">CAMPUS CHANAKYA</span>
                 </div>
             </div>
-
             <div class="nav-right">
-                <span id="nav-user-name" style="font-weight:600; color:var(--primary); margin-right:15px; display:none;"></span>
+                <span id="nav-user-name"
+                    style="font-weight:600; color:var(--primary); margin-right:15px; display:none;"></span>
                 <button class="nav-button" id="logoutBtn">Logout</button>
             </div>
         </div>
@@ -533,7 +530,6 @@
                 </svg>
                 <span class="sidebar-label">Dashboard</span>
             </a>
-
             <a href="Announcement.html" class="sidebar-item">
                 <svg class="sidebar-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -541,7 +537,6 @@
                 </svg>
                 <span class="sidebar-label">Announcements</span>
             </a>
-
             <a href="timetable.html" class="sidebar-item active">
                 <svg class="sidebar-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -549,7 +544,6 @@
                 </svg>
                 <span class="sidebar-label">Timetable</span>
             </a>
-
             <a href="Attendance.html" class="sidebar-item">
                 <svg class="sidebar-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -557,7 +551,6 @@
                 </svg>
                 <span class="sidebar-label">Attendance</span>
             </a>
-
             <a href="Assignments.html" class="sidebar-item">
                 <svg class="sidebar-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -565,23 +558,20 @@
                 </svg>
                 <span class="sidebar-label">Assignments</span>
             </a>
-
             <a href="Clubs.html" class="sidebar-item">
                 <svg class="sidebar-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                         d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
                 </svg>
-                <span class="sidebar-label">Clubs</span>
+                <span class="sidebar-label">Clubs & Committees</span>
             </a>
-
             <a href="results.html" class="sidebar-item">
                 <svg class="sidebar-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                        d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z" />
+                        d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138z" />
                 </svg>
                 <span class="sidebar-label">Results</span>
             </a>
-
             <a href="feed.html" class="sidebar-item">
                 <svg class="sidebar-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -594,21 +584,17 @@
 
     <main class="main-content">
         <div class="container">
-
             <div class="page-header">
-                <div class="title-wrap">
-                    <svg class="scroll-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                            d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
-                    </svg>
-                    <h1 class="page-title">Timetable</h1>
-                    <svg class="scroll-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"
-                        style="transform: scaleX(-1);">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                            d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
-                    </svg>
-                </div>
-                <div class="page-subtitle">Semester V • 2025–2026</div>
+    <div class="title-wrap">
+        <svg class="scroll-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+        </svg>
+        <h1 class="page-title">Timetable</h1>
+        <svg class="scroll-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="transform: scaleX(-1);">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+        </svg>
+    </div>
+    </div>
             </div>
 
             <div class="timetable-container">
@@ -627,87 +613,9 @@
                             <th>17:00 – 18:00</th>
                         </tr>
                     </thead>
-                    <tbody>
+                    <tbody id="timetableBody">
                         <tr>
-                            <td class="time-header">Monday</td>
-                            <td><span class="subject-name">Neural Networks</span><span class="prof-name">Prof.
-                                    Snape</span><span class="room-tag">R302</span></td>
-                            <td><span class="subject-name">Distributed Systems</span><span class="prof-name">Prof.
-                                    Lupin</span><span class="room-tag">Hall A</span></td>
-                            <td class="lab-cell" colspan="2"><span class="subject-name">AI Lab</span><span
-                                    class="prof-name">Prof. Snape</span><span class="room-tag">Main Hub</span></td>
-                            <td class="break-cell">LUNCH</td>
-                            <td><span class="subject-name">Cryptography</span><span class="prof-name">Prof.
-                                    Flitwick</span><span class="room-tag">R101</span></td>
-                            <td><span class="subject-name">System Design</span><span class="prof-name">Prof.
-                                    McGonagall</span><span class="room-tag">Hall B</span></td>
-                            <td class="research-cell" colspan="2">Research / Project</td>
-                        </tr>
-
-                        <tr>
-                            <td class="time-header">Tuesday</td>
-                            <td><span class="subject-name">Compiler Design</span><span class="prof-name">Prof.
-                                    Slughorn</span><span class="room-tag">R205</span></td>
-                            <td><span class="subject-name">Neural Networks</span><span class="prof-name">Prof.
-                                    Snape</span><span class="room-tag">R302</span></td>
-                            <td><span class="subject-name">System Design</span><span class="prof-name">Prof.
-                                    McGonagall</span><span class="room-tag">Hall B</span></td>
-                            <td class="lab-cell"><span class="subject-name">AI Lab</span><span class="prof-name">Prof.
-                                    Snape</span><span class="room-tag">Main Hub</span></td>
-                            <td class="break-cell">LUNCH</td>
-                            <td><span class="subject-name">Distributed Systems</span><span class="prof-name">Prof.
-                                    Lupin</span><span class="room-tag">Hall A</span></td>
-                            <td class="research-cell">Research</td>
-                            <td><span class="subject-name">Soft Skills</span></td>
-                            <td><span class="subject-name">Open Lab</span></td>
-                        </tr>
-
-                        <tr>
-                            <td class="time-header">Wednesday</td>
-                            <td><span class="subject-name">Cryptography</span><span class="prof-name">Prof.
-                                    Flitwick</span><span class="room-tag">R101</span></td>
-                            <td><span class="subject-name">Distributed Systems</span><span class="prof-name">Prof.
-                                    Lupin</span><span class="room-tag">Hall A</span></td>
-                            <td class="research-cell">Self Study / Research</td>
-                            <td><span class="subject-name">Neural Networks</span><span class="prof-name">Prof.
-                                    Snape</span><span class="room-tag">R302</span></td>
-                            <td class="break-cell">LUNCH</td>
-                            <td class="lab-cell" colspan="2"><span class="subject-name">DBMS Lab</span><span
-                                    class="prof-name">Prof. McGonagall</span><span class="room-tag">Lab 02</span></td>
-                            <td><span class="subject-name">Compiler Design</span><span class="prof-name">Prof.
-                                    Slughorn</span><span class="room-tag">R205</span></td>
-                            <td class="research-cell">Mentoring</td>
-                        </tr>
-
-                        <tr>
-                            <td class="time-header">Thursday</td>
-                            <td><span class="subject-name">Neural Networks</span><span class="prof-name">Prof.
-                                    Snape</span><span class="room-tag">R302</span></td>
-                            <td><span class="subject-name">Compiler Design</span><span class="prof-name">Prof.
-                                    Slughorn</span><span class="room-tag">R205</span></td>
-                            <td class="lab-cell" colspan="2"><span class="subject-name">AI Lab</span><span
-                                    class="prof-name">Prof. Snape</span><span class="room-tag">Main Hub</span></td>
-                            <td class="break-cell">LUNCH</td>
-                            <td><span class="subject-name">System Design</span><span class="prof-name">Prof.
-                                    McGonagall</span><span class="room-tag">Hall B</span></td>
-                            <td><span class="subject-name">Cryptography</span><span class="prof-name">Prof.
-                                    Flitwick</span><span class="room-tag">R101</span></td>
-                            <td class="research-cell" colspan="2">Research / Project</td>
-                        </tr>
-
-                        <tr>
-                            <td class="time-header">Friday</td>
-                            <td><span class="subject-name">Open Lab</span><span class="prof-name">—</span><span
-                                    class="room-tag">Lab 04</span></td>
-                            <td><span class="subject-name">Soft Skills</span><span class="prof-name">Prof.
-                                    Trelawney</span><span class="room-tag">Seminar</span></td>
-                            <td colspan="2"><span class="subject-name">Weekly Quiz</span><span
-                                    class="prof-name">Examination Cell</span><span class="room-tag">Exam Hall</span>
-                            </td>
-                            <td class="break-cell">LUNCH</td>
-                            <td class="research-cell" colspan="2">Project Work</td>
-                            <td><span class="subject-name">Guest Lecture</span></td>
-                            <td class="research-cell">Clubs / Activities</td>
+                            <td colspan="9" class="loading-cell">Loading your royal schedule...</td>
                         </tr>
                     </tbody>
                 </table>
@@ -731,7 +639,7 @@
             embersContainer.appendChild(e);
         }
 
-        // Mobile sidebar toggle
+        // Sidebar
         const menuBtn = document.getElementById('menuButton');
         const sidebar = document.getElementById('sidebar');
         const overlay = document.getElementById('sidebarOverlay');
@@ -742,16 +650,125 @@
                 overlay.classList.toggle('active');
             });
         }
-
         if (overlay) {
             overlay.addEventListener('click', () => {
                 sidebar.classList.remove('open');
                 overlay.classList.remove('active');
             });
         }
+
+        /* -----------------------------------------------
+           TIMETABLE LOGIC
+           ----------------------------------------------- */
+        document.addEventListener("DOMContentLoaded", async () => {
+            try {
+                // Uses authFetch from auth.js (Assumed already included via script tag)
+                const data = await authFetch('/attendance/timetable');
+                if (data) {
+                    renderTimetable(data);
+                } else {
+                    document.getElementById('timetableBody').innerHTML =
+                        `<tr><td colspan="9" style="text-align:center; padding:20px; color:red;">
+                            Failed to load timetable. Check connection.
+                         </td></tr>`;
+                }
+            } catch (error) {
+                console.error("Error in timetable loading:", error);
+            }
+        });
+
+        function renderTimetable(rawData) {
+            const tbody = document.getElementById("timetableBody");
+            tbody.innerHTML = "";
+
+            const days = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"];
+            const timeSlots = ["09:00", "10:00", "11:00", "12:00", "13:00", "14:00", "15:00", "16:00", "17:00"];
+
+            // Map data
+            const dataMap = {};
+            rawData.forEach(item => {
+                if (!item.day_of_week) return;
+                if (!dataMap[item.day_of_week]) dataMap[item.day_of_week] = {};
+                const startTime = item.start_time.substring(0, 5);
+                dataMap[item.day_of_week][startTime] = item;
+            });
+
+            // Generate rows
+            days.forEach(day => {
+                const tr = document.createElement("tr");
+
+                // 1. Day Header Cell
+                const dayTd = document.createElement("td");
+                dayTd.className = "time-header";
+                dayTd.textContent = day;
+                tr.appendChild(dayTd);
+
+                let skipCount = 0;
+
+                timeSlots.forEach((slot, index) => {
+                    if (skipCount > 0) {
+                        skipCount--;
+                        return;
+                    }
+
+                    const classData = dataMap[day] ? dataMap[day][slot] : null;
+
+                    if (classData) {
+                        const td = document.createElement("td");
+
+                        const startH = parseInt(classData.start_time.split(":")[0]);
+                        const endH = parseInt(classData.end_time.split(":")[0]);
+                        const duration = endH - startH;
+
+                        if (duration > 1) {
+                            td.colSpan = duration;
+                            skipCount = duration - 1;
+                        }
+
+                        // Styles
+                        const subjectName = classData.subject || "Unknown";
+                        const lowerSub = subjectName.toLowerCase();
+                        if (lowerSub.includes("lab")) td.classList.add("lab-cell");
+                        else if (lowerSub.includes("project") || lowerSub.includes("research")) td.classList.add("research-cell");
+
+                        // Content with wrapper div for formatting
+                        let content = `<div style="display:flex; flex-direction:column; gap:2px;">`;
+
+                        // Mobile helper (hidden on desktop)
+                        content += `<span style="font-size:0.7em; opacity:0.7; display:none;" class="mobile-time-label">${slot}</span>`;
+
+                        content += `<span class="subject-name">${subjectName}</span>`;
+
+                        if (classData.teacher_name) {
+                            content += `<span class="prof-name">${classData.teacher_name}</span>`;
+                        } else if (classData.teacher_id) {
+                            content += `<span class="prof-name">${classData.teacher_id}</span>`;
+                        }
+
+                        if (classData.room_number) {
+                            content += `<span class="room-tag">${classData.room_number}</span>`;
+                        }
+
+                        content += `</div>`;
+                        td.innerHTML = content;
+                        tr.appendChild(td);
+
+                    } else {
+                        const td = document.createElement("td");
+                        if (slot === "13:00") {
+                            td.className = "break-cell";
+                            td.innerHTML = "LUNCH";
+                        } else {
+                            td.innerHTML = "&nbsp;";
+                        }
+                        tr.appendChild(td);
+                    }
+                });
+
+                tbody.appendChild(tr);
+            });
+        }
     </script>
-
 </body>
-
 
 </html>

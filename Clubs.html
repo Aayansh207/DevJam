@@ -33,7 +33,9 @@
             --border: hsl(35, 25%, 75%);
         }
 
+        /* auth.js expects body to be hidden initially to prevent flashing */
         body {
+            display: none; 
             font-family: 'Lora', Georgia, serif;
             background-color: var(--background);
             color: var(--foreground);
@@ -755,7 +757,7 @@
                 <span class="sidebar-label">Dashboard</span>
             </a>
 
-            <a href="announcements.html" class="sidebar-item">
+            <a href="announcement.html" class="sidebar-item">
                 <svg class="sidebar-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                         d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
@@ -884,7 +886,8 @@
     </button>
 
     <script>
-        const API_BASE_URL = 'http://localhost:8000/api';
+        // Removed duplicate API_BASE_URL declaration to fix syntax error.
+        // auth.js already handles this.
 
         let clubsData = [];
         let currentCategory = 'all';
@@ -906,22 +909,18 @@
             }
         }
 
-        function getAuthToken() {
-            return localStorage.getItem('access_token');
-        }
-
         function getIconForClub(club) {
             if (club.icon) return club.icon;
 
             const cat = (club.category || '').toLowerCase();
             const name = (club.name || '').toLowerCase();
 
-            if (cat === 'technical' || name.includes('code') || name.includes('robot')) return '💻';
-            if (cat === 'cultural' || name.includes('dance') || name.includes('drama')) return '🎭';
-            if (cat === 'sports') return '🏆';
-            if (cat === 'academic') return '📖';
-            if (cat === 'committee' || name.includes('cell')) return '💼';
-            return '✨';
+            if (cat === 'technical' || name.includes('code') || name.includes('robot')) return '捗';
+            if (cat === 'cultural' || name.includes('dance') || name.includes('drama')) return '鹿';
+            if (cat === 'sports') return '醇';
+            if (cat === 'academic') return '当';
+            if (cat === 'committee' || name.includes('cell')) return '直';
+            return '笨ｨ';
         }
 
         function getBannerClass(category) {
@@ -933,27 +932,11 @@
         }
 
         async function fetchClubs() {
-            const token = getAuthToken();
-            if (!token) {
-                console.warn("No access token found. API call may fail.");
-            }
-
             try {
-                const response = await fetch(`${API_BASE_URL}/clubs`, {
-                    headers: {
-                        'Authorization': `Bearer ${token}`,
-                        'Content-Type': 'application/json'
-                    }
-                });
+                // Use authFetch from auth.js - handles URL, Token, and 401s automatically
+                const data = await authFetch('/clubs');
 
-                if (response.status === 401) {
-                    alert("Session expired. Please login again.");
-                    return;
-                }
-
-                if (!response.ok) throw new Error('Failed to fetch clubs');
-
-                const data = await response.json();
+                if (!data) throw new Error("Failed to fetch data (likely auth error)");
 
                 clubsData = data.map(club => ({
                     id: club.id,
@@ -1049,13 +1032,9 @@
                 </p>`;
 
             try {
-                const token = getAuthToken();
-                const response = await fetch(`${API_BASE_URL}/clubs/recommendations`, {
+                // Use authFetch for POST requests too
+                const data = await authFetch('/clubs/recommendations', {
                     method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'Authorization': `Bearer ${token}`
-                    },
                     body: JSON.stringify({
                         interests: query,
                         department: "General",
@@ -1063,8 +1042,7 @@
                     })
                 });
 
-                if (!response.ok) throw new Error("Consultation failed");
-                const data = await response.json();
+                if (!data) throw new Error("Consultation failed");
 
                 if (Array.isArray(data) && data.length > 0) {
                     const topMatch = data[0];
@@ -1074,7 +1052,7 @@
                     data.slice(0, 3).forEach(club => {
                         recsHTML += `
                             <div class="c-rec-item" onclick="window.location.href='club-open.html?id=${club.id}'">
-                                <div class="c-rec-name">➤ ${club.name}</div>
+                                <div class="c-rec-name">筐､ ${club.name}</div>
                                 <div class="c-rec-reason">${club.ai_reason || "Aligned with your path."}</div>
                             </div>`;
                     });
@@ -1124,18 +1102,8 @@
             renderClubs();
         };
 
-        const loginBtn = document.getElementById('loginBtn');
-        if (getAuthToken()) {
-            loginBtn.textContent = "Logout";
-            loginBtn.onclick = () => {
-                localStorage.removeItem('access_token');
-                window.location.reload();
-            }
-        } else {
-            loginBtn.onclick = () => {
-                window.location.href = "login.html";
-            }
-        }
+        // Removed the broken loginBtn logic because auth.js handles Logout 
+        // and the HTML does not contain a 'loginBtn' element.
 
         // Init
         createEmbers();
