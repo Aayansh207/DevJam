@@ -27,7 +27,9 @@ DATA_DIR = BASE_DIR / "data"
 UPLOAD_DIR = DATA_DIR / "uploads"
 DB_PATH = DATA_DIR / "college.db"
 CLUBS_FILE = DATA_DIR / "clubs.json" 
+ASSIGNMENT_DIR = DATA_DIR / "assignments"
 
+ASSIGNMENT_DIR.mkdir(parents=True, exist_ok=True)
 UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
 
 app.mount("/data", StaticFiles(directory=str(DATA_DIR)), name="data")
@@ -450,28 +452,67 @@ def disable_notice(announcement_id: str):
 
 @app.get("/api/teacher/my-classes")
 def get_teacher_classes_endpoint(current_user: dict = Depends(get_current_user)):
-    """(Teacher) Get list of classes (Subject/Section) from Timetable to populate dropdowns."""
-    if current_user["role"] != "teacher":
-        raise HTTPException(status_code=403, detail="Unauthorized")
+    """(Professor) Get list of classes (Subject/Section) from Timetable to populate dropdowns."""
+    # FIX: Authenticate as 'professor', matching the role in login()
+    if current_user["role"] != "professor":
+        raise HTTPException(status_code=403, detail="Unauthorized: Professors only")
     
     classes = assignment.get_teacher_classes(current_user["id"])
     return classes
 
 @app.post("/api/assignments")
-def create_assignment_endpoint(payload: AssignmentPostSchema, current_user: dict = Depends(get_current_user)):
-    """(Teacher) Post a new assignment."""
-    if current_user["role"] != "teacher":
-        raise HTTPException(status_code=403, detail="Unauthorized")
+async def create_assignment_endpoint(
+    subject: str = Form(...),
+    section: str = Form(...),
+    year: int = Form(...),
+    title: str = Form(...),
+    description: str = Form(...),
+    deadline: str = Form(...),
+    file: Optional[UploadFile] = File(None), # Optional File Upload
+    current_user: dict = Depends(get_current_user)
+):
+    """(Professor) Post a new assignment with an optional file attachment."""
     
-    data = payload.dict()
-    data['teacher_id'] = current_user["id"]
+    if current_user["role"] != "professor":
+        raise HTTPException(status_code=403, detail="Unauthorized: Professors only")
+
+    # 1. Handle File Upload
+    file_url = None
+    if file and file.filename:
+        try:
+            # Generate safe unique filename
+            file_ext = os.path.splitext(file.filename)[1]
+            unique_name = f"{uuid.uuid4()}_{file.filename}"
+            file_dest = ASSIGNMENT_DIR / unique_name
+            
+            # Save file
+            with open(file_dest, "wb+") as buffer:
+                shutil.copyfileobj(file.file, buffer)
+            
+            # Create accessible URL (matches your StaticFiles mount)
+            file_url = f"/data/assignments/{unique_name}"
+        except Exception as e:
+            raise HTTPException(status_code=500, detail=f"File upload failed: {str(e)}")
+
+    # 2. Prepare Data Dictionary
+    data = {
+        'teacher_id': current_user["id"],
+        'subject': subject,
+        'section': section,
+        'year': year,
+        'title': title,
+        'description': description,
+        'deadline': deadline,
+        'file_path': file_url 
+    }
     
+    # 3. Save to DB
     success, msg = assignment.create_assignment(data)
+    
     if not success:
         raise HTTPException(status_code=500, detail=msg)
     
-    return {"status": "success", "message": "Assignment created"}
-
+    return {"status": "success", "message": "Assignment created successfully"}
 @app.get("/api/student/assignments")
 def get_my_assignments(current_user: dict = Depends(get_current_user)):
     """(Student) View assignments for my Section/Year."""
