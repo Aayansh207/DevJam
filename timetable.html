@@ -14,11 +14,7 @@
 
     <style>
         /* ─── RESET & VARS ─── */
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
 
         :root {
             --background: hsl(35, 35%, 92%);
@@ -32,6 +28,11 @@
             --border: hsl(35, 25%, 75%);
             --sidebar: hsl(35, 30%, 90%);
             --sidebar-fg: hsl(20, 30%, 20%);
+            
+            /* Status Colors */
+            --safe: #2e7d32;
+            --warning: #f57f17;
+            --critical: #c62828;
         }
 
         body {
@@ -41,451 +42,153 @@
             min-height: 100vh;
             line-height: 1.5;
             overflow-x: hidden;
-            display: none;
+            display: none; /* auth.js will toggle this */
         }
 
-        h1,
-        h2,
-        h3,
-        h4,
-        .font-royal {
-            font-family: 'Cinzel', 'Times New Roman', serif;
-        }
+        h1, h2, h3, h4, .font-royal { font-family: 'Cinzel', 'Times New Roman', serif; }
 
-        /* ─── NAVBAR & SIDEBAR (Unchanged Styles) ─── */
+        /* ─── NAVBAR & SIDEBAR ─── */
         .navbar {
-            position: fixed;
-            top: 0;
-            left: 0;
-            right: 0;
-            z-index: 100;
-            background: rgba(245, 242, 233, 0.95);
-            backdrop-filter: blur(12px);
+            position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+            background: rgba(245, 242, 233, 0.95); backdrop-filter: blur(12px);
             box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
         }
+        .navbar-border { height: 4px; background: linear-gradient(90deg, var(--gold) 0%, hsl(38, 80%, 40%) 100%); }
+        .navbar-content { display: flex; align-items: center; justify-content: space-between; padding: 7px 24px; max-width: 1400px; margin: 0 auto; gap: 20px; }
+        .nav-left { display: flex; align-items: center; gap: 16px; }
+        .menu-button { width: 40px; height: 40px; background: var(--muted); border: none; border-radius: 4px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.3s; }
+        .menu-button:hover { background: var(--gold); color: white; }
+        .crown-icon { width: 28px; height: 28px; color: var(--gold); animation: torch-flicker 3s ease-in-out infinite; }
+        .nav-title { font-size: 20px; font-weight: 700; color: var(--primary); letter-spacing: 0.05em; white-space: nowrap; }
+        .nav-button { padding: 8px 24px; background: linear-gradient(135deg, var(--primary), hsl(0, 55%, 22%)); color: var(--primary-fg); font-family: 'Cinzel', serif; font-size: 14px; font-weight: 500; border: none; border-radius: 4px; cursor: pointer; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15); transition: all 0.3s; }
+        .nav-button:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(0, 0, 0, 0.2); }
 
-        .navbar-border {
-            height: 4px;
-            background: linear-gradient(90deg, var(--gold) 0%, hsl(38, 80%, 40%) 100%);
-        }
-
-        .navbar-content {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding: 7px 24px;
-            max-width: 1400px;
-            margin: 0 auto;
-            gap: 20px;
-        }
-
-        .nav-left {
-            display: flex;
-            align-items: center;
-            gap: 16px;
-        }
-
-        .menu-button {
-            width: 40px;
-            height: 40px;
-            background: var(--muted);
-            border: none;
-            border-radius: 4px;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            transition: all 0.3s;
-        }
-
-        .menu-button:hover {
-            background: var(--gold);
-            color: white;
-        }
-
-        .crown-icon {
-            width: 28px;
-            height: 28px;
-            color: var(--gold);
-            animation: torch-flicker 3s ease-in-out infinite;
-        }
-
-        @keyframes torch-flicker {
-
-            0%,
-            100% {
-                opacity: 1;
-                filter: brightness(1);
-            }
-
-            50% {
-                opacity: 0.9;
-                filter: brightness(1.1);
-            }
-        }
-
-        .nav-title {
-            font-size: 20px;
-            font-weight: 700;
-            color: var(--primary);
-            letter-spacing: 0.05em;
-            white-space: nowrap;
-        }
-
-        .nav-button {
-            padding: 8px 24px;
-            background: linear-gradient(135deg, var(--primary), hsl(0, 55%, 22%));
-            color: var(--primary-fg);
-            font-family: 'Cinzel', serif;
-            font-size: 14px;
-            font-weight: 500;
-            border: none;
-            border-radius: 4px;
-            cursor: pointer;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-            transition: all 0.3s;
-        }
-
-        .nav-button:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.2);
-        }
-
-        .sidebar-overlay {
-            display: none;
-            position: fixed;
-            inset: 0;
-            background: rgba(0, 0, 0, 0.5);
-            backdrop-filter: blur(4px);
-            z-index: 40;
-        }
-
-        .sidebar-overlay.active {
-            display: block;
-        }
-
-        .sidebar {
-            position: fixed;
-            left: 0;
-            top: 68px;
-            bottom: 0;
-            width: 0;
-            background: var(--sidebar);
-            transition: width 0.3s ease-out;
-            overflow: hidden;
-            z-index: 50;
-            border-right: 1px solid rgba(184, 134, 11, 0.15);
-        }
-
-        .sidebar.open {
-            width: 240px;
-        }
-
-        @media (min-width: 768px) {
-            .sidebar {
-                width: 72px;
-            }
-
-            .sidebar:hover {
-                width: 240px;
-            }
-
-            .menu-button {
-                display: none !important;
-            }
-        }
-
-        .sidebar-items {
-            padding: 16px;
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-        }
-
-        .sidebar-item {
-            display: flex;
-            align-items: center;
-            gap: 16px;
-            padding: 12px 16px;
-            border-radius: 4px;
-            color: var(--sidebar-fg);
-            text-decoration: none;
-            transition: all 0.3s;
-            white-space: nowrap;
-        }
-
-        .sidebar-item:hover {
-            background: var(--muted);
-            color: var(--primary);
-        }
-
-        .sidebar-item.active {
-            background: linear-gradient(135deg, var(--primary), hsl(0, 55%, 22%));
-            color: var(--primary-fg);
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-        }
-
-        .sidebar-icon {
-            width: 20px;
-            height: 20px;
-            flex-shrink: 0;
-        }
-
-        .sidebar-label {
-            font-size: 14px;
-            font-weight: 500;
-            opacity: 0;
-            transform: translateX(-8px);
-            transition: all 0.3s;
-        }
-
-        .sidebar.open .sidebar-label,
-        .sidebar:hover .sidebar-label {
-            opacity: 1;
-            transform: translateX(0);
-        }
+        .sidebar-overlay { display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.5); backdrop-filter: blur(4px); z-index: 40; }
+        .sidebar-overlay.active { display: block; }
+        .sidebar { position: fixed; left: 0; top: 68px; bottom: 0; width: 0; background: var(--sidebar); transition: width 0.3s ease-out; overflow: hidden; z-index: 50; border-right: 1px solid rgba(184, 134, 11, 0.15); }
+        .sidebar.open { width: 240px; }
+        @media (min-width: 768px) { .sidebar { width: 72px; } .sidebar:hover { width: 240px; } .menu-button { display: none !important; } }
+        .sidebar-items { padding: 16px; display: flex; flex-direction: column; gap: 8px; }
+        .sidebar-item { display: flex; align-items: center; gap: 16px; padding: 12px 16px; border-radius: 4px; color: var(--sidebar-fg); text-decoration: none; transition: all 0.3s; white-space: nowrap; }
+        .sidebar-item:hover { background: var(--muted); color: var(--primary); }
+        .sidebar-item.active { background: linear-gradient(135deg, var(--primary), hsl(0, 55%, 22%)); color: var(--primary-fg); box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15); }
+        .sidebar-icon { width: 20px; height: 20px; flex-shrink: 0; }
+        .sidebar-label { font-size: 14px; font-weight: 500; opacity: 0; transform: translateX(-8px); transition: all 0.3s; }
+        .sidebar.open .sidebar-label, .sidebar:hover .sidebar-label { opacity: 1; transform: translateX(0); }
 
         /* ─── MAIN LAYOUT ─── */
-        .main-content {
-            padding-top: 30px;
-            margin-left: 0;
-            min-height: 100vh;
-            transition: margin-left 0.3s;
-        }
+        .main-content { padding-top: 30px; margin-left: 0; min-height: 100vh; transition: margin-left 0.3s; }
+        @media (min-width: 768px) { .main-content { margin-left: 72px; } }
+        .container { max-width: 1400px; margin: 0 auto; padding: 1px 16px 20px 16px; }
+        .page-header { text-align: center; margin-bottom: 16px; }
+        .title-wrap { display: flex; align-items: center; justify-content: center; gap: 16px; margin-bottom: 8px; }
+        .scroll-icon { width: 36px; height: 36px; color: var(--gold); }
+        .page-title { font-size: clamp(2rem, 5vw, 2.8rem); font-weight: 700; color: var(--primary); letter-spacing: 0.06em; }
+        
+        /* ─── TIMETABLE ─── */
+        .timetable-container { background: var(--card); border: 2px solid var(--border); border-radius: 12px; box-shadow: 0 12px 40px rgba(0, 0, 0, 0.12); width: 100%; overflow: hidden; }
+        table { width: 100%; border-collapse: collapse; background: white; table-layout: fixed; }
+        th:first-child { width: 10%; }
+        th, td { border: 1px solid var(--border); padding: 10px 6px; text-align: center; vertical-align: middle; word-wrap: break-word; overflow-wrap: break-word; word-break: break-word; white-space: normal; }
+        th { background: linear-gradient(135deg, var(--primary), hsl(0, 55%, 22%)); color: var(--primary-fg); font-family: 'Cinzel', serif; font-weight: 600; font-size: 0.85rem; letter-spacing: 0.5px; }
+        th:first-child { background: linear-gradient(135deg, var(--gold), hsl(43, 75%, 35%)); color: var(--primary); font-weight: 700; }
+        
+        .subject-name { display: block; font-family: 'Cinzel', serif; font-size: 0.85rem; font-weight: 700; color: var(--primary); margin-bottom: 4px; line-height: 1.2; }
+        .prof-name { display: block; font-size: 0.75rem; color: var(--muted-fg); font-style: italic; margin-bottom: 4px; line-height: 1.2; }
+        .room-tag { display: inline-block; font-size: 0.65rem; font-weight: 600; padding: 2px 6px; border-radius: 8px; background: linear-gradient(135deg, var(--gold), hsl(43, 75%, 38%)); color: white; text-transform: uppercase; }
+        
+        .break-cell { background: linear-gradient(135deg, rgba(184, 134, 11, 0.14), rgba(184, 134, 11, 0.06)); font-family: 'Cinzel', serif; font-size: 0.9rem; font-weight: 700; color: var(--gold); writing-mode: vertical-rl; transform: rotate(180deg); padding: 0; }
+        .lab-cell { background: linear-gradient(135deg, rgba(0, 140, 60, 0.10), rgba(0, 120, 50, 0.05)); border-left: 3px solid hsl(120, 60%, 42%); }
+        .research-cell { background: linear-gradient(135deg, rgba(100, 120, 200, 0.09), rgba(80, 100, 180, 0.04)); }
 
-        @media (min-width: 768px) {
-            .main-content {
-                margin-left: 72px;
-            }
-        }
+        .clickable-cell { cursor: pointer; transition: background-color 0.2s; }
+        .clickable-cell:hover { background-color: rgba(184, 134, 11, 0.1); }
 
-        .container { 
-    max-width: 1400px; 
-    margin: 0 auto; 
-    padding: 1px 16px 20px 16px; /* Top padding reduced to 10px */
-}
-
-        .page-header {
-            text-align: center;
-            margin-bottom: 16px;
-            /* Reduced from 32px */
-        }
-
-        .title-wrap {
-            display: flex;
-            align-items: center;
+        /* ─── MODAL STYLES ─── */
+        .modal-overlay {
+            display: none;
+            position: fixed; inset: 0;
+            background: rgba(0, 0, 0, 0.6); 
+            backdrop-filter: blur(4px);
+            z-index: 1000; 
+            align-items: center; 
             justify-content: center;
-            gap: 16px;
-            margin-bottom: 8px;
+            opacity: 0;
+            transition: opacity 0.3s ease;
         }
-
-        .scroll-icon {
-            width: 36px;
-            height: 36px;
-            color: var(--gold);
+        .modal-overlay.active { display: flex; opacity: 1; }
+        
+        .modal {
+            background: var(--card); width: 90%; max-width: 500px;
+            border-radius: 12px; border: 2px solid var(--gold);
+            box-shadow: 0 20px 50px rgba(0,0,0,0.3); overflow: hidden;
+            transform: scale(0.9); transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            max-height: 90vh; overflow-y: auto;
         }
+        .modal-overlay.active .modal { transform: scale(1); }
 
-        .page-title {
-            font-size: clamp(2rem, 5vw, 2.8rem);
-            font-weight: 700;
-            color: var(--primary);
-            letter-spacing: 0.06em;
-        }
-
-        .page-subtitle {
-            color: var(--muted-fg);
-            font-style: italic;
-            font-size: 1.05rem;
-        }
-
-        /* ─── TIMETABLE (FIXED LAYOUT) ─── */
-        .timetable-container {
-            background: var(--card);
-            border: 2px solid var(--border);
-            border-radius: 12px;
-            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.12);
-            width: 100%;
-            /* Removed overflow-x: auto to prevent scrolling */
-            overflow: hidden;
-        }
-
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            background: white;
-            /* STRICTLY FIXED LAYOUT */
-            table-layout: fixed;
-        }
-
-        /* Column Widths */
-        th:first-child {
-            width: 10%;
-        }
-
-        /* Day column */
-        /* Remaining 8 columns get auto-distributed (approx 11.25% each) */
-
-        th,
-        td {
-            border: 1px solid var(--border);
-            padding: 10px 6px;
-            /* Tighter padding */
-            text-align: center;
-            vertical-align: middle;
-
-            /* KEY FIX: Text Wrapping */
-            word-wrap: break-word;
-            overflow-wrap: break-word;
-            word-break: break-word;
-            white-space: normal;
-        }
-
-        th {
+        .modal-header {
             background: linear-gradient(135deg, var(--primary), hsl(0, 55%, 22%));
-            color: var(--primary-fg);
-            font-family: 'Cinzel', serif;
-            font-weight: 600;
-            font-size: 0.85rem;
-            letter-spacing: 0.5px;
+            color: var(--primary-fg); 
+            padding: 15px 20px;
+            display: flex; justify-content: space-between; align-items: center;
+            border-bottom: 2px solid var(--gold);
         }
+        .modal-title { font-family: 'Cinzel', serif; font-size: 1.2rem; font-weight: 700; }
+        .close-modal { background: none; border: none; color: white; font-size: 1.5rem; cursor: pointer; line-height: 1; }
+        
+        .modal-body { padding: 20px; }
+        
+        /* Modal Grid for details */
+        .detail-row { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px dashed var(--border); }
+        .detail-label { color: var(--muted-fg); font-weight: 600; font-size: 0.9rem; }
+        .detail-value { font-weight: 700; color: var(--foreground); font-family: 'Cinzel', serif; text-align: right; }
 
-        th:first-child {
-            background: linear-gradient(135deg, var(--gold), hsl(43, 75%, 35%));
-            color: var(--primary);
-            font-weight: 700;
-        }
-
-        /* Content Styling */
-        .subject-name {
-            display: block;
-            font-family: 'Cinzel', serif;
-            font-size: 0.85rem;
-            /* Smaller font to fit */
-            font-weight: 700;
-            color: var(--primary);
-            margin-bottom: 4px;
-            line-height: 1.2;
-            /* Tighter line height */
-        }
-
-        .prof-name {
-            display: block;
-            font-size: 0.75rem;
-            color: var(--muted-fg);
-            font-style: italic;
-            margin-bottom: 4px;
-            line-height: 1.2;
-        }
-
-        .room-tag {
-            display: inline-block;
-            font-size: 0.65rem;
-            font-weight: 600;
-            padding: 2px 6px;
+        /* Chanakya Advice Box */
+        .advice-box {
+            margin-top: 20px;
+            padding: 15px;
             border-radius: 8px;
-            background: linear-gradient(135deg, var(--gold), hsl(43, 75%, 38%));
-            color: white;
-            text-transform: uppercase;
+            background: white;
+            border-left: 6px solid #ccc;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
         }
+        .advice-title { font-size: 0.85rem; text-transform: uppercase; color: #777; letter-spacing: 1px; font-weight: 700; margin-bottom: 8px; }
+        .advice-text { font-size: 1.1rem; font-weight: 600; font-style: italic; line-height: 1.4; }
+        
+        .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 15px; }
+        .mini-stat { background: #f0f0f0; padding: 8px; border-radius: 4px; text-align: center; }
+        .mini-stat-val { font-weight: 800; font-size: 1.2rem; display: block; }
+        .mini-stat-lbl { font-size: 0.75rem; color: #666; text-transform: uppercase; }
 
-        .break-cell {
-            background: linear-gradient(135deg, rgba(184, 134, 11, 0.14), rgba(184, 134, 11, 0.06));
-            font-family: 'Cinzel', serif;
-            font-size: 0.9rem;
-            font-weight: 700;
-            color: var(--gold);
-            writing-mode: vertical-rl;
-            /* Vertical text for break often saves space */
-            transform: rotate(180deg);
-            padding: 0;
+        /* Status Modifiers */
+        .status-Safe .advice-box { border-color: var(--safe); background-color: rgba(46, 125, 50, 0.05); }
+        .status-Safe .advice-text { color: var(--safe); }
+        
+        .status-Warning .advice-box { border-color: var(--warning); background-color: rgba(245, 127, 23, 0.05); }
+        .status-Warning .advice-text { color: var(--warning); }
+        
+        .status-Critical .advice-box { border-color: var(--critical); background-color: rgba(198, 40, 40, 0.05); }
+        .status-Critical .advice-text { color: var(--critical); }
+
+        .loader {
+            border: 4px solid #f3f3f3; border-top: 4px solid var(--gold);
+            border-radius: 50%; width: 30px; height: 30px;
+            animation: spin 1s linear infinite; margin: 10px auto;
         }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
 
-        .lab-cell {
-            background: linear-gradient(135deg, rgba(0, 140, 60, 0.10), rgba(0, 120, 50, 0.05));
-            border-left: 3px solid hsl(120, 60%, 42%);
-        }
-
-        .research-cell {
-            background: linear-gradient(135deg, rgba(100, 120, 200, 0.09), rgba(80, 100, 180, 0.04));
-        }
-
-        /* ─── MOBILE: CARD TRANSFORMATION (No Scroll) ─── */
+        /* Mobile specific */
         @media (max-width: 900px) {
-
-            /* Hide the table headers completely */
-            thead {
-                display: none;
-            }
-
-            /* Make everything block level */
-            table,
-            tbody,
-            tr,
-            td {
-                display: block;
-                width: 100%;
-            }
-
-            tr {
-                margin-bottom: 20px;
-                border: 2px solid var(--border);
-                border-radius: 8px;
-                overflow: hidden;
-                box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
-            }
-
-            /* The Day becomes the card header */
-            td.time-header {
-                background: linear-gradient(135deg, var(--gold), hsl(43, 75%, 35%));
-                color: white;
-                font-size: 1.2rem;
-                padding: 12px;
-                text-align: center;
-                border: none;
-            }
-
-            td {
-                text-align: left;
-                padding: 12px 16px;
-                border: none;
-                border-bottom: 1px solid rgba(0, 0, 0, 0.05);
-                display: flex;
-                align-items: center;
-                justify-content: space-between;
-                min-height: 60px;
-            }
-
-            /* Hide empty cells on mobile to save space */
-            td:empty {
-                display: none;
-            }
-
-            /* Inject Time Labels via CSS is tricky with dynamic data. 
-               Instead, we rely on the flex layout below. */
-
-            .subject-name {
-                font-size: 1rem;
-                margin-bottom: 2px;
-            }
-
-            .prof-name {
-                font-size: 0.85rem;
-            }
-
-            .room-tag {
-                margin-top: 4px;
-            }
-
-            /* Reset Break cell for mobile */
-            .break-cell {
-                writing-mode: horizontal-tb;
-                transform: none;
-                text-align: center;
-                justify-content: center;
-                opacity: 0.5;
-                font-size: 0.8rem;
-                padding: 5px;
-            }
+            thead { display: none; }
+            table, tbody, tr, td { display: block; width: 100%; }
+            tr { margin-bottom: 20px; border: 2px solid var(--border); border-radius: 8px; overflow: hidden; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05); }
+            td.time-header { background: linear-gradient(135deg, var(--gold), hsl(43, 75%, 35%)); color: white; font-size: 1.2rem; padding: 12px; text-align: center; border: none; }
+            td { text-align: left; padding: 12px 16px; border: none; border-bottom: 1px solid rgba(0, 0, 0, 0.05); display: flex; align-items: center; justify-content: space-between; min-height: 60px; }
+            td:empty { display: none; }
+            .subject-name { font-size: 1rem; margin-bottom: 2px; }
+            .break-cell { writing-mode: horizontal-tb; transform: none; text-align: center; justify-content: center; opacity: 0.5; font-size: 0.8rem; padding: 5px; }
+            .mobile-time-label { display: inline-block !important; margin-right: 8px; background: #eee; padding: 2px 6px; border-radius: 4px; }
         }
     </style>
 </head>
@@ -499,8 +202,7 @@
             <div class="nav-left">
                 <button class="menu-button" id="menuButton">
                     <svg width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                            d="M4 6h16M4 12h16M4 18h16" />
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
                     </svg>
                 </button>
                 <div style="display:flex; align-items:center; gap:12px;">
@@ -512,8 +214,7 @@
                 </div>
             </div>
             <div class="nav-right">
-                <span id="nav-user-name"
-                    style="font-weight:600; color:var(--primary); margin-right:15px; display:none;"></span>
+                <span id="nav-user-name" style="font-weight:600; color:var(--primary); margin-right:15px; display:none;"></span>
                 <button class="nav-button" id="logoutBtn">Logout</button>
             </div>
         </div>
@@ -525,57 +226,49 @@
         <div class="sidebar-items">
             <a href="profile.html" class="sidebar-item">
                 <svg class="sidebar-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                        d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
                 </svg>
                 <span class="sidebar-label">Dashboard</span>
             </a>
             <a href="Announcement.html" class="sidebar-item">
                 <svg class="sidebar-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                        d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
                 </svg>
                 <span class="sidebar-label">Announcements</span>
             </a>
             <a href="timetable.html" class="sidebar-item active">
                 <svg class="sidebar-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                        d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
                 </svg>
                 <span class="sidebar-label">Timetable</span>
             </a>
             <a href="Attendance.html" class="sidebar-item">
                 <svg class="sidebar-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                        d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
                 </svg>
                 <span class="sidebar-label">Attendance</span>
             </a>
             <a href="Assignments.html" class="sidebar-item">
                 <svg class="sidebar-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                        d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                 </svg>
                 <span class="sidebar-label">Assignments</span>
             </a>
             <a href="Clubs.html" class="sidebar-item">
                 <svg class="sidebar-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                        d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
                 </svg>
                 <span class="sidebar-label">Clubs & Committees</span>
             </a>
             <a href="results.html" class="sidebar-item">
                 <svg class="sidebar-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                        d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138z" />
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138z" />
                 </svg>
                 <span class="sidebar-label">Results</span>
             </a>
             <a href="feed.html" class="sidebar-item">
                 <svg class="sidebar-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                        d="M4 4a16 16 0 0116 16M4 10a10 10 0 0110 10M6 18h.01" />
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4a16 16 0 0116 16M4 10a10 10 0 0110 10M6 18h.01" />
                 </svg>
                 <span class="sidebar-label">Feed</span>
             </a>
@@ -585,16 +278,15 @@
     <main class="main-content">
         <div class="container">
             <div class="page-header">
-    <div class="title-wrap">
-        <svg class="scroll-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
-        </svg>
-        <h1 class="page-title">Timetable</h1>
-        <svg class="scroll-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="transform: scaleX(-1);">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
-        </svg>
-    </div>
-    </div>
+                <div class="title-wrap">
+                    <svg class="scroll-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+                    </svg>
+                    <h1 class="page-title">Timetable</h1>
+                    <svg class="scroll-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="transform: scaleX(-1);">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+                    </svg>
+                </div>
             </div>
 
             <div class="timetable-container">
@@ -620,9 +312,54 @@
                     </tbody>
                 </table>
             </div>
-
         </div>
     </main>
+
+    <div class="modal-overlay" id="classModalOverlay">
+        <div class="modal" id="classModal">
+            <div class="modal-header">
+                <h3 class="modal-title">Class Detail</h3>
+                <button class="close-modal" onclick="closeClassModal()">&times;</button>
+            </div>
+            <div class="modal-body" id="modalContent">
+                <div class="detail-row">
+                    <span class="detail-label">Subject</span>
+                    <span class="detail-value" id="modalSubject">...</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Teacher</span>
+                    <span class="detail-value" id="modalTeacher">...</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Time</span>
+                    <span class="detail-value" id="modalTime">...</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Room</span>
+                    <span class="detail-value" id="modalRoom">...</span>
+                </div>
+
+                <div id="modalAdviceSection" class="advice-box">
+                    <div class="loader" id="modalLoader"></div>
+                    <div id="modalAdviceContent" style="display:none;">
+                        <div class="advice-title">Chanakya's Counsel</div>
+                        <p class="advice-text" id="modalAdviceText"></p>
+                        
+                        <div class="stat-grid">
+                            <div class="mini-stat">
+                                <span class="mini-stat-val" id="modalPct">--%</span>
+                                <span class="mini-stat-lbl">Attendance</span>
+                            </div>
+                            <div class="mini-stat">
+                                <span class="mini-stat-val" id="modalStatus">--</span>
+                                <span class="mini-stat-lbl">Status</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
 
     <script>
         // Floating embers
@@ -662,7 +399,7 @@
            ----------------------------------------------- */
         document.addEventListener("DOMContentLoaded", async () => {
             try {
-                // Uses authFetch from auth.js (Assumed already included via script tag)
+                // Uses authFetch from auth.js 
                 const data = await authFetch('/attendance/timetable');
                 if (data) {
                     renderTimetable(data);
@@ -715,6 +452,12 @@
 
                     if (classData) {
                         const td = document.createElement("td");
+                        td.className = "clickable-cell"; // Add cursor pointer
+
+                        // Add CLICK event to open modal
+                        td.onclick = function() {
+                            openClassModal(classData, slot);
+                        };
 
                         const startH = parseInt(classData.start_time.split(":")[0]);
                         const endH = parseInt(classData.end_time.split(":")[0]);
@@ -731,12 +474,9 @@
                         if (lowerSub.includes("lab")) td.classList.add("lab-cell");
                         else if (lowerSub.includes("project") || lowerSub.includes("research")) td.classList.add("research-cell");
 
-                        // Content with wrapper div for formatting
+                        // Content
                         let content = `<div style="display:flex; flex-direction:column; gap:2px;">`;
-
-                        // Mobile helper (hidden on desktop)
                         content += `<span style="font-size:0.7em; opacity:0.7; display:none;" class="mobile-time-label">${slot}</span>`;
-
                         content += `<span class="subject-name">${subjectName}</span>`;
 
                         if (classData.teacher_name) {
@@ -768,7 +508,74 @@
                 tbody.appendChild(tr);
             });
         }
+
+        /* -----------------------------------------------
+           MODAL LOGIC (New)
+           ----------------------------------------------- */
+        const modalOverlay = document.getElementById('classModalOverlay');
+        const modalAdviceSection = document.getElementById('modalAdviceSection');
+        const modalLoader = document.getElementById('modalLoader');
+        const modalAdviceContent = document.getElementById('modalAdviceContent');
+
+        function openClassModal(classData, timeSlot) {
+            // 1. Populate Static Data
+            document.getElementById('modalSubject').textContent = classData.subject;
+            document.getElementById('modalTeacher').textContent = classData.teacher_name || classData.teacher_id || "N/A";
+            document.getElementById('modalRoom').textContent = classData.room_number || "N/A";
+            document.getElementById('modalTime').textContent = `${timeSlot} - ${classData.end_time.substring(0,5)}`;
+            
+            // 2. Reset Status Styles
+            modalAdviceSection.className = 'advice-box'; // remove status classes
+            modalLoader.style.display = 'block';
+            modalAdviceContent.style.display = 'none';
+            
+            // 3. Show Modal
+            modalOverlay.classList.add('active');
+
+            // 4. Fetch Dynamic Advice
+            fetchClassAdvice(classData.subject);
+        }
+
+        async function fetchClassAdvice(subjectName) {
+            try {
+                const encodedSub = encodeURIComponent(subjectName);
+                
+                // Fetch from the updated endpoint
+                const data = await authFetch(`/timetable/class-details?subject=${encodedSub}`);
+                
+                if (data) {
+                    document.getElementById('modalAdviceText').textContent = data.advice;
+                    document.getElementById('modalPct').textContent = data.attendance_percentage.toFixed(1) + '%';
+                    document.getElementById('modalStatus').textContent = data.status;
+
+                    // UPDATE TEACHER NAME FROM BACKEND
+                    if (data.teacher && data.teacher !== "N/A") {
+                        document.getElementById('modalTeacher').textContent = data.teacher;
+                    }
+
+                    // Apply Color Theme
+                    modalAdviceSection.className = 'advice-box'; 
+                    modalAdviceSection.classList.add(`status-${data.status}`);
+
+                    modalLoader.style.display = 'none';
+                    modalAdviceContent.style.display = 'block';
+                }
+            } catch (err) {
+                console.error("Failed to get advice", err);
+                document.getElementById('modalAdviceText').textContent = "Chanakya is currently meditating (Connection Error).";
+                modalLoader.style.display = 'none';
+                modalAdviceContent.style.display = 'block';
+            }
+        }
+
+        function closeClassModal() {
+            modalOverlay.classList.remove('active');
+        }
+
+        // Close on clicking outside
+        modalOverlay.addEventListener('click', (e) => {
+            if (e.target === modalOverlay) closeClassModal();
+        });
     </script>
 </body>
-
 </html>

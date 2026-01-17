@@ -48,6 +48,15 @@ class UpdateAnnouncementSchema(BaseModel):
     ai_generated_relevance_score: Optional[int] = None
     extracted_deadline: Optional[str] = None
 
+class ClassModalResponse(BaseModel):
+    subject: str
+    attendance_percentage: float
+    attended: int
+    total: int
+    status: str
+    advice: str
+    teacher: Optional[str] = "N/A"
+
 class LoginRequest(BaseModel):
     email: str
     password: str
@@ -487,3 +496,100 @@ def get_assignment_help(payload: StudentAIRequest, current_user: dict = Depends(
         payload.mode
     )
     return {"ai_response": response_text}
+
+@app.get("/api/timetable/class-details", response_model=ClassModalResponse, tags=["Student View"])
+def get_class_details_endpoint(
+    subject: str,
+    current_user: Dict = Depends(get_current_user),
+    conn: sqlite3.Connection = Depends(get_db_connection)
+):
+    if current_user.get("role") != "student":
+        raise HTTPException(status_code=403, detail="Student access only")
+
+    # --- PART A: Get Attendance Stats ---
+    all_stats = attendance.calculate_attendance_stats(conn, current_user)
+    
+    subject_stat = None
+    for item in all_stats:
+        item_dict = dict(item)
+        if item_dict.get('subject', '').lower() == subject.lower():
+            subject_stat = item_dict
+            break
+
+    # --- PART B: Fetch Teacher Name (New Logic) ---
+    # We query the timetable/teachers table to find who teaches this subject for this section
+    teacher_name = "N/A"
+    try:
+        cursor = conn.cursor()
+        # Assuming 'students' table has year/section and 'timetable' maps them
+        cursor.execute("""
+            SELECT t.name 
+            FROM teachers t
+            JOIN timetable tt ON t.id = tt.teacher_id
+            WHERE tt.subject = ? AND tt.section = ? AND tt.year = ?
+            LIMIT 1
+        """, (subject, current_user['section'], current_user['year']))
+        
+        row = cursor.fetchone()
+        if row:
+            teacher_name = row[0]
+        else:
+            # Fallback: check if timetable has a raw 'teacher_name' column (legacy support)
+            cursor.execute("""
+                SELECT name FROM teachers 
+                WHERE subject = ?
+                LIMIT 1
+            """, (subject))
+            row_legacy = cursor.fetchone()
+            if row_legacy and row_legacy[0]:
+                teacher_name = row_legacy[0]
+    except Exception as e:
+        print(f"Error fetching teacher: {e}")
+        # Keep default "N/A" if query fails
+
+    if not subject_stat:
+        return {
+            "subject": subject,
+            "attendance_percentage": 100.0,
+            "attended": 0,
+            "total": 0,
+            "status": "Neutral",
+            "advice": "No attendance records yet. Go to class!",
+            "teacher": teacher_name
+        }
+
+    # --- PART C: Calculate Advice ---
+    pct = subject_stat.get('percentage', 0)
+    attended = subject_stat.get('attended', subject_stat.get('present', 0))
+    total = subject_stat.get('total', subject_stat.get('total_classes', 0))
+    
+    status = "Safe"
+    advice = "You are in good standing."
+
+    if pct < 75:
+        status = "Critical"
+        if total > 0:
+            try:
+                required = int(((0.75 * total) - attended) / 0.25)
+                if required < 0: required = 0
+                advice = f"ATTENDANCE ALERT! You must attend the next {required} classes to hit 75%."
+            except:
+                advice = "Attendance is critical. Do not miss this class."
+        else:
+            advice = "Attendance is critical."
+    elif pct < 80:
+        status = "Warning"
+        advice = "You are on the edge. Skipping this class might drop you below 75%."
+    elif pct > 85:
+        status = "Safe"
+        advice = "You have a comfortable buffer. (But Chanakya suggests learning never stops!)"
+
+    return {
+        "subject": subject_stat.get('subject', subject),
+        "attendance_percentage": pct,
+        "attended": attended,
+        "total": total,
+        "status": status,
+        "advice": advice,
+        "teacher": teacher_name # <--- Return it here
+    }
