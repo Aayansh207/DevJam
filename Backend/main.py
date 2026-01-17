@@ -17,6 +17,7 @@ import sqlite3
 import announcements
 import attendance
 import assignment
+import results
 import clubs
 
 load_dotenv()
@@ -123,6 +124,7 @@ def get_current_user(token: str = Depends(oauth2_scheme), conn: sqlite3.Connecti
 @app.on_event("startup")
 def startup_db_init():
     attendance.init_attendance_db(str(DB_PATH))
+    results.init_results_db(str(DB_PATH))
 
 @app.get("/api/clubs", tags=["Clubs"])
 def get_all_clubs(
@@ -634,3 +636,74 @@ def get_class_details_endpoint(
         "advice": advice,
         "teacher": teacher_name # <--- Return it here
     }
+    
+@app.get("/api/teacher/results/students", tags=["Results"])
+def get_students_for_grading(
+    section: str,
+    year: int,
+    current_user: Dict = Depends(get_current_user),
+    conn: sqlite3.Connection = Depends(get_db_connection)
+):
+    """
+    (Professor) Step 2: After selecting a class, fetch the list of students 
+    in that specific section and year to input marks.
+    """
+    if current_user["role"] != "professor":
+        raise HTTPException(status_code=403, detail="Unauthorized: Professors only")
+    
+    # Uses the helper from results.py
+    student_list = results.get_students_for_teacher(conn, section, year)
+    
+    if not student_list:
+        raise HTTPException(status_code=404, detail="No students found for this class configuration")
+        
+    return student_list
+@app.get("/api/student/results", tags=["Results"])
+def view_my_results(
+    current_user: Dict = Depends(get_current_user),
+    conn: sqlite3.Connection = Depends(get_db_connection)
+):
+    """(Student) View my marks, SGPA, CGPA, and Rank."""
+    if current_user["role"] != "student":
+        raise HTTPException(status_code=403, detail="Unauthorized")
+        
+    # We pass 'email' here because the database table 'results' uses student_email.
+    data = results.get_student_results(conn, current_user['email'])
+    return data
+
+@app.get("/api/teacher/results/classes", tags=["Results"])
+def get_classes_for_results(
+    current_user: Dict = Depends(get_current_user),
+    conn: sqlite3.Connection = Depends(get_db_connection)
+):
+    """
+    (Professor) Step 1: Get the list of all classes (Subject, Section, Year) 
+    assigned to the teacher to populate the selection dropdown.
+    """
+    if current_user["role"] != "professor":
+        raise HTTPException(status_code=403, detail="Unauthorized: Professors only")
+    
+    # Uses the helper from results.py
+    classes = results.get_teacher_classes(conn, current_user["id"])
+    return classes
+
+@app.post("/api/teacher/results/submit", tags=["Results"])
+def submit_student_results(
+    payload: results.ResultSubmission,
+    current_user: Dict = Depends(get_current_user),
+    conn: sqlite3.Connection = Depends(get_db_connection)
+):
+    """
+    (Professor) Submit marks for the whole batch.
+    Input: Uses Reg No.
+    Storage: Automatically converts Reg No -> Email for DB storage.
+    """
+    if current_user["role"] != "professor":
+        raise HTTPException(status_code=403, detail="Unauthorized: Professors only")
+
+    success, message = results.submit_class_results(conn, payload)
+
+    if not success:
+        raise HTTPException(status_code=500, detail=f"Submission failed: {message}")
+
+    return {"status": "success", "message": message}
