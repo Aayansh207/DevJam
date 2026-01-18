@@ -53,7 +53,7 @@
             font-family: 'Cinzel', 'Times New Roman', serif;
         }
 
-        /* Navbar & Sidebar (same as before) */
+        /* Navbar & Sidebar */
         .navbar {
             position: fixed;
             top: 0;
@@ -443,16 +443,6 @@
             text-align: right;
         }
 
-        .class-count {
-            margin-top: 20px;
-            padding: 16px;
-            background: rgba(184, 134, 11, 0.06);
-            border-radius: 10px;
-            border-left: 5px solid var(--gold);
-            font-size: 1.1rem;
-            line-height: 1.5;
-        }
-
         /* Mobile responsive */
         @media (max-width: 900px) {
             thead {
@@ -507,16 +497,6 @@
             .classroom-tag {
                 font-size: 0.8rem;
                 padding: 4px 10px;
-            }
-
-            .mobile-time-label {
-                display: inline-block !important;
-                margin-right: 12px;
-                background: #f5e8c7;
-                padding: 4px 10px;
-                border-radius: 6px;
-                font-weight: 600;
-                color: var(--primary);
             }
         }
     </style>
@@ -649,7 +629,6 @@
         </div>
     </main>
 
-    <!-- Modal -->
     <div class="modal-overlay" id="classModalOverlay">
         <div class="modal" id="classModal">
             <div class="modal-header">
@@ -673,21 +652,14 @@
                     <span class="detail-label">Room</span>
                     <span class="detail-value" id="modalRoom">—</span>
                 </div>
-                <div class="detail-row">
-                    <span class="detail-label">Strength</span>
-                    <span class="detail-value" id="modalStrength">—</span>
-                </div>
-
-                <div class="class-count">
-                    You are teaching <strong id="modalClassCount">—</strong> different sections of Mathematics this
-                    semester.
-                </div>
             </div>
         </div>
     </div>
 
+    <script src="auth.js"></script>
+
     <script>
-        // Sidebar toggle
+        // --- 1. Sidebar Logic ---
         (() => {
             const menuBtn = document.getElementById('menuButton');
             const sidebar = document.getElementById('sidebar');
@@ -704,38 +676,49 @@
             });
         })();
 
-        // Professor's Mathematics classes – multiple sections / classrooms
-        const professorMathTimetable = [
-            // Monday
-            { day: "Monday", start: "09:00", end: "10:00", subject: "Engineering Mathematics – II", section: "CSE-A", room: "LT-204", strength: 68 },
-            { day: "Monday", start: "10:00", end: "11:00", subject: "Engineering Mathematics – II", section: "IT-B", room: "LT-208", strength: 54 },
-            { day: "Monday", start: "14:00", end: "15:00", subject: "Engineering Mathematics – II", section: "ECE-C", room: "A-302", strength: 62 },
+        // --- 2. Timetable Logic ---
+        let professorTimetableData = [];
 
-            // Tuesday
-            { day: "Tuesday", start: "11:00", end: "12:00", subject: "Engineering Mathematics – II", section: "ME-A", room: "LT-105", strength: 71 },
-            { day: "Tuesday", start: "15:00", end: "16:00", subject: "Discrete Mathematics", section: "CSE-B", room: "B-201", strength: 59 },
+        // Fetch Data from Backend
+        async function loadTimetable() {
+            // Using authFetch from auth.js handles the Token automatically
+            const data = await authFetch('/professor/dashboard');
 
-            // Wednesday
-            { day: "Wednesday", start: "09:00", end: "10:00", subject: "Engineering Mathematics – II", section: "CSE-C", room: "LT-204", strength: 65 },
-            { day: "Wednesday", start: "10:00", end: "11:00", subject: "Engineering Mathematics – II", section: "AI-DS", room: "A-101", strength: 48 },
+            if (!data) return; // authFetch handles redirects on failure
 
-            // Thursday
-            { day: "Thursday", start: "14:00", end: "15:00", subject: "Engineering Mathematics – II", section: "ECE-A", room: "LT-301", strength: 66 },
+            // Update Professor Name Dynamically
+            const nameElement = document.querySelector('.professor-info');
+            if (nameElement) {
+                // Determine department based on first subject or default
+                const dept = data.classes.length > 0 ? data.classes[0].subject : "Faculty";
+                nameElement.textContent = `${data.professor_name}`;
+            }
 
-            // Friday
-            { day: "Friday", start: "09:00", end: "10:00", subject: "Engineering Mathematics – II", section: "CSE-D", room: "LT-206", strength: 63 },
-            { day: "Friday", start: "11:00", end: "12:00", subject: "Engineering Mathematics – II", section: "IT-A", room: "B-304", strength: 57 }
-        ];
+            // Map Backend Schema to Frontend Format
+            // Backend returns: { day_of_week, start_time, end_time, subject, section, room_number, ... }
+            professorTimetableData = data.classes.map(item => ({
+                id: item.id,
+                day: item.day_of_week,
+                start: item.start_time.substring(0, 5), // Convert "09:00:00" to "09:00"
+                end: item.end_time.substring(0, 5),
+                subject: item.subject,
+                section: `${item.year}Yr - ${item.section}`, // Combine Year & Section
+                room: item.room_number
+            }));
 
-        function renderProfessorTimetable() {
+            renderTimetable();
+        }
+
+        function renderTimetable() {
             const tbody = document.getElementById('timetableBody');
             tbody.innerHTML = "";
 
             const DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"];
             const SLOTS = ["09:00", "10:00", "11:00", "12:00", "13:00", "14:00", "15:00", "16:00", "17:00"];
 
+            // Index data for easy lookup
             const dataMap = {};
-            professorMathTimetable.forEach(item => {
+            professorTimetableData.forEach(item => {
                 dataMap[item.day] = dataMap[item.day] || {};
                 dataMap[item.day][item.start] = item;
             });
@@ -743,7 +726,7 @@
             DAYS.forEach(day => {
                 const row = document.createElement("tr");
 
-                // Day cell
+                // Day Header
                 const dayCell = document.createElement("td");
                 dayCell.className = "time-header";
                 dayCell.textContent = day;
@@ -755,7 +738,6 @@
                     if (skip > 0) { skip--; return; }
 
                     const lecture = dataMap[day]?.[slot];
-
                     const td = document.createElement("td");
 
                     if (!lecture) {
@@ -768,10 +750,8 @@
                     td.className = "clickable-cell";
                     td.onclick = () => openLectureModal(lecture, slot);
 
-                    const duration = 1; // all are 1 hour in this example
-
+                    // Removed mobile-time-label as requested
                     td.innerHTML = `
-                        <span class="mobile-time-label">${slot}</span>
                         <span class="subject-name">${lecture.subject}</span>
                         <span class="classroom-tag">${lecture.section} • ${lecture.room}</span>
                     `;
@@ -783,6 +763,7 @@
             });
         }
 
+        // --- 3. Modal Logic ---
         const modalOverlay = document.getElementById('classModalOverlay');
 
         function openLectureModal(lecture, startTime) {
@@ -790,10 +771,6 @@
             document.getElementById('modalSection').textContent = lecture.section;
             document.getElementById('modalTime').textContent = `${startTime} – ${lecture.end}`;
             document.getElementById('modalRoom').textContent = lecture.room;
-            document.getElementById('modalStrength').textContent = lecture.strength + " students";
-
-            const totalSections = professorMathTimetable.filter(l => l.subject === lecture.subject).length;
-            document.getElementById('modalClassCount').textContent = totalSections;
 
             modalOverlay.classList.add('active');
         }
@@ -806,13 +783,9 @@
             if (e.target === modalOverlay) closeClassModal();
         });
 
-        // Initialize
-        window.addEventListener("DOMContentLoaded", renderProfessorTimetable);
+        // Initialize on Load
+        document.addEventListener("DOMContentLoaded", loadTimetable);
     </script>
-
 </body>
 
-
 </html>
-
-
