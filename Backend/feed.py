@@ -193,30 +193,44 @@ def get_feed_logic(conn, current_user_email=None):
     return formatted_posts
 
 def vote_post_logic(conn, user_id, post_id, vote_type):
+    """
+    StackOverflow style voting:
+    - Clicking the same vote type again REMOVES the vote (toggle).
+    - Clicking the opposite vote type SWITCHES the vote.
+    - Updates net score: (upvotes - downvotes).
+    """
     cursor = conn.cursor()
     
+    # Check if a vote already exists for this user on this post
     cursor.execute("SELECT vote_type FROM post_votes WHERE post_id = ? AND user_id = ?", (post_id, user_id))
     existing_vote = cursor.fetchone()
     
     if existing_vote:
         prev_type = existing_vote[0]
+        
         if prev_type == vote_type:
+            # TOGGLE OFF: User clicked the same button again
             cursor.execute("DELETE FROM post_votes WHERE post_id = ? AND user_id = ?", (post_id, user_id))
             col = "upvotes" if vote_type == "up" else "downvotes"
             cursor.execute(f"UPDATE posts SET {col} = {col} - 1 WHERE id = ?", (post_id,))
         else:
+            # SWITCH VOTE: User clicked the opposite button
             cursor.execute("UPDATE post_votes SET vote_type = ? WHERE post_id = ? AND user_id = ?", (vote_type, post_id, user_id))
             if vote_type == "up":
+                # +1 upvote, -1 downvote
                 cursor.execute("UPDATE posts SET upvotes = upvotes + 1, downvotes = downvotes - 1 WHERE id = ?", (post_id,))
             else:
+                # +1 downvote, -1 upvote
                 cursor.execute("UPDATE posts SET downvotes = downvotes + 1, upvotes = upvotes - 1 WHERE id = ?", (post_id,))
     else:
+        # NEW VOTE: No previous vote exists
         cursor.execute("INSERT INTO post_votes (post_id, user_id, vote_type) VALUES (?, ?, ?)", (post_id, user_id, vote_type))
         col = "upvotes" if vote_type == "up" else "downvotes"
         cursor.execute(f"UPDATE posts SET {col} = {col} + 1 WHERE id = ?", (post_id,))
     
     conn.commit()
     
+    # Return the new net score
     cursor.execute("SELECT upvotes, downvotes FROM posts WHERE id = ?", (post_id,))
     row = cursor.fetchone()
     return (row[0] or 0) - (row[1] or 0)
