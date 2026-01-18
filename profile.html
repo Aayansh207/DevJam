@@ -799,18 +799,20 @@
          */
         async function refreshDashboard() {
             try {
-                // Fetching data concurrently using the authFetch helper
-                const [assignments, timetable, stats, rawAnnouncements] = await Promise.all([
+                const [assignments, timetable, stats, rawAnnouncements, resultsData] = await Promise.all([
                     authFetch('/student/assignments'),
                     authFetch('/attendance/timetable'),
                     authFetch('/attendance/stats'),
-                    authFetch('/announcements')
+                    authFetch('/announcements'),
+                    authFetch('/student/results') // <--- Add this line
                 ]);
 
                 if (assignments) renderAssignments(assignments);
                 if (timetable) renderTodaySchedule(timetable);
-                if (stats) renderAcademicMetrics(stats, assignments);
                 if (rawAnnouncements) renderAnnouncements(rawAnnouncements);
+
+                // Pass resultsData to the metrics renderer
+                if (stats) renderAcademicMetrics(stats, assignments, resultsData);
 
             } catch (error) {
                 console.error("Dashboard Sync Error:", error);
@@ -820,51 +822,42 @@
         /**
          * Corrects the Attendance 0% issue by summing subject-wise data
          */
-        function renderAcademicMetrics(stats, assignments) {
+        function renderAcademicMetrics(stats, assignments, resultsData) {
             const cards = document.querySelectorAll('.metric-card');
             if (!cards || cards.length < 4) return;
 
+            // --- Part A: Update CPI (Card 0) ---
+            if (resultsData && resultsData.cgpa !== undefined) {
+                cards[0].querySelector('.metric-value').innerText = resultsData.cgpa;
+            } else {
+                cards[0].querySelector('.metric-value').innerText = "N/A";
+            }
+
+            // --- Part B: Attendance Logic (Card 1 & 2) ---
             let totalClasses = 0;
             let totalPresent = 0;
             let lowAttendanceCount = 0;
 
-            // Ensure stats is an array
             const statsArray = Array.isArray(stats) ? stats : [];
-
             statsArray.forEach(s => {
-                // These keys MUST match the dictionary in attendance.py
-                // FIX: Changed s.present_count to s.present to match backend response
-                const present = s.present || 0; 
+                const present = s.present || 0;
                 const total = s.total || 0;
-
                 totalClasses += total;
                 totalPresent += present;
 
-                // This logic drives the "Attendance Alerts" card
                 if (total > 0 && (present / total) < 0.75) {
                     lowAttendanceCount++;
                 }
             });
 
-            // Calculate Global Percentage
-            const overallPercent = totalClasses > 0
-                ? Math.round((totalPresent / totalClasses) * 100)
-                : 0;
-
-            // Update UI Cards
-            // Card 2: Overall Attendance
+            const overallPercent = totalClasses > 0 ? Math.round((totalPresent / totalClasses) * 100) : 0;
             cards[1].querySelector('.metric-value').innerText = `${overallPercent}%`;
 
-            // Card 3: Attendance Alerts
-            cards[2].onclick = () => window.location.href = 'Attendance.html';
-            cards[2].querySelector('.metric-label').innerText = "ATTENDANCE ALERTS";
             cards[2].querySelector('.metric-value').innerText = lowAttendanceCount > 0
                 ? `${lowAttendanceCount} Below 75%`
                 : "All Safe";
 
-            // Card 4: Upcoming Deadlines
-            cards[3].onclick = () => window.location.href = 'Assignments.html';
-            cards[3].querySelector('.metric-label').innerText = "UPCOMING DEADLINES";
+            // --- Part C: Deadlines (Card 3) ---
             cards[3].querySelector('.metric-value').innerText = assignments ? assignments.length : "0";
         }
 
