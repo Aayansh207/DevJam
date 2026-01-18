@@ -14,7 +14,10 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 
+    <script src="auth.js"></script>
+
     <style>
+        /* CSS remains exactly the same as provided */
         * {
             margin: 0;
             padding: 0;
@@ -44,6 +47,8 @@
             color: var(--foreground);
             min-height: 100vh;
             overflow-x: hidden;
+            display: none;
+            /* Hidden until auth check */
         }
 
         h1,
@@ -94,7 +99,6 @@
             filter: blur(80px);
         }
 
-        /* Navbar & Sidebar styles remain unchanged — keeping them compact */
         .navbar {
             position: fixed;
             top: 0;
@@ -645,7 +649,8 @@
             </div>
 
             <div class="nav-right">
-                <span style="font-weight:600; color:var(--primary); margin-right:15px;">Prof. Aayush</span>
+                <span id="nav-user-name" style="font-weight:600; color:var(--primary); margin-right:15px;">Prof.
+                    Portal</span>
                 <button class="nav-button" id="logoutBtn">Logout</button>
             </div>
         </div>
@@ -712,30 +717,11 @@
                     Mathematics – II</div>
             </div>
 
-            <div class="stats-row">
-                <div class="gold-stat-card">
-                    <div class="stat-label-royal">Total Sections</div>
-                    <div class="stat-value-royal" id="sectionsCount">0</div>
-                </div>
-                <div class="gold-stat-card">
-                    <div class="stat-label-royal">Total Students</div>
-                    <div class="stat-value-royal" id="studentsCount">0</div>
-                </div>
-                <div class="gold-stat-card">
-                    <div class="stat-label-royal">Graded</div>
-                    <div class="stat-value-royal" id="gradedCount">0</div>
-                </div>
-                <div class="gold-stat-card">
-                    <div class="stat-label-royal">Pending</div>
-                    <div class="stat-value-royal" id="pendingCount" style="color:var(--high);">0</div>
-                </div>
-            </div>
-
             <div class="action-bar">
                 <div style="display:flex; gap:16px; align-items:center;">
                     <span style="font-family:'Cinzel', serif; font-weight:600; color:var(--primary);">Subject:</span>
-                    <select id="subjectFilter" class="royal-select" disabled>
-                        <option>Engineering Mathematics – II (Sem 4)</option>
+                    <select id="subjectFilter" class="royal-select">
+                        <option value="all">Loading Subjects...</option>
                     </select>
                 </div>
                 <div style="display:flex; gap:10px;">
@@ -757,7 +743,6 @@
         </div>
     </main>
 
-    <!-- Modal -->
     <div class="modal-overlay" id="studentsModal">
         <div class="modal-content">
             <button class="modal-close" id="modalClose">×</button>
@@ -786,35 +771,15 @@
     </div>
 
     <script>
-        // ── DUMMY DATA ───────────────────────────────────────────────────────────────
-        let sectionsData = {
-            "CSE-A": [
-                { name: "Aayush Kumar", rollNo: "CSE001", internal: 25, external: 75 },
-                { name: "Priya Singh", rollNo: "CSE002", internal: 22, external: 68 },
-                { name: "Rohan Gupta", rollNo: "CSE003", internal: 18, external: 0 },
-                { name: "Sneha Patel", rollNo: "CSE004", internal: 24, external: 72 }
-            ],
-            "CSE-B": [
-                { name: "Vikram Joshi", rollNo: "CSE005", internal: 20, external: 65 },
-                { name: "Anita Rao", rollNo: "CSE006", internal: 16, external: 55 },
-                { name: "Karan Mehta", rollNo: "CSE007", internal: 26, external: 78 },
-                { name: "Lakshmi Reddy", rollNo: "CSE008", internal: 19, external: 0 }
-            ],
-            "IT-A": [
-                { name: "Amit Desai", rollNo: "IT001", internal: 23, external: 70 },
-                { name: "Sanya Khan", rollNo: "IT002", internal: 25, external: 76 },
-                { name: "Nikhil Jain", rollNo: "IT003", internal: 17, external: 58 },
-                { name: "Ritu Agarwal", rollNo: "IT004", internal: 15, external: 0 }
-            ]
-        };
-
-        let currentSectionStudents = [];
+        // Global State
+        let apiSections = []; // Holds list of {subject, section, year}
+        let currentSectionStudents = []; // Holds current roster being graded
+        let currentClassContext = {}; // Holds {subject, section, year} for the active modal
 
         // ── INIT ─────────────────────────────────────────────────────────────────────
         document.addEventListener("DOMContentLoaded", () => {
             createEmbers();
-            renderSections();
-            updateStats();
+            fetchClasses(); // Replaces dummy renderSections
             setupEventListeners();
         });
 
@@ -834,40 +799,84 @@
             }
         }
 
+        // ── DATA FETCHING ────────────────────────────────────────────────────────────
+
+        async function fetchClasses() {
+            const data = await authFetch('/teacher/results/classes');
+            if (data) {
+                // Filter unique Subject+Section combinations
+                apiSections = data;
+                renderSections(apiSections);
+                updateStats(apiSections.length, 0); // Initially 0 students until we fetch details
+                populateSubjectFilter(apiSections);
+            }
+        }
+
+        function populateSubjectFilter(classes) {
+            const filter = document.getElementById('subjectFilter');
+            const uniqueSubjects = [...new Set(classes.map(c => c.subject))];
+            filter.innerHTML = `<option value="all">All Subjects</option>` +
+                uniqueSubjects.map(s => `<option value="${s}">${s}</option>`).join('');
+            filter.disabled = false;
+        }
+
         // ── RENDER SECTIONS ──────────────────────────────────────────────────────────
-        function renderSections() {
+        function renderSections(classes) {
             const grid = document.getElementById('sectionsGrid');
             grid.innerHTML = '';
 
-            Object.keys(sectionsData).forEach(section => {
-                const students = sectionsData[section];
-                const graded = students.filter(s => s.internal > 0 || s.external > 0).length;
-                const total = students.length;
-
+            classes.forEach((cls, index) => {
                 const card = document.createElement('div');
                 card.className = 'section-card';
-                card.onclick = () => openStudentsModal(section);
+                // Pass index to identify which class object to use
+                card.onclick = () => openStudentsModal(index);
 
                 card.innerHTML = `
                     <div class="section-header">
-                        <div class="section-title">${section}</div>
-                        <div style="font-size:0.9rem; opacity:0.9;">Engineering Mathematics – II</div>
+                        <div class="section-title">Section ${cls.section}</div>
+                        <div style="font-size:0.9rem; opacity:0.9;">${cls.subject} (${cls.year} Year)</div>
                     </div>
                     <div class="section-meta">
-                        <div class="section-student-count">${total} Students</div>
-                        <div class="section-graded-count">${graded}/${total} Entered</div>
+                        <div class="section-student-count">View Class</div>
+                        <div class="section-graded-count">Click to Grade</div>
                     </div>
                 `;
                 grid.appendChild(card);
             });
         }
 
-        function openStudentsModal(section) {
-            currentSectionStudents = sectionsData[section].map(s => ({ ...s }));
-            document.getElementById('modalSectionTitle').textContent = section;
-            document.getElementById('modalSubtitle').textContent = `Enter marks for ${currentSectionStudents.length} students`;
-            renderStudentsTable();
+        async function openStudentsModal(classIndex) {
+            const cls = apiSections[classIndex];
+            currentClassContext = cls;
+
+            // Update Modal Title
+            document.getElementById('modalSectionTitle').textContent = `${cls.subject} - Sec ${cls.section}`;
+            document.getElementById('studentsTableBody').innerHTML = '<tr><td colspan="6" style="text-align:center;">Loading roster...</td></tr>';
             document.getElementById('studentsModal').classList.add('active');
+
+            // Fetch Students
+            const students = await authFetch(`/teacher/results/students?section=${cls.section}&year=${cls.year}`);
+
+            if (students) {
+                // Initialize default marks (0) since API doesn't return existing marks in this endpoint
+                currentSectionStudents = students.map(s => ({
+                    ...s,
+                    internal: 0,
+                    external: 0
+                }));
+
+                document.getElementById('modalSubtitle').textContent = `Enter marks for ${students.length} students`;
+                renderStudentsTable();
+
+                // Update global student count stats
+                const currentTotal = parseInt(document.getElementById('studentsCount').textContent) || 0;
+                if (currentTotal === 0) {
+                    // Simple estimation if we haven't loaded everything
+                    document.getElementById('studentsCount').textContent = "Active Class Loaded";
+                }
+            } else {
+                document.getElementById('studentsTableBody').innerHTML = '<tr><td colspan="6" style="text-align:center; color:red;">Failed to load students.</td></tr>';
+            }
         }
 
         function renderStudentsTable() {
@@ -875,7 +884,7 @@
             tbody.innerHTML = '';
 
             currentSectionStudents.forEach((student, index) => {
-                const total = (student.internal || 0) + (student.external || 0);
+                const total = (parseInt(student.internal) || 0) + (parseInt(student.external) || 0);
                 const grade = getGrade(total);
 
                 let gradeClass = 'gp-good';
@@ -885,13 +894,13 @@
                 const tr = document.createElement('tr');
                 tr.innerHTML = `
                     <td style="font-weight:600; color:var(--primary);">${student.name}</td>
-                    <td style="color:var(--muted-foreground);">${student.rollNo}</td>
+                    <td style="color:var(--muted-foreground);">${student.reg_no}</td>
                     <td>
-                        <input type="number" min="0" max="40" value="${student.internal || ''}" 
+                        <input type="number" min="0" max="40" value="${student.internal}" 
                                onchange="updateMark(${index}, 'internal', this.value)">
                     </td>
                     <td>
-                        <input type="number" min="0" max="60" value="${student.external || ''}" 
+                        <input type="number" min="0" max="60" value="${student.external}" 
                                onchange="updateMark(${index}, 'external', this.value)">
                     </td>
                     <td style="font-weight:700; color:var(--primary);">${total}/100</td>
@@ -919,29 +928,50 @@
             return 'F';
         }
 
-        function saveGrades() {
-            const section = document.getElementById('modalSectionTitle').textContent;
-            sectionsData[section] = [...currentSectionStudents];
-            renderSections();
-            updateStats();
-            alert('Marks & grades saved successfully!');
-            document.getElementById('studentsModal').classList.remove('active');
-        }
+        async function saveGrades() {
+            const btn = document.getElementById('saveGradesBtn');
+            btn.textContent = "Saving...";
+            btn.disabled = true;
 
-        function updateStats() {
-            let totalSections = Object.keys(sectionsData).length;
-            let totalStudents = 0;
-            let graded = 0;
+            // Prepare Payload based on ResultSubmission schema in results.py
+            const payload = {
+                subject_code: currentClassContext.subject, // Using name as code since code isn't available in roster
+                subject_name: currentClassContext.subject,
+                semester: 4, // Hardcoded or inferred default
+                results: currentSectionStudents.map(s => ({
+                    student_reg_no: s.reg_no,
+                    student_name: s.name,
+                    internal_marks: parseInt(s.internal),
+                    external_marks: parseInt(s.external),
+                    credits: 4 // Default credit value
+                }))
+            };
 
-            Object.values(sectionsData).forEach(students => {
-                totalStudents += students.length;
-                graded += students.filter(s => s.internal > 0 || s.external > 0).length;
+            const response = await authFetch('/teacher/results/submit', {
+                method: 'POST',
+                body: JSON.stringify(payload)
             });
 
-            document.getElementById('sectionsCount').textContent = totalSections;
-            document.getElementById('studentsCount').textContent = totalStudents;
-            document.getElementById('gradedCount').textContent = graded;
-            document.getElementById('pendingCount').textContent = totalStudents - graded;
+            if (response && response.status === 'success') {
+                alert('Marks & grades saved successfully!');
+                document.getElementById('studentsModal').classList.remove('active');
+
+                // Update "Graded" Count locally for visual feedback
+                const newlyGraded = currentSectionStudents.filter(s => s.internal > 0 || s.external > 0).length;
+                const currentGraded = parseInt(document.getElementById('gradedCount').textContent) || 0;
+                document.getElementById('gradedCount').textContent = currentGraded + newlyGraded;
+            } else {
+                alert('Failed to save grades. Please try again.');
+            }
+
+            btn.textContent = "Save All Changes";
+            btn.disabled = false;
+        }
+
+        function updateStats(sections, students) {
+            document.getElementById('sectionsCount').textContent = sections;
+            document.getElementById('studentsCount').textContent = students;
+            // Note: Accurate "Graded" count requires fetching existing results which API currently doesn't support in bulk
         }
 
         function setupEventListeners() {
@@ -957,29 +987,31 @@
             document.getElementById('modalClose').addEventListener('click', () => {
                 document.getElementById('studentsModal').classList.remove('active');
             });
-            document.getElementById('studentsModal').addEventListener('click', e => {
-                if (e.target === document.getElementById('studentsModal')) {
-                    document.getElementById('studentsModal').classList.remove('active');
-                }
+
+            document.getElementById('subjectFilter').addEventListener('change', (e) => {
+                const val = e.target.value;
+                if (val === 'all') renderSections(apiSections);
+                else renderSections(apiSections.filter(c => c.subject === val));
             });
 
             document.getElementById('saveGradesBtn').addEventListener('click', saveGrades);
 
             document.getElementById('exportButton').addEventListener('click', () => {
+                // PDF/CSV Export logic (Client-side visual export)
                 const format = document.getElementById('downloadFormat').value;
                 if (format === 'csv') {
-                    let csv = 'Section,Name,Roll No,Internal,External,Total,Grade\n';
-                    Object.keys(sectionsData).forEach(sec => {
-                        sectionsData[sec].forEach(s => {
-                            const total = (s.internal || 0) + (s.external || 0);
-                            csv += `${sec},${s.name},${s.rollNo},${s.internal || 0},${s.external || 0},${total},${getGrade(total)}\n`;
-                        });
+                    // Simple CSV of current loaded table
+                    if (currentSectionStudents.length === 0) { alert("Open a class to export CSV."); return; }
+                    let csv = 'Name,Reg No,Internal,External,Total,Grade\n';
+                    currentSectionStudents.forEach(s => {
+                        const total = (s.internal || 0) + (s.external || 0);
+                        csv += `${s.name},${s.reg_no},${s.internal},${s.external},${total},${getGrade(total)}\n`;
                     });
                     const blob = new Blob([csv], { type: 'text/csv' });
                     const url = URL.createObjectURL(blob);
                     const a = document.createElement('a');
                     a.href = url;
-                    a.download = 'Marks_and_Grades.csv';
+                    a.download = `${currentClassContext.subject}_${currentClassContext.section}_Grades.csv`;
                     a.click();
                     URL.revokeObjectURL(url);
                 } else {
@@ -994,15 +1026,8 @@
                     });
                 }
             });
-
-            document.getElementById('logoutBtn').addEventListener('click', () => {
-                alert('Logged out!');
-            });
         }
     </script>
 </body>
 
-
 </html>
-
-
