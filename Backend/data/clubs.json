@@ -3,8 +3,8 @@
     "id": "CM-GRB-01",
     "name": "Garba Committee",
     "category": "Cultural",
-    "logo_url": "/data/clubs/garba_logo.png",
-    "banner_image": "/data/clubs/garba_banner.jpg",
+    "logo_url": "/data/assets/garba_logo.png",
+    "banner_image": "/data/assets/garba_banner.png",
     "short_description": "Preserving tradition through Navratri and folk dance.",
     "full_description": "Responsible for organizing the massive Navratri nights and the folk segments of Culrav. We manage traditional choreography and campus-wide Dandiya events.",
     "achievements": [
@@ -21,32 +21,32 @@
     "tags": ["Traditional", "Dance", "Event Management"]
   },
   {
-    "id": "CM-FTP-02",
-    "name": "Footprints",
-    "category": "Fashion/Modeling",
-    "logo_url": "/data/clubs/footprints_logo.png",
-    "banner_image": "/data/clubs/footprints_banner.jpg",
-    "short_description": "The elite fashion and modeling wing of MNNIT.",
-    "full_description": "Footprints defines style and personality at MNNIT. We focus on ramp-walk, choreography, and costume design. We are the official curators of 'Paridhan', the flagship fashion event of Culrav.",
+    "id": "CL-BSK-10",
+    "name": "Basketball Club",
+    "category": "Sports",
+    "logo_url": "/data/assets/Basketball_logo.png",
+    "banner_image": "/data/assets/basketball_banner.png",
+    "short_description": "The official court-side team of MNNIT.",
+    "full_description": "A team built on strategy and endurance. We manage the institute basketball courts and represent MNNIT in various regional and national sports fests like Srijan.",
     "achievements": [
-      "Winners of Paridhan 2024",
-      "Runners-up at IIT Kanpur's Ritambhara"
+      "Winners of Prayagraj Invitational Trophy 2024",
+      "Top 4 in North Zone Inter-NIT Tournament"
     ],
-    "coordinators": ["2022CA056", "2022CA089"],
-    "members": ["2023CA001", "2023CA045"],
+    "coordinators": ["2022CS088", "2022EC010"],
+    "members": ["2023EE012", "2023CS011"],
     "recruitment_status": {
-      "is_hiring": true,
-      "roles_open": ["Male Models", "Female Models", "Choreographers"],
-      "apply_link": "https://forms.gle/mnnit-ftp-2024"
+      "is_hiring": false,
+      "roles_open": [],
+      "apply_link": ""
     },
-    "tags": ["Fashion", "Modeling", "Personality"]
+    "tags": ["Basketball", "Team Sports", "Spirit"]
   },
   {
     "id": "CM-WST-03",
     "name": "Western Committee",
     "category": "Dance",
-    "logo_url": "/data/clubs/western_logo.png",
-    "banner_image": "/data/clubs/western_banner.jpg",
+    "logo_url": "/data/assets/western_logo.png",
+    "banner_image": "/data/assets/western_banner.png",
     "short_description": "Modern dance and western music performance group.",
     "full_description": "A powerhouse of energy focusing on Hip-Hop, Urban, and Western contemporary styles. We represent MNNIT in national level dance-offs and group battles across India.",
     "achievements": [
@@ -66,8 +66,8 @@
     "id": "CM-MHM-04",
     "name": "Media House MNNIT (MHM)",
     "category": "Media",
-    "logo_url": "/data/clubs/mhm_logo.png",
-    "banner_image": "/data/clubs/mhm_banner.jpg",
+    "logo_url": "/data/assets/mhm_logo.png",
+    "banner_image": "/data/assets/mhm_banner.png",
     "short_description": "The digital storytelling and broadcasting wing.",
     "full_description": "We are the official eyes and ears of MNNIT. We handle cinematic coverage, social media broadcasting, and video documentaries for all major institute fests.",
     "achievements": [
@@ -87,8 +87,8 @@
     "id": "CM-NSD-05",
     "name": "Nishaad",
     "category": "Music",
-    "logo_url": "/data/clubs/nishaad_logo.png",
-    "banner_image": "/data/clubs/nishaad_banner.jpg",
+    "logo_url": "/data/assets/nishaad_logo.png",
+    "banner_image": "/data/assets/nishaad_banner.png",
     "short_description": "The classical music and acoustic ensemble.",
     "full_description": "Nishaad focuses on pure Hindustani classical music and acoustic fusion. We organize 'Anunaad', the annual unplugged music night, fostering soulful musical talent.",
     "achievements": [
@@ -108,8 +108,8 @@
     "id": "CL-ROB-06",
     "name": "Robotics Club",
     "category": "Technical",
-    "logo_url": "/data/clubs/robotics_logo.png",
-    "banner_image": "/data/clubs/robotics_banner.jpg",
+    "logo_url": "/data/assets/Robotics_logo.png",
+    "banner_image": "/data/assets/Robotics_banner.png",
     "short_description": "The multidisciplinary hub for automation and robotics.",
     "full_description": "A community of enthusiasts building autonomous bots, drones, and mechanical systems. We represent MNNIT in national competitions like e-Yantra and Techfest.",
     "achievements": [
@@ -129,8 +129,8 @@
     "id": "CL-CCC-07",
     "name": "Computer Club (CC)",
     "category": "Technical",
-    "logo_url": "/data/clubs/cc_logo.png",
-    "banner_image": "/data/clubs/cc_banner.jpg",
+    "logo_url": "/data/assets/CC_club_logo.png",
+    "banner_image": "/data/assets/cc_banner.png",
     "short_description": "Promoting a culture of competitive programming and development.",
     "full_description": "The oldest technical club of MNNIT, fostering algorithmic thinking and software engineering. We organize Hack36, North India's largest annual student-led hackathon.",
     "achievements": [
@@ -150,8 +150,8 @@
     "id": "CL-TEC-05",
     "name": "Aero Club",
     "category": "Technical",
-    "logo_url": "/data/clubs/aero_logo.png",
-    "banner_image": "/data/clubs/aero_banner.jpg",
+    "logo_url": "/data/assets/Aeromodelling_logo.png",
+    "banner_image": "/data/assets/Aeromodelling_banner.png",
     "short_description": "Pushing the boundaries of flight through drones and RC aircraft.",
     "full_description": "The Aero Club is MNNIT's premier aeromodelling hub. We specialize in designing, building, and flying RC planes, multi-rotors, and fixed-wing drones. From CAD modeling to autonomous flight, we foster a culture of aerospace engineering and hands-on fabrication.",
     "achievements": [
@@ -171,8 +171,8 @@
     "id": "CL-ATH-09",
     "name": "Athletic Club",
     "category": "Sports",
-    "logo_url": "/data/clubs/athletic_logo.png",
-    "banner_image": "/data/clubs/athletic_banner.jpg",
+    "logo_url": "/data/assets/Athletics_logo.png",
+    "banner_image": "/data/assets/athletic_banner.png",
     "short_description": "Track, field, and fitness excellence.",
     "full_description": "We manage official sports meets and train students for Inter-NIT Athletics. Our focus is on fostering endurance, speed, and discipline through track and field events.",
     "achievements": [
@@ -189,24 +189,24 @@
     "tags": ["Sports", "Fitness", "Athletics"]
   },
   {
-    "id": "CL-BSK-10",
-    "name": "Basketball Club",
-    "category": "Sports",
-    "logo_url": "/data/clubs/basketball_logo.png",
-    "banner_image": "/data/clubs/basketball_banner.jpg",
-    "short_description": "The official court-side team of MNNIT.",
-    "full_description": "A team built on strategy and endurance. We manage the institute basketball courts and represent MNNIT in various regional and national sports fests like Srijan.",
+    "id": "CM-FTP-02",
+    "name": "Footprints",
+    "category": "Fashion/Modeling",
+    "logo_url": "/data/assets/fp_logo.png",
+    "banner_image": "/data/assets/footprints_banner.png",
+    "short_description": "The elite fashion and modeling wing of MNNIT.",
+    "full_description": "Footprints defines style and personality at MNNIT. We focus on ramp-walk, choreography, and costume design. We are the official curators of 'Paridhan', the flagship fashion event of Culrav.",
     "achievements": [
-      "Winners of Prayagraj Invitational Trophy 2024",
-      "Top 4 in North Zone Inter-NIT Tournament"
+      "Winners of Paridhan 2024",
+      "Runners-up at IIT Kanpur's Ritambhara"
     ],
-    "coordinators": ["2022CS088", "2022EC010"],
-    "members": ["2023EE012", "2023CS011"],
+    "coordinators": ["2022CA056", "2022CA089"],
+    "members": ["2023CA001", "2023CA045"],
     "recruitment_status": {
-      "is_hiring": false,
-      "roles_open": [],
-      "apply_link": ""
+      "is_hiring": true,
+      "roles_open": ["Male Models", "Female Models", "Choreographers"],
+      "apply_link": "https://forms.gle/mnnit-ftp-2024"
     },
-    "tags": ["Basketball", "Team Sports", "Spirit"]
+    "tags": ["Fashion", "Modeling", "Personality"]
   }
 ]
