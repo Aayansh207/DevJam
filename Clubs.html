@@ -886,8 +886,11 @@
     </button>
 
     <script>
-        // Removed duplicate API_BASE_URL declaration to fix syntax error.
-        // auth.js already handles this.
+        // 1. Derive the Server URL from the API_BASE_URL defined in auth.js
+        // If API_BASE_URL is "http://127.0.0.1:8000/api", this gives "http://127.0.0.1:8000"
+        const SERVER_URL = typeof API_BASE_URL !== 'undefined' 
+            ? API_BASE_URL.replace('/api', '') 
+            : "http://127.0.0.1:8000";
 
         let clubsData = [];
         let currentCategory = 'all';
@@ -910,8 +913,7 @@
         }
 
         function getIconForClub(club) {
-            if (club.icon) return club.icon;
-
+            // Fallback emoji logic if no image is provided
             const cat = (club.category || '').toLowerCase();
             const name = (club.name || '').toLowerCase();
 
@@ -924,6 +926,7 @@
         }
 
         function getBannerClass(category) {
+            // Fallback gradient class if no banner image is provided
             const cat = (category || '').toLowerCase();
             if (['technical', 'cultural', 'sports', 'academic', 'committee'].includes(cat)) {
                 return `banner-${cat}`;
@@ -933,7 +936,6 @@
 
         async function fetchClubs() {
             try {
-                // Use authFetch from auth.js - handles URL, Token, and 401s automatically
                 const data = await authFetch('/clubs');
 
                 if (!data) throw new Error("Failed to fetch data (likely auth error)");
@@ -942,7 +944,15 @@
                     id: club.id,
                     name: club.name,
                     category: (club.category || 'general').toLowerCase(),
-                    icon: getIconForClub(club),
+                    
+                    // --- INTEGRATION CHANGES START ---
+                    // 1. map the logo and banner from JSON
+                    // 2. Prepend SERVER_URL so the frontend can find the image on port 8000
+                    logo: club.logo_url ? `${SERVER_URL}${club.logo_url}` : null,
+                    banner: club.banner_image ? `${SERVER_URL}${club.banner_image}` : null,
+                    // --- INTEGRATION CHANGES END ---
+
+                    icon: getIconForClub(club), // Keep emoji as fallback
                     description: club.short_description || club.full_description || "No description available.",
                     coordinator: (club.coordinators && club.coordinators.length > 0)
                         ? club.coordinators[0].name
@@ -955,7 +965,7 @@
             } catch (error) {
                 console.error("Error loading clubs:", error);
                 document.getElementById('clubsGrid').innerHTML = `
-                    <div style="grid-column:1/-1; text-align:center; padding:50px; color:var(--high);">
+                    <div style="grid-column:1/-1; text-align:center; padding:50px; color:var(--primary);">
                         <h3>Unable to load clubs</h3>
                         <p>Please check your connection and try again.</p>
                     </div>
@@ -980,18 +990,40 @@
                 );
             }
 
-            grid.innerHTML = filtered.length === 0
-                ? `<div style="grid-column:1/-1; text-align:center; padding:100px 20px; color:var(--muted-foreground);">
+            if (filtered.length === 0) {
+                grid.innerHTML = `<div style="grid-column:1/-1; text-align:center; padding:100px 20px; color:var(--muted-foreground);">
                      <svg style="width:80px;height:80px;opacity:0.5;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
                      </svg>
                      <h2>No clubs found</h2>
                      <p>Try adjusting your search or filter</p>
-                   </div>`
-                : filtered.map(club => `
+                   </div>`;
+                return;
+            }
+
+            grid.innerHTML = filtered.map(club => {
+                // Logic: Use Image if exists, else use CSS Gradient class
+                const bannerStyle = club.banner 
+                    ? `style="background-image: url('${club.banner}');"` 
+                    : '';
+                
+                const bannerClass = club.banner 
+                    ? 'card-banner' // Just the base class
+                    : `card-banner ${getBannerClass(club.category)}`; // Base + Gradient
+
+                // Logic: Use Image tag if exists, else use Emoji text
+                const logoContent = club.logo 
+                    ? `<img src="${club.logo}" alt="${club.name}" style="width:100%; height:100%; object-fit:cover; border-radius:50%;">`
+                    : club.icon;
+
+                return `
                     <a href="club-open.html?id=${club.id}" class="club-card">
-                        <div class="card-banner ${getBannerClass(club.category)}"></div>
-                        <div class="card-avatar">${club.icon}</div>
+                        <div class="${bannerClass}" ${bannerStyle}></div>
+                        
+                        <div class="card-avatar">
+                            ${logoContent}
+                        </div>
+                        
                         <div class="card-content">
                             <h3 class="club-name font-royal">${club.name}</h3>
                             <div class="club-tags-container">
@@ -1003,10 +1035,11 @@
                             </div>
                         </div>
                     </a>
-                `).join('');
+                `;
+            }).join('');
         }
 
-        // --- Chanakya AI Logic (New Design) ---
+        // --- Chanakya AI Logic ---
         function toggleChanakya() {
             const card = document.getElementById('chanakyaCard');
             const isVisible = card.style.display === 'block';
@@ -1025,14 +1058,12 @@
 
             if (!query) return;
 
-            // Loading state
             contentEl.innerHTML = `
                 <p class="c-text" style="color:var(--muted-foreground); font-style:italic;">
                     Chanakya is consulting the archives...
                 </p>`;
 
             try {
-                // Use authFetch for POST requests too
                 const data = await authFetch('/clubs/recommendations', {
                     method: 'POST',
                     body: JSON.stringify({
@@ -1101,9 +1132,6 @@
             searchQuery = e.target.value;
             renderClubs();
         };
-
-        // Removed the broken loginBtn logic because auth.js handles Logout 
-        // and the HTML does not contain a 'loginBtn' element.
 
         // Init
         createEmbers();

@@ -359,6 +359,7 @@
             box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
             flex-shrink: 0;
             z-index: 2;
+            overflow: hidden; /* Ensures img stays within circle */
         }
 
         .channel-info {
@@ -662,7 +663,10 @@
     </main>
 
     <script>
-        // Removed duplicate API_BASE_URL to fix syntax error (auth.js handles it)
+        // 1. Derive the Server URL from the API_BASE_URL defined in auth.js
+        const SERVER_URL = typeof API_BASE_URL !== 'undefined' 
+            ? API_BASE_URL.replace('/api', '') 
+            : "http://127.0.0.1:8000";
 
         function createEmbers() {
             const c = document.getElementById('floatingEmbers');
@@ -743,9 +747,37 @@
 
             // 1. Header & Meta
             const bannerEl = document.getElementById('clubBanner');
-            bannerEl.className = `channel-banner ${getBannerClass(club.category)}`;
+            
+            // --- Banner Logic ---
+            if (club.banner_image) {
+                // If specific image exists, use it
+                bannerEl.className = 'channel-banner';
+                bannerEl.style.backgroundImage = `url('${SERVER_URL}${club.banner_image}')`;
+            } else {
+                // Fallback to category gradient
+                bannerEl.style.backgroundImage = 'none';
+                bannerEl.className = `channel-banner ${getBannerClass(club.category)}`;
+            }
 
-            document.getElementById('clubIcon').textContent = getIconForClub(club);
+            const iconEl = document.getElementById('clubIcon');
+            
+            // --- Logo Logic ---
+            if (club.logo_url) {
+                // Clear previous text/content
+                iconEl.innerHTML = '';
+                // Create Image
+                const img = document.createElement('img');
+                img.src = `${SERVER_URL}${club.logo_url}`;
+                img.alt = club.name;
+                img.style.width = '100%';
+                img.style.height = '100%';
+                img.style.objectFit = 'cover';
+                iconEl.appendChild(img);
+            } else {
+                iconEl.innerHTML = ''; // Ensure clean slate
+                iconEl.textContent = getIconForClub(club);
+            }
+
             document.getElementById('clubName').textContent = club.name;
             document.getElementById('clubCategory').textContent = club.category || 'General';
             document.getElementById('clubMemberCount').textContent = `${club.member_count || 0} Members`;
