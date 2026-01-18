@@ -18,6 +18,7 @@ import announcements
 import attendance
 import assignment
 import results
+import feed
 import clubs
 
 load_dotenv()
@@ -50,6 +51,14 @@ class UpdateAnnouncementSchema(BaseModel):
     ai_generated_tags: Optional[List[str]] = None
     ai_generated_relevance_score: Optional[int] = None
     extracted_deadline: Optional[str] = None
+
+class FeedPostSchema(BaseModel):
+    title: str
+    content: str
+
+class VoteSchema(BaseModel):
+    post_id: str
+    vote_type: str
 
 class ClassModalResponse(BaseModel):
     subject: str
@@ -125,6 +134,7 @@ def get_current_user(token: str = Depends(oauth2_scheme), conn: sqlite3.Connecti
 def startup_db_init():
     attendance.init_attendance_db(str(DB_PATH))
     results.init_results_db(str(DB_PATH))
+    feed.init_feed_db(str(DB_PATH))
 
 @app.get("/api/clubs", tags=["Clubs"])
 def get_all_clubs(
@@ -707,3 +717,31 @@ def submit_student_results(
         raise HTTPException(status_code=500, detail=f"Submission failed: {message}")
 
     return {"status": "success", "message": message}
+
+@app.get("/api/feed", tags=["Feed"])
+def get_feed(
+    current_user: Dict = Depends(get_current_user),
+    conn: sqlite3.Connection = Depends(get_db_connection)
+):
+    return feed.get_feed_logic(conn, current_user['email'])
+
+@app.post("/api/feed/create", tags=["Feed"])
+def create_feed_post(
+    payload: FeedPostSchema,
+    current_user: Dict = Depends(get_current_user),
+    conn: sqlite3.Connection = Depends(get_db_connection)
+):
+    # Returns 200 OK even if rejected, frontend handles the "status": "rejected" message
+    return feed.create_post_logic(conn, current_user['role'], payload.dict())
+
+@app.post("/api/feed/vote", tags=["Feed"])
+def vote_feed_post(
+    payload: VoteSchema,
+    current_user: Dict = Depends(get_current_user),
+    conn: sqlite3.Connection = Depends(get_db_connection)
+):
+    if payload.vote_type not in ['up', 'down']:
+        raise HTTPException(status_code=400, detail="Invalid vote type")
+        
+    new_count = feed.vote_post_logic(conn, current_user['email'], payload.post_id, payload.vote_type)
+    return {"status": "success", "new_count": new_count}

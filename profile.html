@@ -422,7 +422,7 @@
         }
 
         .metric-value {
-            font-size: 2.4rem;
+            font-size: 2.0rem;
             font-weight: 700;
             color: var(--primary);
             line-height: 1;
@@ -787,111 +787,154 @@
     </main>
 
     <script>
-        const API_BASE = "http://127.0.0.1:8000/api";
-
-        document.addEventListener('DOMContentLoaded', () => {
-            updateUserInfo();
-            fetchDashboardData(token);
-            setupLogout();
+        document.addEventListener('DOMContentLoaded', async () => {
+            setupSidebar();
+            // auth.js automatically handles updateGlobalUI() for names/welcome messages
+            await refreshDashboard();
         });
 
-        function updateUserInfo() {
-            const userName = localStorage.getItem('user_name') || 'Student';
-            const year = localStorage.getItem('user_year') || 'Year';
-
-            const welcomeMsg = document.getElementById('welcome-msg');
-            if (welcomeMsg) welcomeMsg.innerText = `Welcome back, ${userName}`;
-
-            const navName = document.getElementById('nav-user-name');
-            if (navName) navName.innerText = `Welcome, ${userName}`;
-        }
-
-        async function fetchDashboardData(token) {
-            const headers = { 'Authorization': `Bearer ${token}` };
-
+        /**
+         * Orchestrates API calls using authFetch helper.
+         * IMPORTANT: We remove the '/api' prefix here because auth.js already includes it.
+         */
+        async function refreshDashboard() {
             try {
-                // 1. Fetch Assignments
-                const assignResp = await fetch(`${API_BASE}/student/assignments`, { headers });
-                if (assignResp.ok) {
-                    const assignments = await assignResp.json();
-                    renderAssignments(assignments);
-                }
+                // Fetching data concurrently using the authFetch helper
+                const [assignments, timetable, stats, rawAnnouncements] = await Promise.all([
+                    authFetch('/student/assignments'),
+                    authFetch('/attendance/timetable'),
+                    authFetch('/attendance/stats'),
+                    authFetch('/announcements')
+                ]);
 
-                // 2. Fetch Timetable (For "Today's Schedule")
-                const timeResp = await fetch(`${API_BASE}/attendance/timetable`, { headers });
-                if (timeResp.ok) {
-                    const timetable = await timeResp.json();
-                    renderTodaySchedule(timetable);
-                }
-
-                // 3. Fetch Attendance Stats
-                const statsResp = await fetch(`${API_BASE}/attendance/stats`, { headers });
-                if (statsResp.ok) {
-                    const stats = await statsResp.json();
-                    renderAttendanceMetric(stats);
-                }
+                if (assignments) renderAssignments(assignments);
+                if (timetable) renderTodaySchedule(timetable);
+                if (stats) renderAcademicMetrics(stats, assignments);
+                if (rawAnnouncements) renderAnnouncements(rawAnnouncements);
 
             } catch (error) {
-                console.error("Dashboard Load Error:", error);
+                console.error("Dashboard Sync Error:", error);
             }
         }
 
-        function renderAssignments(assignments) {
-            // Find container (Assuming the first .section-card contains assignments)
-            // Ideally, add id="assignments-container" to the .section-card in HTML
-            // For now, we select via class structure
-            const container = document.querySelector('.section-card');
+        /**
+         * Corrects the Attendance 0% issue by summing subject-wise data
+         */
+        function renderAcademicMetrics(stats, assignments) {
+            const cards = document.querySelectorAll('.metric-card');
+            if (!cards || cards.length < 4) return;
+
+            let totalClasses = 0;
+            let totalPresent = 0;
+            let lowAttendanceCount = 0;
+
+            // Ensure stats is an array
+            const statsArray = Array.isArray(stats) ? stats : [];
+
+            statsArray.forEach(s => {
+                // These keys MUST match the dictionary in attendance.py
+                // FIX: Changed s.present_count to s.present to match backend response
+                const present = s.present || 0; 
+                const total = s.total || 0;
+
+                totalClasses += total;
+                totalPresent += present;
+
+                // This logic drives the "Attendance Alerts" card
+                if (total > 0 && (present / total) < 0.75) {
+                    lowAttendanceCount++;
+                }
+            });
+
+            // Calculate Global Percentage
+            const overallPercent = totalClasses > 0
+                ? Math.round((totalPresent / totalClasses) * 100)
+                : 0;
+
+            // Update UI Cards
+            // Card 2: Overall Attendance
+            cards[1].querySelector('.metric-value').innerText = `${overallPercent}%`;
+
+            // Card 3: Attendance Alerts
+            cards[2].onclick = () => window.location.href = 'Attendance.html';
+            cards[2].querySelector('.metric-label').innerText = "ATTENDANCE ALERTS";
+            cards[2].querySelector('.metric-value').innerText = lowAttendanceCount > 0
+                ? `${lowAttendanceCount} Below 75%`
+                : "All Safe";
+
+            // Card 4: Upcoming Deadlines
+            cards[3].onclick = () => window.location.href = 'Assignments.html';
+            cards[3].querySelector('.metric-label').innerText = "UPCOMING DEADLINES";
+            cards[3].querySelector('.metric-value').innerText = assignments ? assignments.length : "0";
+        }
+
+        /**
+         * Renders official announcements into the right-hand sidebar card
+         */
+        function renderAnnouncements(notices) {
+            const container = document.querySelector('.section-card[onclick*="Announcement.html"]');
             if (!container) return;
 
-            // Clear existing rows except the header
             const header = container.querySelector('.section-header');
             container.innerHTML = '';
             container.appendChild(header);
 
-            if (assignments.length === 0) {
-                container.innerHTML += `<div style="padding:20px; text-align:center; color:#888;">No pending assignments</div>`;
+            if (!notices || notices.length === 0) {
+                container.innerHTML += `<div style="padding:20px; text-align:center; color:#888;">No new announcements</div>`;
                 return;
             }
 
-            // Take top 3
-            assignments.slice(0, 3).forEach(ass => {
-                const dateObj = new Date(ass.deadline);
-                const day = dateObj.getDate();
-                const month = dateObj.toLocaleString('default', { month: 'short' });
-
+            // Display top 3 most recent active notices
+            notices.slice(0, 3).forEach(item => {
                 const html = `
-            <div class="assignment-row">
-                <div class="due-date">
-                    <div class="date-num">${day}</div>
-                    <div class="date-month">${month}</div>
-                </div>
-                <div class="assignment-info">
-                    <h4>${ass.title}</h4>
-                    <p style="color:var(--muted-foreground);">${ass.subject} • ${ass.teacher_name || 'Prof'}</p>
-                </div>
-                <span class="status-pill status-open">Open</span>
-            </div>`;
+                <div class="news-item">
+                    <span class="news-tag">${item.ai_generated_category || 'GENERAL'}</span>
+                    <h5>${item.ai_generated_title || item.admin_given_title}</h5>
+                    <span>${item.upload_date}</span>
+                </div>`;
                 container.insertAdjacentHTML('beforeend', html);
             });
         }
 
-        function renderTodaySchedule(timetable) {
-            // Find 2nd section card or add id="schedule-container" in HTML
-            const containers = document.querySelectorAll('.section-card');
-            if (containers.length < 2) return;
-            const container = containers[1]; // Assuming 2nd card is schedule
-
+        function renderAssignments(assignments) {
+            const container = document.querySelector('.section-card[onclick*="Assignments.html"]');
+            if (!container) return;
             const header = container.querySelector('.section-header');
             container.innerHTML = '';
             container.appendChild(header);
 
-            // Get today's day name (e.g., "Monday")
-            const days = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
-            const today = days[new Date().getDay()];
+            if (!assignments || assignments.length === 0) {
+                container.innerHTML += `<div style="padding:24px; text-align:center; color:#888;">No pending assignments</div>`;
+                return;
+            }
 
-            const todaysClasses = timetable.filter(t => t.day_of_week === today);
+            assignments.slice(0, 3).forEach(ass => {
+                const dateObj = new Date(ass.deadline);
+                container.insertAdjacentHTML('beforeend', `
+                <div class="assignment-row">
+                    <div class="due-date">
+                        <div class="date-num">${dateObj.getDate()}</div>
+                        <div class="date-month">${dateObj.toLocaleString('default', { month: 'short' })}</div>
+                    </div>
+                    <div class="assignment-info">
+                        <h4>${ass.title}</h4>
+                        <p style="color:var(--muted-foreground);">${ass.subject} • ${ass.teacher_name || 'Prof'}</p>
+                    </div>
+                    <span class="status-pill status-open">Open</span>
+                </div>`);
+            });
+        }
 
-            todaysClasses.sort((a, b) => a.start_time.localeCompare(b.start_time));
+        function renderTodaySchedule(timetable) {
+            const container = document.querySelector('.section-card[onclick*="timetable.html"]');
+            if (!container) return;
+            const header = container.querySelector('.section-header');
+            container.innerHTML = '';
+            container.appendChild(header);
+
+            const today = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"][new Date().getDay()];
+            const todaysClasses = timetable.filter(t => t.day_of_week === today)
+                .sort((a, b) => a.start_time.localeCompare(b.start_time));
 
             if (todaysClasses.length === 0) {
                 container.innerHTML += `<div style="padding:20px; text-align:center; color:#888;">No classes today</div>`;
@@ -899,46 +942,30 @@
             }
 
             todaysClasses.forEach(cls => {
-                const html = `
-            <div class="class-card">
-                <span class="class-time">${cls.start_time} – ${cls.end_time}</span>
-                <h4>${cls.subject}</h4>
-                <p style="color:var(--muted-foreground); font-size:0.9rem;">${cls.room_number || 'Room TBD'}</p>
-            </div>`;
-                container.insertAdjacentHTML('beforeend', html);
+                container.insertAdjacentHTML('beforeend', `
+                <div class="class-card">
+                    <span class="class-time">${cls.start_time} – ${cls.end_time}</span>
+                    <h4>${cls.subject}</h4>
+                    <p style="color:var(--muted-foreground); font-size:0.9rem;">${cls.room_number || 'Room TBD'}</p>
+                </div>`);
             });
         }
 
-        function renderAttendanceMetric(stats) {
-            // Find the "Attendance" metric card
-            const cards = document.querySelectorAll('.metric-card');
-            // Assuming 2nd card is Attendance based on original HTML order
-            if (cards.length >= 2) {
-                const valDiv = cards[1].querySelector('.metric-value');
-                // Calculate total percentage
-                let totalClasses = 0;
-                let totalPresent = 0;
-                stats.forEach(s => {
-                    totalClasses += s.total_classes;
-                    totalPresent += s.present_count;
+        function setupSidebar() {
+            const menuBtn = document.getElementById('menuButton');
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('sidebarOverlay');
+            if (menuBtn) {
+                menuBtn.addEventListener('click', () => {
+                    sidebar.classList.toggle('open');
+                    overlay.classList.toggle('active');
                 });
-                const percent = totalClasses > 0 ? Math.round((totalPresent / totalClasses) * 100) : 0;
-                if (valDiv) valDiv.innerText = `${percent}%`;
             }
-        }
-
-        // Sidebar toggle (keep existing logic)
-        const menuBtn = document.getElementById('menuButton');
-        if (menuBtn) {
-            menuBtn.addEventListener('click', () => {
-                document.getElementById('sidebar').classList.toggle('open');
-                document.getElementById('sidebarOverlay').classList.toggle('active');
+            overlay.addEventListener('click', () => {
+                sidebar.classList.remove('open');
+                overlay.classList.remove('active');
             });
         }
-        document.getElementById('sidebarOverlay').addEventListener('click', () => {
-            document.getElementById('sidebar').classList.remove('open');
-            document.getElementById('sidebarOverlay').classList.remove('active');
-        });
     </script>
 
 </body>
