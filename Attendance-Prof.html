@@ -40,6 +40,8 @@
             color: var(--foreground);
             min-height: 100vh;
             overflow-x: hidden;
+            /* Hidden by default until Auth check passes */
+            display: none; 
         }
 
         h1,
@@ -870,10 +872,9 @@
     <div class="sidebar-overlay" id="sidebarOverlay"></div>
    <aside class="sidebar" id="sidebar">
         <div class="sidebar-items">
-            <a href="profile.html" class="sidebar-item">
+            <a href="Assignments-prof.html" class="sidebar-item">
                 <svg class="sidebar-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                        d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
                 </svg>
                 <span class="sidebar-label">Dashboard</span>
             </a>
@@ -950,13 +951,12 @@
             <div class="section">
                 <h2>📅 Today's Schedule</h2>
                 <div class="professor-schedule" id="professorSchedule">
-                    <!-- Schedule items will be populated by JavaScript -->
+                    <div style="text-align: center; color: var(--muted-foreground);">Loading schedule...</div>
                 </div>
             </div>
         </div>
     </main>
 
-    <!-- Attendance Modal -->
     <div class="attendance-modal" id="attendanceModal">
         <div class="modal-card">
             <div class="modal-header">
@@ -988,8 +988,7 @@
                     </div>
                 </div>
                 <div class="students-list" id="studentsList">
-                    <!-- Students will be populated here -->
-                </div>
+                    </div>
                 <div class="summary-stats">
                     <div class="stat-box">
                         <div class="stat-label">Present</div>
@@ -1007,101 +1006,149 @@
             </div>
         </div>
     </div>
+    
+    <script src="auth.js"></script>
 
     <script>
-        // ── Dummy Data for Professor ───────────────────────────────────────
-        const professorData = {
-            name: "Dr. Arjun Sharma",
-            classes: [
-                {
-                    id: 1,
-                    time: "09:00 AM - 10:30 AM",
-                    subject: "Advanced Algorithms",
-                    room: "A-204",
-                    students: [
-                        { id: "ST001", name: "Aayush Kumar", initial: "AK", status: "unknown" },
-                        { id: "ST002", name: "Priya Singh", initial: "PS", status: "unknown" },
-                        { id: "ST003", name: "Rohan Gupta", initial: "RG", status: "unknown" },
-                        { id: "ST004", name: "Sneha Patel", initial: "SP", status: "unknown" },
-                        { id: "ST005", name: "Vikram Joshi", initial: "VJ", status: "unknown" },
-                        { id: "ST006", name: "Anita Rao", initial: "AR", status: "unknown" },
-                        { id: "ST007", name: "Karan Mehta", initial: "KM", status: "unknown" },
-                        { id: "ST008", name: "Divya Sharma", initial: "DS", status: "unknown" },
-                        { id: "ST009", name: "Rahul Verma", initial: "RV", status: "unknown" },
-                        { id: "ST010", name: "Meera Iyer", initial: "MI", status: "unknown" },
-                        { id: "ST011", name: "Siddharth Bose", initial: "SB", status: "unknown" },
-                        { id: "ST012", name: "Neha Kapoor", initial: "NK", status: "unknown" },
-                        { id: "ST013", name: "Arjun Malhotra", initial: "AM", status: "unknown" },
-                        { id: "ST014", name: "Pooja Nair", initial: "PN", status: "unknown" },
-                        { id: "ST015", name: "Ravi Shankar", initial: "RS", status: "unknown" }
-                    ]
-                },
-                {
-                    id: 2,
-                    time: "11:00 AM - 12:30 PM",
-                    subject: "Database Systems",
-                    room: "B-105",
-                    students: [
-                        { id: "ST016", name: "Lakshmi Reddy", initial: "LR", status: "unknown" },
-                        { id: "ST017", name: "Amit Desai", initial: "AD", status: "unknown" },
-                        { id: "ST018", name: "Sanya Khan", initial: "SK", status: "unknown" },
-                        { id: "ST019", name: "Nikhil Jain", initial: "NJ", status: "unknown" },
-                        { id: "ST020", name: "Ritu Agarwal", initial: "RA", status: "unknown" },
-                        { id: "ST021", name: "Saurabh Tiwari", initial: "ST", status: "unknown" },
-                        { id: "ST022", name: "Kavya Menon", initial: "KM", status: "unknown" },
-                        { id: "ST023", name: "Vishal Pandey", initial: "VP", status: "unknown" },
-                        { id: "ST024", name: "Shreya Bose", initial: "SB", status: "unknown" },
-                        { id: "ST025", name: "Gaurav Singh", initial: "GS", status: "unknown" }
-                    ]
-                },
-                {
-                    id: 3,
-                    time: "02:00 PM - 03:30 PM",
-                    subject: "Software Engineering",
-                    room: "A-301",
-                    students: [
-                        { id: "ST026", name: "Monica Gupta", initial: "MG", status: "unknown" },
-                        { id: "ST027", name: "Tarun Bhatia", initial: "TB", status: "unknown" },
-                        { id: "ST028", name: "Aishwarya Roy", initial: "AR", status: "unknown" },
-                        { id: "ST029", name: "Prateek Sharma", initial: "PS", status: "unknown" },
-                        { id: "ST030", name: "Swati Mishra", initial: "SM", status: "unknown" },
-                        { id: "ST031", name: "Abhishek Kumar", initial: "AK", status: "unknown" },
-                        { id: "ST032", name: "Riddhi Patel", initial: "RP", status: "unknown" },
-                        { id: "ST033", name: "Manish Yadav", initial: "MY", status: "unknown" },
-                        { id: "ST034", name: "Pavani Reddy", initial: "PR", status: "unknown" },
-                        { id: "ST035", name: "Sachin Dubey", initial: "SD", status: "unknown" },
-                        { id: "ST036", name: "Nisha Thakur", initial: "NT", status: "unknown" }
-                    ]
-                },
-                {
-                    id: 4,
-                    time: "04:00 PM - 05:30 PM",
-                    subject: "Computer Networks",
-                    room: "C-112",
-                    students: [
-                        { id: "ST037", name: "Rohan Das", initial: "RD", status: "unknown" },
-                        { id: "ST038", name: "Smita Joshi", initial: "SJ", status: "unknown" },
-                        { id: "ST039", name: "Vivek Singh", initial: "VS", status: "unknown" },
-                        { id: "ST040", name: "Anjali Verma", initial: "AV", status: "unknown" },
-                        { id: "ST041", name: "Kunal Roy", initial: "KR", status: "unknown" },
-                        { id: "ST042", name: "Tanya Gupta", initial: "TG", status: "unknown" },
-                        { id: "ST043", name: "Rakesh Kumar", initial: "RK", status: "unknown" },
-                        { id: "ST044", name: "Priyanka Das", initial: "PD", status: "unknown" },
-                        { id: "ST045", name: "Siddhant Bose", initial: "SB", status: "unknown" },
-                        { id: "ST046", name: "Meghna Nair", initial: "MN", status: "unknown" },
-                        { id: "ST047", name: "Arnav Kapoor", initial: "AK", status: "unknown" },
-                        { id: "ST048", name: "Shalini Singh", initial: "SS", status: "unknown" },
-                        { id: "ST049", name: "Devendra Pal", initial: "DP", status: "unknown" },
-                        { id: "ST050", name: "Rhea Mehra", initial: "RM", status: "unknown" }
-                    ]
-                }
-            ]
-        };
-
+        // ── Data Management ──
+        let professorClasses = [];
         let currentClassData = null;
-        let attendanceData = {};
+        let attendanceData = {}; // Stores status by classId: { classId: { studentId: 'present'/'absent' } }
 
-        // ── UI Functions ────────────────────────────────────────────────────
+        // ── Init & Auth ──
+        document.addEventListener('DOMContentLoaded', async function () {
+            // Check auth (logic from auth.js handles the display of body)
+            
+            // UI Helpers
+            document.getElementById('menuButton').addEventListener('click', toggleSidebar);
+            document.getElementById('sidebarOverlay').addEventListener('click', closeSidebar);
+            document.getElementById('closeAttendanceModal').addEventListener('click', closeAttendanceModal);
+
+            document.getElementById('attendanceModal').addEventListener('click', function (e) {
+                if (e.target === this) closeAttendanceModal();
+            });
+
+            createEmbers();
+            
+            // Load Data
+            await fetchDashboard();
+        });
+
+        // ── API Functions ──
+
+        async function fetchDashboard() {
+            // Using authFetch from auth.js
+            const data = await authFetch('/professor/dashboard');
+            
+            if (!data) return; // Error handled by authFetch
+
+            // Update Name
+            document.getElementById('nav-professor-name').textContent = data.professor_name;
+            
+            // 1. Get Current Date Details
+            const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+            const today = new Date();
+            const currentDayName = days[today.getDay()];
+            const displayDate = today.toLocaleDateString('en-GB', { 
+                weekday: 'long', 
+                year: 'numeric', 
+                month: 'long', 
+                day: 'numeric' 
+            });
+
+            // 2. Update Header
+            const headerElement = document.querySelector('.section h2');
+            if(headerElement) headerElement.textContent = `📅 ${displayDate}`;
+
+            // 3. Filter for Today
+            professorClasses = data.classes
+                .filter(cls => cls.day_of_week === currentDayName)
+                .map(cls => ({
+                    id: cls.id,
+                    time: `${cls.start_time} - ${cls.end_time}`,
+                    subject: cls.subject,
+                    room: cls.room_number || "TBD",
+                    section: `${cls.year}-${cls.section}`, // Metadata for display
+                    students: [] // Will be fetched on demand
+                }));
+
+            renderProfessorSchedule();
+        }
+
+        async function fetchRoster(classId) {
+            const data = await authFetch(`/professor/roster/${classId}`);
+            if (data && data.students) {
+                // Return mapped students
+                return data.students.map(s => ({
+                    id: s.reg_no,
+                    name: s.name,
+                    initial: getInitials(s.name),
+                    status: 'unknown'
+                }));
+            }
+            return [];
+        }
+
+        async function saveAttendance() {
+            if (!currentClassData) return;
+            const classId = currentClassData.id;
+            const currentRecords = attendanceData[classId] || {};
+
+            // Prepare Payload
+            const records = Object.entries(currentRecords).map(([reg_no, status]) => ({
+                student_reg_no: reg_no,
+                // Capitalize for Backend Enum ('Present', 'Absent')
+                status: status.charAt(0).toUpperCase() + status.slice(1) 
+            }));
+
+            if (records.length === 0) {
+                alert("Please mark attendance for at least one student.");
+                return;
+            }
+
+            const payload = {
+                timetable_id: classId,
+                date: new Date().toISOString().split('T')[0], // YYYY-MM-DD
+                records: records
+            };
+
+            const saveBtn = document.querySelector('.btn-save');
+            const originalText = saveBtn.innerHTML;
+            saveBtn.innerHTML = '⏳ Saving...';
+
+            const response = await authFetch('/professor/mark-bulk', {
+                method: 'POST',
+                body: JSON.stringify(payload)
+            });
+
+            if (response && response.status === 'success') {
+                saveBtn.innerHTML = '✅ Saved!';
+                saveBtn.style.background = 'var(--low)';
+                setTimeout(() => {
+                    saveBtn.innerHTML = originalText;
+                    saveBtn.style.background = '';
+                    closeAttendanceModal();
+                }, 1500);
+            } else {
+                saveBtn.innerHTML = '❌ Error';
+                alert("Failed to save attendance.");
+                setTimeout(() => {
+                    saveBtn.innerHTML = originalText;
+                }, 2000);
+            }
+        }
+
+        // ── UI Functions ──
+
+        function getInitials(name) {
+            return name
+                .split(' ')
+                .map(n => n[0])
+                .slice(0, 2)
+                .join('')
+                .toUpperCase();
+        }
+
         function toggleSidebar() {
             const sidebar = document.getElementById('sidebar');
             const overlay = document.getElementById('sidebarOverlay');
@@ -1118,7 +1165,13 @@
 
         function renderProfessorSchedule() {
             const container = document.getElementById('professorSchedule');
-            container.innerHTML = professorData.classes.map(cls => `
+            
+            if (professorClasses.length === 0) {
+                container.innerHTML = '<div style="text-align:center; padding:20px;">No classes scheduled for today.</div>';
+                return;
+            }
+
+            container.innerHTML = professorClasses.map(cls => `
                 <div class="schedule-item" onclick="openAttendanceModal(${cls.id})">
                     <div class="status-indicator"></div>
                     <div class="schedule-left">
@@ -1126,32 +1179,50 @@
                         <div class="schedule-subject">${cls.subject}</div>
                         <div class="schedule-meta">
                             <span>📍 ${cls.room}</span>
-                            <span>👥 ${cls.students.length} students</span>
+                            <span>👥 Class: ${cls.section}</span>
                         </div>
                     </div>
                     <div class="schedule-right">
-                        <div class="student-count">${cls.students.length}</div>
+                        <div class="student-count">View Class</div>
                         <button class="mark-attendance-btn">Mark Attendance</button>
                     </div>
                 </div>
             `).join('');
         }
 
-        function openAttendanceModal(classId) {
-            currentClassData = professorData.classes.find(cls => cls.id === classId);
+        async function openAttendanceModal(classId) {
+            // Find class metadata
+            currentClassData = professorClasses.find(cls => cls.id === classId);
             if (!currentClassData) return;
 
-            // Initialize attendance data for this class
+            // Fetch students if not already loaded for this session
+            if (currentClassData.students.length === 0) {
+                const modalBody = document.querySelector('.modal-body');
+                const originalOpacity = modalBody.style.opacity;
+                modalBody.style.opacity = '0.5'; // visual cue
+                
+                try {
+                    currentClassData.students = await fetchRoster(classId);
+                } catch (e) {
+                    console.error("Failed to fetch roster", e);
+                }
+                modalBody.style.opacity = originalOpacity || '1';
+            }
+
+            // Initialize attendance tracking
             attendanceData[classId] = attendanceData[classId] || {};
+            
+            // Set default 'unknown' status if not set
             currentClassData.students.forEach(student => {
                 if (!(student.id in attendanceData[classId])) {
-                    attendanceData[classId][student.id] = student.status;
+                    attendanceData[classId][student.id] = student.status || 'unknown';
                 }
             });
 
+            // Update UI
             document.getElementById('modalClassTitle').textContent = `${currentClassData.subject} - Attendance`;
             document.getElementById('modalClassTime').textContent = currentClassData.time;
-            document.getElementById('modalClassRoom').textContent = currentClassData.room;
+            document.getElementById('modalClassRoom').textContent = `${currentClassData.room} (${currentClassData.section})`;
 
             renderStudentsList();
             updateSummaryStats();
@@ -1175,7 +1246,7 @@
                             <div class="student-avatar">${student.initial}</div>
                             <div class="student-details">
                                 <div class="student-name">${student.name}</div>
-                                <div class="student-id">ID: ${student.id}</div>
+                                <div class="student-id">Reg: ${student.id}</div>
                             </div>
                         </div>
                         <div class="attendance-status">
@@ -1203,6 +1274,8 @@
             }
             attendanceData[currentClassData.id][studentId] = status;
 
+            // Optimistic update: re-render specific button styles could be faster, 
+            // but re-rendering list is safer for consistency
             renderStudentsList();
             updateSummaryStats();
         }
@@ -1228,60 +1301,11 @@
             const present = Object.values(classData).filter(s => s === 'present').length;
             const absent = Object.values(classData).filter(s => s === 'absent').length;
             const total = currentClassData.students.length;
-            const unknown = total - present - absent;
 
             document.getElementById('presentCount').textContent = present;
             document.getElementById('absentCount').textContent = absent;
             document.getElementById('totalCount').textContent = total;
-
-            // Update unknown count if needed
-            if (unknown > 0) {
-                console.log(`${unknown} students yet to be marked`);
-            }
         }
-
-        function saveAttendance() {
-            if (!currentClassData) return;
-
-            // Simulate API call
-            console.log('Saving attendance for', currentClassData.subject);
-            console.log('Attendance data:', attendanceData[currentClassData.id]);
-
-            // Show success message
-            const saveBtn = document.querySelector('.btn-save');
-            const originalText = saveBtn.innerHTML;
-            saveBtn.innerHTML = '✅ Saved!';
-            saveBtn.style.background = 'var(--low)';
-
-            setTimeout(() => {
-                saveBtn.innerHTML = originalText;
-                saveBtn.style.background = '';
-                closeAttendanceModal();
-            }, 1500);
-        }
-
-        // ── Event Listeners ─────────────────────────────────────────────────
-        document.addEventListener('DOMContentLoaded', function () {
-            // Initialize UI
-            document.getElementById('nav-professor-name').textContent = professorData.name;
-            document.getElementById('logoutBtn').style.display = 'none'; // Demo mode
-
-            // Sidebar functionality
-            document.getElementById('menuButton').addEventListener('click', toggleSidebar);
-            document.getElementById('sidebarOverlay').addEventListener('click', closeSidebar);
-            document.getElementById('closeAttendanceModal').addEventListener('click', closeAttendanceModal);
-
-            // Close modal when clicking outside
-            document.getElementById('attendanceModal').addEventListener('click', function (e) {
-                if (e.target === this) closeAttendanceModal();
-            });
-
-            // Create floating embers effect
-            createEmbers();
-
-            // Render schedule
-            renderProfessorSchedule();
-        });
 
         function createEmbers() {
             const container = document.getElementById('floatingEmbers');

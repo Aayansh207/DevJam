@@ -12,6 +12,7 @@
         rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
     <style>
+        /* Styles remain exactly the same */
         * {
             margin: 0;
             padding: 0;
@@ -20,13 +21,10 @@
 
         :root {
             --background: #0f0c08;
-            /* Deep Obsidian */
             --card-bg: rgba(26, 22, 18, 0.9);
             --primary: hsl(38, 80%, 55%);
-            /* Gold */
             --primary-dark: hsl(38, 90%, 35%);
             --accent: hsl(0, 65%, 45%);
-            /* Crimson */
             --text-main: #e5e0d8;
             --text-muted: #a09586;
             --border-gold: rgba(184, 134, 11, 0.3);
@@ -46,7 +44,6 @@
             position: relative;
         }
 
-        /* Ambient Background Graphics */
         .vignette {
             position: fixed;
             inset: 0;
@@ -87,7 +84,6 @@
             }
         }
 
-        /* Login Card */
         .login-card {
             width: 100%;
             max-width: 440px;
@@ -116,7 +112,6 @@
             }
         }
 
-        /* Decorative Corners */
         .login-card::before,
         .login-card::after {
             content: "";
@@ -140,7 +135,6 @@
             border-top: 0;
         }
 
-        /* Header Branding */
         .logo-box {
             margin-bottom: 35px;
         }
@@ -185,7 +179,6 @@
             margin-top: 5px;
         }
 
-        /* Forms */
         .form-group {
             margin-bottom: 20px;
             text-align: left;
@@ -234,7 +227,6 @@
             border: none;
         }
 
-        /* Action Buttons */
         .btn-submit {
             width: 100%;
             padding: 16px;
@@ -275,7 +267,6 @@
             text-decoration: underline;
         }
 
-        /* Error Shake Animation */
         .shake {
             animation: shake 0.4s ease-in-out;
         }
@@ -338,14 +329,12 @@
     </div>
 
     <script>
-        // --- 1. Visual Effects (Embers) ---
-        // (Keep your existing ember code here...)
+        // --- 1. Visual Effects ---
         const container = document.getElementById('emberContainer');
         if (container) {
             for (let i = 0; i < 20; i++) {
                 const ember = document.createElement('div');
                 ember.className = 'ember';
-                const size = Math.random() * 4 + 2;
                 ember.style.left = `${Math.random() * 100}vw`;
                 ember.style.animationDuration = `${Math.random() * 15 + 10}s`;
                 ember.style.animationDelay = `-${Math.random() * 20}s`;
@@ -358,9 +347,8 @@
         const submitBtn = form.querySelector('.btn-submit');
         const usernameInput = document.getElementById('username');
         const passwordInput = document.getElementById('password');
-
-        // Toggle Password
         const eyeBtn = document.getElementById('eyeBtn');
+
         if (eyeBtn) {
             eyeBtn.addEventListener('click', () => {
                 const isSecret = passwordInput.type === 'password';
@@ -389,18 +377,16 @@
 
                 if (!response.ok) throw new Error(data.detail || "Unauthorized");
 
-                // --- SUCCESS ---
+                // --- KEY FIXES HERE ---
                 localStorage.setItem('access_token', data.access_token);
-                localStorage.setItem('user_role', data.role);
+                localStorage.setItem('role', data.role); // Correct Key 'role'
                 localStorage.setItem('user_name', data.student_name || data.name);
 
                 if (data.role === 'student') {
                     localStorage.setItem('user_year', data.year);
                     localStorage.setItem('user_section', data.section);
-
-                    // CHECK FOR FIRST LOGIN
                     if (data.is_first_login) {
-                        alert("Security Notice: You are using your default password. Please update your password in the profile section.");
+                        alert("Security Notice: Please update your default password.");
                         localStorage.setItem('force_password_change', 'true');
                     }
                 }
@@ -410,8 +396,11 @@
 
                 setTimeout(() => {
                     if (data.role === 'professor') {
-                        window.location.href = 'professor_dashboard.html';
+                        // FIX: Redirect Professors to the Assignments page (or Dashboard if you have it)
+                        // This prevents opening the Student Portal (profile.html)
+                        window.location.href = 'Assignments-prof.html';
                     } else {
+                        // Students go to profile
                         window.location.href = 'profile.html';
                     }
                 }, 1000);
@@ -422,10 +411,9 @@
                 submitBtn.style.background = "var(--accent)";
                 submitBtn.disabled = false;
 
-                // Shake Animation trigger
                 const card = document.getElementById('card');
-                card.classList.remove('shake'); // reset
-                void card.offsetWidth; // trigger reflow
+                card.classList.remove('shake');
+                void card.offsetWidth;
                 card.classList.add('shake');
             }
         });
