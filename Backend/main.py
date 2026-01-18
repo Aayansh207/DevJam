@@ -745,3 +745,11 @@ def vote_feed_post(
         
     new_count = feed.vote_post_logic(conn, current_user['email'], payload.post_id, payload.vote_type)
     return {"status": "success", "new_count": new_count}
+
+@app.get("/api/professor/assignments")
+def get_created_assignments(current_user: dict = Depends(get_current_user)):
+    """(Professor) View assignments I have created."""
+    if current_user["role"] != "professor":
+        raise HTTPException(status_code=403, detail="Unauthorized")
+        
+    return assignment.get_professor_assignments_logic(current_user["id"])

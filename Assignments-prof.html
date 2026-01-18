@@ -12,6 +12,7 @@
         rel="stylesheet">
 
     <style>
+        /* [Kept your original CSS styles exactly as they were] */
         * {
             margin: 0;
             padding: 0;
@@ -88,9 +89,6 @@
             }
         }
 
-        /* ────────────────────────────────────────────────
-           NAVBAR  ─ same as timetable page
-        ──────────────────────────────────────────────── */
         .navbar {
             position: fixed;
             top: 0;
@@ -168,9 +166,6 @@
             white-space: nowrap;
         }
 
-        /* ────────────────────────────────────────────────
-           SIDEBAR  ─ same as timetable page
-        ──────────────────────────────────────────────── */
         .sidebar-overlay {
             display: none;
             position: fixed;
@@ -265,7 +260,6 @@
             transform: translateX(0);
         }
 
-        /* Main layout adjustment */
         .main-content {
             padding-top: 80px;
             margin-left: 0;
@@ -302,34 +296,54 @@
             font-size: 1.12rem;
         }
 
-        /* Controls */
+        /* --- UPDATED FILTER DESIGN START --- */
         .controls-section {
             display: flex;
-            justify-content: space-between;
+            justify-content: center;
+            /* Centered for better aesthetics */
             align-items: center;
             margin: 28px 0 32px;
             flex-wrap: wrap;
             gap: 16px;
         }
 
-        .filter-btn {
-            padding: 9px 18px;
-            border: 1px solid var(--border);
-            border-radius: 8px;
+        .filter-group {
+            display: inline-flex;
             background: white;
+            padding: 4px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+
+        .filter-btn {
+            padding: 8px 24px;
+            border: none;
+            border-radius: 6px;
+            background: transparent;
+            color: var(--muted-fg);
             cursor: pointer;
-            transition: all 0.2s;
+            transition: all 0.3s ease;
+            font-family: 'Cinzel', serif;
+            /* Royal font */
             font-size: 0.95rem;
-            font-weight: 500;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+
+        .filter-btn:hover {
+            color: var(--primary);
+            background: rgba(184, 134, 11, 0.1);
         }
 
         .filter-btn.active {
             background: var(--primary);
-            color: white;
-            border-color: var(--primary);
+            color: var(--primary-fg);
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
         }
 
-        /* Assignment Cards */
+        /* --- UPDATED FILTER DESIGN END --- */
+
         .assignments-grid {
             display: grid;
             grid-template-columns: 1fr;
@@ -429,7 +443,6 @@
             text-align: right;
         }
 
-        /* FAB */
         .fab {
             position: fixed;
             bottom: 32px;
@@ -453,7 +466,6 @@
             transform: scale(1.14) rotate(6deg);
         }
 
-        /* Modals */
         .modal-overlay {
             position: fixed;
             inset: 0;
@@ -624,6 +636,19 @@
             color: #777;
             font-size: 1.1rem;
         }
+
+        .download-link {
+            color: var(--gold-dark);
+            font-size: 0.9rem;
+            font-weight: bold;
+            text-decoration: none;
+            display: inline-block;
+            margin-top: 4px;
+        }
+
+        .download-link:hover {
+            text-decoration: underline;
+        }
     </style>
 </head>
 
@@ -631,7 +656,6 @@
 
     <div class="floating-embers" id="floatingEmbers"></div>
 
-    <!-- Navbar ─ identical to timetable page -->
     <nav class="navbar">
         <div class="navbar-border"></div>
         <div class="navbar-content">
@@ -650,10 +674,14 @@
                     <span class="nav-title">CAMPUS CHANAKYA</span>
                 </div>
             </div>
+            <div style="display:flex; align-items:center; gap:20px;">
+                <span id="nav-user-name" style="color:var(--primary); font-weight:600;">Welcome, Professor</span>
+                <a href="#" id="logoutBtn"
+                    style="color:var(--primary); text-decoration:none; font-weight:500;">Logout</a>
+            </div>
         </div>
     </nav>
 
-    <!-- Sidebar & Overlay ─ identical to timetable page -->
     <div class="sidebar-overlay" id="sidebarOverlay"></div>
 
     <aside class="sidebar" id="sidebar">
@@ -665,7 +693,6 @@
                 </svg>
                 <span class="sidebar-label">Dashboard</span>
             </a>
-
             <a href="Announcement.html" class="sidebar-item">
                 <svg class="sidebar-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -673,7 +700,6 @@
                 </svg>
                 <span class="sidebar-label">Announcements</span>
             </a>
-
             <a href="timetable-prof.html" class="sidebar-item">
                 <svg class="sidebar-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -681,7 +707,6 @@
                 </svg>
                 <span class="sidebar-label">Timetable</span>
             </a>
-
             <a href="Attendance-Prof.html" class="sidebar-item">
                 <svg class="sidebar-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -689,7 +714,6 @@
                 </svg>
                 <span class="sidebar-label">Attendance</span>
             </a>
-
             <a href="Assignments-prof.html" class="sidebar-item active">
                 <svg class="sidebar-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -697,7 +721,6 @@
                 </svg>
                 <span class="sidebar-label">Assignments</span>
             </a>
-
             <a href="results-prof.html" class="sidebar-item">
                 <svg class="sidebar-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -705,7 +728,6 @@
                 </svg>
                 <span class="sidebar-label">Results</span>
             </a>
-
             <a href="feed.html" class="sidebar-item">
                 <svg class="sidebar-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -722,7 +744,7 @@
             <p class="page-subtitle">Create, manage and track assignments for your sections</p>
 
             <div class="controls-section">
-                <div>
+                <div class="filter-group">
                     <button class="filter-btn active" data-filter="all">All</button>
                     <button class="filter-btn" data-filter="active">Active</button>
                     <button class="filter-btn" data-filter="past">Past</button>
@@ -733,10 +755,8 @@
         </div>
     </main>
 
-    <!-- Floating Action Button -->
     <button class="fab" id="createAssignmentBtn">+</button>
 
-    <!-- Create Assignment Modal -->
     <div class="modal-overlay" id="createModal">
         <div class="modal">
             <div class="modal-header">Create New Assignment</div>
@@ -747,19 +767,9 @@
                 </div>
 
                 <div class="form-group">
-                    <label>Subject / Course</label>
-                    <input type="text" id="assignSubject" value="Engineering Mathematics – II" readonly>
-                </div>
-
-                <div class="form-group">
-                    <label>Section / Class</label>
+                    <label>Select Class (Section/Subject)</label>
                     <select id="assignSection">
-                        <option value="">Select section...</option>
-                        <option value="CSE-A">CSE - A</option>
-                        <option value="CSE-B">CSE - B</option>
-                        <option value="IT-A">IT - A</option>
-                        <option value="ECE-C">ECE - C</option>
-                        <option value="ME-A">ME - A</option>
+                        <option value="">Loading classes...</option>
                     </select>
                 </div>
 
@@ -770,8 +780,12 @@
 
                 <div class="form-group">
                     <label>Description / Instructions</label>
-                    <textarea id="assignDesc" rows="4"
-                        placeholder="Enter detailed instructions, topics, marking scheme..."></textarea>
+                    <textarea id="assignDesc" rows="4" placeholder="Enter detailed instructions..."></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label>Attachment (Optional PDF/Doc)</label>
+                    <input type="file" id="assignFile">
                 </div>
 
                 <div class="form-actions">
@@ -783,7 +797,6 @@
         </div>
     </div>
 
-    <!-- Submission View Modal -->
     <div class="modal-overlay" id="submissionModal">
         <div class="modal">
             <div class="modal-header">Submissions - <span id="viewTitle"></span></div>
@@ -793,163 +806,251 @@
         </div>
     </div>
 
+    <script src="auth.js"></script>
     <script>
-        // Dummy data
-        let assignments = [
-            { id: 1, title: "Unit Test - 3 (Matrices & Determinants)", subject: "Engineering Mathematics – II", section: "CSE-A", created: "2026-01-05", deadline: "2026-01-25T23:59", description: "Solve all problems from Chapter 4 and 5.", total: 68, submitted: 41 },
-            { id: 2, title: "Assignment 4 - Vector Calculus", subject: "Engineering Mathematics – II", section: "IT-A", created: "2026-01-10", deadline: "2026-02-08T23:59", description: "Gradient, Divergence, Curl + proofs.", total: 57, submitted: 12 },
-            { id: 3, title: "Mid-Term Preparation Sheet", subject: "Engineering Mathematics – II", section: "ECE-C", created: "2026-01-12", deadline: "2026-02-15T23:59", description: "30 mixed questions (MCQ + descriptive).", total: 62, submitted: 0 }
-        ];
+        /**
+         * 1. SECURE ROUTE PROTECTION
+         */
+        (function protectProfessorRoute() {
+            const token = localStorage.getItem('access_token');
+            const role = localStorage.getItem('role');
+            if (!token || role !== 'professor') {
+                console.error("Access Denied: Missing token or invalid role.");
+                window.location.href = 'login.html';
+            }
+        })();
 
-        const dummyStudents = {
-            "CSE-A": ["Aayush Kumar", "Priya Singh", "Rohan Gupta", "Sneha Patel", "Vikram Joshi", "Anita Rao", "Karan Mehta"],
-            "IT-A": ["Lakshmi Reddy", "Amit Desai", "Sanya Khan", "Nikhil Jain", "Ritu Agarwal", "Saurabh Tiwari"],
-            "ECE-C": ["Monica Gupta", "Tarun Bhatia", "Aishwarya Roy", "Prateek Sharma", "Swati Mishra", "Abhishek Kumar"]
-        };
+        let assignments = [];
+        let currentFilter = 'all'; // State for the filter
 
-        const grid = document.getElementById('assignmentsGrid');
+        document.addEventListener('DOMContentLoaded', async () => {
+            createEmbers();
+            if (typeof updateGlobalUI === "function") updateGlobalUI();
+            if (typeof setupGlobalLogout === "function") setupGlobalLogout();
 
-        function renderAssignments() {
-            grid.innerHTML = '';
+            await loadProfessorClasses();
+            await fetchProfessorAssignments();
 
-            if (!assignments.length) {
-                grid.innerHTML = `<div class="empty-state"><h2>No assignments yet</h2><p>Use the + button to create one</p></div>`;
+            // Initialize Filter Buttons
+            setupFilters();
+        });
+
+        /**
+         * NEW: Setup Filter Button Logic
+         */
+        function setupFilters() {
+            const buttons = document.querySelectorAll('.filter-btn');
+            buttons.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    // Update Visuals
+                    buttons.forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+
+                    // Update Logic
+                    currentFilter = btn.getAttribute('data-filter');
+                    renderAssignments();
+                });
+            });
+        }
+
+        /**
+         * 2. LOAD CLASSES
+         */
+        async function loadProfessorClasses() {
+            const classDropdown = document.getElementById('assignSection');
+            try {
+                const classes = await authFetch("/teacher/my-classes");
+                classDropdown.innerHTML = '<option value="">Select Class...</option>';
+
+                if (classes && classes.length > 0) {
+                    classes.forEach(c => {
+                        const option = document.createElement('option');
+                        option.value = JSON.stringify(c);
+                        option.textContent = `${c.subject} (${c.section} - Year ${c.year})`;
+                        classDropdown.appendChild(option);
+                    });
+                } else {
+                    classDropdown.innerHTML = '<option value="">No classes found in timetable</option>';
+                }
+            } catch (err) {
+                console.error("Error loading classes:", err);
+            }
+        }
+
+        /**
+         * 3. FETCH ASSIGNMENTS
+         */
+        async function fetchProfessorAssignments() {
+            const data = await authFetch("/professor/assignments");
+            assignments = data || [];
+            renderAssignments();
+        }
+
+        /**
+         * 4. CREATE ASSIGNMENT
+         */
+        async function createAssignment() {
+            const title = document.getElementById('assignTitle').value.trim();
+            const classSelector = document.getElementById('assignSection').value;
+            const deadline = document.getElementById('assignDeadline').value;
+            const description = document.getElementById('assignDesc').value.trim();
+            const fileInput = document.getElementById('assignFile');
+
+            if (!title || !classSelector || !deadline) {
+                alert("Title, Class, and Deadline are required.");
                 return;
             }
 
-            assignments.forEach(ass => {
-                const percent = Math.round((ass.submitted / ass.total) * 100) || 0;
+            const classData = JSON.parse(classSelector);
+            const formData = new FormData();
+            formData.append('subject', classData.subject);
+            formData.append('section', classData.section);
+            formData.append('year', classData.year);
+            formData.append('title', title);
+            formData.append('description', description);
+            formData.append('deadline', deadline);
+
+            if (fileInput && fileInput.files[0]) {
+                formData.append('file', fileInput.files[0]);
+            }
+
+            try {
+                const response = await fetch("http://127.0.0.1:8000/api/assignments", {
+                    method: "POST",
+                    headers: {
+                        "Authorization": `Bearer ${localStorage.getItem('access_token')}`
+                    },
+                    body: formData
+                });
+
+                const result = await response.json();
+
+                if (response.ok) {
+                    alert("Assignment Published Successfully!");
+                    document.getElementById('createModal').classList.remove('active');
+                    await fetchProfessorAssignments();
+                } else {
+                    alert(`Error: ${result.detail || "Failed to publish"}`);
+                }
+            } catch (error) {
+                console.error("Submission Error:", error);
+                alert("Connection to server failed.");
+            }
+        }
+
+        /**
+         * 5. RENDER LOGIC - NOW WITH FILTERING
+         */
+        function renderAssignments() {
+            const grid = document.getElementById('assignmentsGrid');
+            grid.innerHTML = '';
+
+            const now = new Date();
+
+            // Filter the assignments array based on currentFilter
+            const filteredAssignments = assignments.filter(ass => {
+                const deadlineDate = new Date(ass.deadline);
+                if (currentFilter === 'active') {
+                    return deadlineDate >= now;
+                } else if (currentFilter === 'past') {
+                    return deadlineDate < now;
+                }
+                return true; // 'all'
+            });
+
+            if (!filteredAssignments.length) {
+                grid.innerHTML = `
+                <div class="empty-state">
+                    <h2 class="font-royal">No assignments found</h2>
+                    <p>Change filter or create a new assignment.</p>
+                </div>`;
+                return;
+            }
+
+            filteredAssignments.forEach(ass => {
                 const card = document.createElement('div');
                 card.className = 'assignment-card';
-                card.onclick = () => showSubmissions(ass);
+
+                // Click card to view submissions
+                card.onclick = (e) => {
+                    // Prevent modal opening if clicking the download link
+                    if (e.target.classList.contains('download-link')) return;
+                    showSubmissions(ass);
+                };
+
+                let fileLink = '';
+                if (ass.file_path) {
+                    const BASE_URL = "http://127.0.0.1:8000";
+                    const cleanPath = ass.file_path.replace(/\\/g, "/").replace(/^\//, "");
+                    const fullUrl = `${BASE_URL}/${cleanPath}`;
+                    fileLink = `<a href="${fullUrl}" target="_blank" class="download-link">📎 Download Attachment</a>`;
+                }
 
                 card.innerHTML = `
-                    <div class="card-header">${ass.title}</div>
-                    <div class="card-body">
-                        <div class="card-meta">
-                            <div><strong>Subject:</strong> ${ass.subject}</div>
-                            <div><strong>Section:</strong> ${ass.section}</div>
-                            <div><strong>Deadline:</strong> ${new Date(ass.deadline).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}</div>
-                        </div>
-                        <div class="submission-bar">
-                            <div class="submission-fill" style="width: ${percent}%"></div>
-                        </div>
-                        <div class="submission-text">
-                            ${ass.submitted} / ${ass.total} submitted (${percent}%)
-                        </div>
+                <div class="card-header">${ass.title}</div>
+                <div class="card-body">
+                    <div class="card-meta">
+                        <div><strong>Subject:</strong> ${ass.subject}</div>
+                        <div><strong>Section:</strong> ${ass.section}</div>
+                        <div><strong>Deadline:</strong> ${new Date(ass.deadline).toLocaleString()}</div>
                     </div>
-                `;
+                    ${fileLink}
+                    <div class="submission-text" style="margin-top:10px;">Click to view student list</div>
+                </div>
+            `;
                 grid.appendChild(card);
             });
         }
 
-        function showSubmissions(ass) {
+        async function showSubmissions(ass) {
             document.getElementById('viewTitle').textContent = ass.title;
-
             const list = document.getElementById('studentList');
+            list.innerHTML = '<p style="text-align:center; padding:20px;">Fetching student data...</p>';
+
+            const students = await authFetch(`/teacher/results/students?section=${ass.section}&year=${ass.year}`);
+
             list.innerHTML = '';
-
-            const students = dummyStudents[ass.section] || ["Student A", "Student B", "Student C"];
-
-            students.forEach((name, i) => {
-                const submitted = i < ass.submitted;
-                const item = document.createElement('div');
-                item.className = 'student-item';
-                item.innerHTML = `
-                    <span class="student-name">${name}</span>
-                    <div>
-                        <span class="status-tag ${submitted ? 'status-submitted' : 'status-pending'}">
-                            ${submitted ? 'Submitted' : 'Pending'}
-                        </span>
-                        ${submitted ? `<button class="view-btn" onclick="alert('Viewing submission of ${name} (demo)')">View</button>` : ''}
-                    </div>
+            if (!students || students.length === 0) {
+                list.innerHTML = '<p>No students found for this section.</p>';
+            } else {
+                students.forEach(student => {
+                    const item = document.createElement('div');
+                    item.className = 'student-item';
+                    item.innerHTML = `
+                    <span class="student-name">${student.name}</span>
+                    <span class="status-tag status-pending">Pending</span>
                 `;
-                list.appendChild(item);
-            });
-
+                    list.appendChild(item);
+                });
+            }
             document.getElementById('submissionModal').classList.add('active');
         }
 
-        function createAssignment() {
-            const title = document.getElementById('assignTitle').value.trim();
-            const section = document.getElementById('assignSection').value;
-            const deadline = document.getElementById('assignDeadline').value;
-            const desc = document.getElementById('assignDesc').value.trim();
+        // Modal & Sidebar Controls
+        const menuBtn = document.getElementById('menuButton');
+        const sidebar = document.getElementById('sidebar');
+        const overlay = document.getElementById('sidebarOverlay');
+        const createBtn = document.getElementById('createAssignmentBtn');
+        const createModal = document.getElementById('createModal');
 
-            if (!title || !section || !deadline) {
-                alert("Title, section and deadline are required.");
-                return;
-            }
-
-            const newAss = {
-                id: Date.now(),
-                title,
-                subject: "Engineering Mathematics – II",
-                section,
-                created: new Date().toISOString().split('T')[0],
-                deadline,
-                description: desc || "No description provided.",
-                total: 55 + Math.floor(Math.random() * 25),
-                submitted: 0
-            };
-
-            assignments.unshift(newAss);
-            renderAssignments();
-            document.getElementById('createModal').classList.remove('active');
-
-            document.getElementById('assignTitle').value = '';
-            document.getElementById('assignSection').value = '';
-            document.getElementById('assignDeadline').value = '';
-            document.getElementById('assignDesc').value = '';
-        }
-
-        // ────────────────────────────────────────────────
-        //  Sidebar toggle  (same as timetable page)
-        // ────────────────────────────────────────────────
-        document.addEventListener('DOMContentLoaded', () => {
-            createEmbers();
-            renderAssignments();
-
-            const menuBtn = document.getElementById('menuButton');
-            const sidebar = document.getElementById('sidebar');
-            const overlay = document.getElementById('sidebarOverlay');
-            const createBtn = document.getElementById('createAssignmentBtn');
-            const createModal = document.getElementById('createModal');
-            const submissionModal = document.getElementById('submissionModal');
-
-            menuBtn?.addEventListener('click', () => {
-                sidebar.classList.toggle('open');
-                overlay.classList.toggle('active');
-            });
-
-            overlay?.addEventListener('click', () => {
-                sidebar.classList.remove('open');
-                overlay.classList.remove('active');
-            });
-
-            createBtn.onclick = () => createModal.classList.add('active');
-
-            createModal.onclick = e => {
-                if (e.target === createModal) createModal.classList.remove('active');
-            };
-
-            submissionModal.onclick = e => {
-                if (e.target === submissionModal) submissionModal.classList.remove('active');
-            };
-        });
+        menuBtn?.addEventListener('click', () => { sidebar.classList.toggle('open'); overlay.classList.toggle('active'); });
+        overlay?.addEventListener('click', () => { sidebar.classList.remove('open'); overlay.classList.remove('active'); });
+        createBtn.onclick = () => createModal.classList.add('active');
+        window.onclick = e => {
+            if (e.target === createModal) createModal.classList.remove('active');
+            if (e.target === document.getElementById('submissionModal')) document.getElementById('submissionModal').classList.remove('active');
+        };
 
         function createEmbers() {
             const container = document.getElementById('floatingEmbers');
-            for (let i = 0; i < 10; i++) {
+            for (let i = 0; i < 15; i++) {
                 const em = document.createElement('div');
                 em.className = 'ember';
-                const sz = Math.random() * 5 + 3;
+                const sz = Math.random() * 4 + 2;
                 em.style.left = Math.random() * 100 + 'vw';
                 em.style.width = em.style.height = sz + 'px';
                 em.style.background = `radial-gradient(circle, hsla(43,100%,60%,0.8), hsla(35,100%,50%,0.4))`;
-                em.style.boxShadow = `0 0 ${sz * 2}px hsla(43,100%,60%,0.3)`;
-                em.style.animationDuration = (Math.random() * 18 + 22) + 's';
-                em.style.animationDelay = (Math.random() * -25) + 's';
+                em.style.animationDuration = (Math.random() * 10 + 15) + 's';
                 container.appendChild(em);
             }
         }

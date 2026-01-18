@@ -33,6 +33,8 @@ def get_db():
 # PROFESSOR FUNCTIONS
 # =======================
 
+
+
 def get_teacher_classes(teacher_id: int):
     """Fetch distinct classes a professor teaches to populate dropdowns."""
     conn = get_db()
@@ -170,3 +172,17 @@ def ai_get_help(assignment_desc: str, student_query: str, mode: str):
         return response.text
     except Exception as e:
         return f"AI Error: {str(e)}"
+    
+def get_professor_assignments_logic(teacher_id: int):
+    """Fetch all assignments created by a specific professor."""
+    conn = get_db()
+    cursor = conn.cursor()
+    query = """
+        SELECT * FROM assignments 
+        WHERE teacher_id = ? 
+        ORDER BY created_at DESC
+    """
+    cursor.execute(query, (teacher_id,))
+    rows = cursor.fetchall()
+    conn.close()
+    return [dict(row) for row in rows]
