@@ -4,48 +4,63 @@
 
 ### ***The AI-Powered Guardian & Advisor for University Life***
 
-**Campus Chanakya** is a next-generation University ERP and Student Community platform designed to replace outdated portals with an intelligent, centralized assistant. Named after the legendary scholar, it uses **Google Gemini 1.5** to act as a wise "Chanakya," guiding students through academics, placements, and campus life.
+**Campus Chanakya** is a next-generation University ERP and Student Community platform designed to replace outdated portals with an intelligent, centralized assistant. Named after the legendary scholar, it uses **Google Gemini 3 Flash Preview** to act as a wise "Chanakya," guiding students through academics, placements, and campus life.
 
 ## ---
 
 **🚀 Key Features**
 
-Campus Chanakya is not just a database; it is an **Agentic Workflow** system that actively helps students.
+Campus Chanakya acts as an **Agentic Workflow** system, guiding the student through every aspect of campus life across 8 distinct modules.
 
-### **🧠 1\. AI-Powered "Chanakya" Advisor**
+### **1\. 📊 Unified Smart Dashboard**
 
-* **Attendance Strategist:** Not just a tracker. Students can ask *"Can I bunk tomorrow?"* and Chanakya analyzes their current attendance %, calculates the impact, and advises them (strict but helpful tone).  
-* **Assignment Assistant:**  
-  * **"Plan Mode":** Generates a step-by-step checklist to solve assignments without giving the answer.  
-  * **"Explain Mode":** Explains complex concepts related to the assignment query.  
-* **Personalized Club Recommendations:** Uses AI to match a student's varied interests (e.g., "I like coding and drama") with the specific culture of college clubs.
+* **KPI Cards:** Instantly view high-level metrics including **Cumulative Performance Index (6.59)**, **Overall Attendance (84%)**, and **Institute Rank (3)**.  
+* **Priority Feeds:** "Recent Assignments" and "Official Announcements" widgets are placed front-and-center, ensuring critical deadlines are never missed.  
+* **Live Schedule:** A timeline view of the day's classes with room numbers (e.g., "NLH1").
 
-### **📢 2\. Smart Notice Board (OCR \+ AI)**
+### **2\. 📢 Smart Announcements (OCR \+ AI)**
 
-* **Automated Digitization:** Upload an image or PDF of a physical notice board.  
-* **Intelligent Parsing:** Uses **OCR (EasyOCR)** to read the text.  
-* **AI Metadata:** Gemini automatically generates a:  
-  * Catchy Title (no more "Notice\_final.pdf")  
-  * One-line summary  
-  * Importance Score (0-100)  
-  * Category tags (Exam, Fest, Admin)  
-  * Extracted Deadlines (synced to calendar)
+* **AI Metadata Cards:** Every notice is processed by Gemini to generate a clean **"AI Summary"** and a concise **"AI Generated Title"** (replacing vague filenames).  
+* **Relevance Scoring:** A dynamic badge (e.g., **"Relevance: 100%"**) tells the student exactly how important the notice is to them specifically.  
+* **Categorization:** Auto-tagged labels such as B.TECH, SCHOLARSHIP, or DISCIPLINE for quick filtering.
 
-### **💼 3\. TPO & Placement Intelligence**
+### **3\. 🗓️ Dynamic Timetable**
 
-* **Resume vs. Job Match:** Automatically checks student eligibility (CGPA, Branch) against company criteria.  
-* **Company Deep Dives:** Generates AI summaries of 50+ page company PPTs, highlighting "Core Focus," "Tech Stack," and "CTC Breakdown."  
-* **Probable Questions:** Predicts interview questions based on company history and role.
+* **Visual Grid:** A clear, color-coded weekly view separating lectures, labs, and breaks.  
+* **Location Intelligence:** Each slot clearly displays the subject (e.g., "Computer Programming") along with the specific **Room Code** (e.g., "NLH2", "GS1") in a distinct pill.
 
-### **🛡️ 4\. The "Clean Feed" Social Network**
+### **4\. 🛡️ Attendance & "Bunk" Advisor**
 
-* **AI Content Moderation:** Every post is pre-screened by Gemini. It blocks hate speech/toxicity while allowing constructive complaints.  
-* **Auto-Categorization:** Automatically tags posts as "Lost & Found," "Event," or "Opinion."
+* **Real-Time Status:** The "Today's Schedule" section marks classes as **"Live"** or **"Next"** to keep students synchronized.  
+* **Strategic Insights:** Instead of just a percentage, Chanakya gives actionable advice for every subject:  
+  * *Safe Zone:* **"You can miss 1 more class while staying above 75%."**  
+  * *Danger Zone:* **"You must attend the next 3 consecutive classes to reach 75%."**  
+* **Detailed Metrics:** Breakdown of "Present", "Absent", and "Total" classes for full transparency.
 
-### **📊 5\. Academic Core**
+### **5\. 📝 AI-Assisted Assignments**
 
-* **Result Analysis:** View SGPA/CGPA history and calculate **Class Rank** dynamically.  
-* **Hybrid Authentication:** Supports first-time login via RegNo and secure password hashing for subsequent logins.
+* **Deadline Tracker:** Cards display a countdown (e.g., **"2 days left"**) and status tags like Urgent or Overdue.  
+* **Smart Filters:** Quickly toggle between "Due Soon", "Overdue", and "Submitted" tasks.  
+* **Resource Access:** A direct **"See Original Document"** button allows students to preview the professor's prompt without leaving the dashboard.
+
+### **6\. 🎭 Clubs & Committees**
+
+* **Discovery Hub:** A visual gallery of all campus bodies, from the **"Garba Committee"** to the **"Robotics Club"**.  
+* **Smart Filtering:** One-click tags to filter clubs by type: Technical, Cultural, or Sports.  
+* **Tag System:** Each club card highlights its focus areas (e.g., "Dance", "Coding", "Aeromodelling") to help students find their tribe.
+
+### **7\. 📈 Exam Results & Analytics**
+
+* **Transcript View:** A digital report card showing **Current SGPA**, **Cumulative GPA**, and **Total Credits** earned.  
+* **Granular Breakdown:** A detailed table listing every subject with its Code, Credits, Internal/External marks, and Final Grade.  
+* **Export Options:** Students can filter results by Semester and download the official transcript as a PDF.
+
+### **8\. 💬 "Clean Feed" Social Network**
+
+* **Anonymous Community:** A Reddit-style feed where students can share opinions, confessions, or questions anonymously.  
+* **AI Auto-Categorization:** Gemini automatically tags posts into buckets like General | Student, Opinion | Student, or Announcement.  
+* **Engagement:** Features an **Upvote/Downvote** system to highlight the most relevant community discussions.  
+* **Safety First:** AI moderation actively scans for toxicity, ensuring the feed remains constructive.
 
 ## ---
 
@@ -108,7 +123,6 @@ uvicorn main:app \--reload
 ├── assignment.py        \# Assignment handling & AI help  
 ├── feed.py              \# Social feed with AI Moderation  
 ├── clubs.py             \# Club recommendations logic  
-├── tpo.py               \# Placement & Company analysis  
 ├── results.py           \# CGPA/SGPA & Rank calculation  
 ├── data/                \# Database & Upload storage  
 └── .env                 \# API Keys
@@ -131,17 +145,14 @@ uvicorn main:app \--reload
 * **Alumni Connect:** Matching current students with alumni based on project stacks.  
 * **Voice Assistant:** "Hey Chanakya, what's my attendance in Physics?"
 
-### ---
+## ---
 
 **👨‍💻 Contributors**
 
-* ### **Aayansh Niranjan– *The System Core* (Full Backend Development & API Integration)**
+* ### **Aayansh Niranjan – *The System Core* (Full Backend Development & API Integration)**
 
-* ### **Aayush Thakur– *The Interface Sculptor* (Frontend Engineering & UI/UX Experience)**
+* ### **Aayush Thakur – *The Interface Sculptor* (Frontend Engineering & UI/UX Experience)**
 
 * ### **Shashwat Agarwal – *The Neural Architect* (Database Architecture & AI Prompt Engineering)**
 
 * ### **Adya Tripathi – *The Brand Alchemist* (Visual Identity, Logo & Creative Assets)**
-
-### ---
-
