@@ -1,0 +1,1063 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Campus Chanakya - Assignments (Professor)</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Lora:ital,wght@0,400;0,500;0,600;1,400&display=swap"
+        rel="stylesheet">
+
+    <style>
+        /* [Kept your original CSS styles exactly as they were] */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --background: hsl(35, 35%, 92%);
+            --foreground: hsl(20, 30%, 15%);
+            --card: hsl(38, 40%, 96%);
+            --primary: hsl(0, 65%, 30%);
+            --primary-dark: hsl(0, 65%, 22%);
+            --primary-fg: hsl(40, 50%, 95%);
+            --gold: hsl(43, 75%, 45%);
+            --gold-dark: hsl(43, 75%, 35%);
+            --high: hsl(0, 70%, 35%);
+            --medium: hsl(35, 90%, 50%);
+            --low: hsl(145, 50%, 35%);
+            --sidebar: hsl(35, 30%, 90%);
+            --sidebar-fg: hsl(20, 30%, 20%);
+            --muted: hsl(35, 30%, 85%);
+            --muted-fg: hsl(20, 20%, 40%);
+            --border: hsl(35, 25%, 75%);
+            --shadow: 0 6px 24px rgba(0, 0, 0, 0.10);
+            --shadow-hover: 0 12px 36px rgba(0, 0, 0, 0.15);
+        }
+
+        body {
+            font-family: 'Lora', Georgia, serif;
+            background: var(--background);
+            color: var(--foreground);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        h1,
+        h2,
+        h3,
+        .font-royal {
+            font-family: 'Cinzel', serif;
+        }
+
+        .floating-embers {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .ember {
+            position: absolute;
+            bottom: -20px;
+            border-radius: 50%;
+            animation: float-ember linear infinite;
+        }
+
+        @keyframes float-ember {
+            0% {
+                transform: translateY(0) scale(0.4);
+                opacity: 0;
+            }
+
+            10% {
+                opacity: 0.7;
+            }
+
+            90% {
+                opacity: 0.4;
+            }
+
+            100% {
+                transform: translateY(-100vh) scale(1);
+                opacity: 0;
+            }
+        }
+
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 100;
+            background: rgba(245, 242, 233, 0.95);
+            backdrop-filter: blur(12px);
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+        }
+
+        .navbar-border {
+            height: 0px;
+            background: linear-gradient(90deg, var(--gold) 0%, hsl(38, 80%, 40%) 100%);
+        }
+
+        .navbar-content {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 13px 24px;
+            max-width: 1400px;
+            margin: 0 auto;
+            gap: 20px;
+        }
+
+        .nav-left {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .menu-button {
+            width: 40px;
+            height: 40px;
+            background: var(--muted);
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+        }
+
+        .menu-button:hover {
+            background: var(--gold);
+            color: white;
+        }
+
+        .crown-icon {
+            width: 28px;
+            height: 28px;
+            color: var(--gold);
+            animation: torch-flicker 3s ease-in-out infinite;
+        }
+
+        @keyframes torch-flicker {
+
+            0%,
+            100% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0.7;
+            }
+        }
+
+        .nav-title {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--primary);
+            letter-spacing: 0.05em;
+            white-space: nowrap;
+        }
+
+        .sidebar-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(4px);
+            z-index: 40;
+        }
+
+        .sidebar-overlay.active {
+            display: block;
+        }
+
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 68px;
+            bottom: 0;
+            width: 0;
+            background: var(--sidebar);
+            transition: width 0.3s ease-out;
+            overflow: hidden;
+            z-index: 50;
+            border-right: 1px solid rgba(184, 134, 11, 0.15);
+        }
+
+        .sidebar.open {
+            width: 240px;
+        }
+
+        @media (min-width: 768px) {
+            .sidebar {
+                width: 72px;
+            }
+
+            .sidebar:hover {
+                width: 240px;
+            }
+
+            .menu-button {
+                display: none !important;
+            }
+        }
+
+        .sidebar-items {
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .sidebar-item {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 12px 16px;
+            border-radius: 4px;
+            color: var(--sidebar-fg);
+            text-decoration: none;
+            transition: all 0.3s;
+            white-space: nowrap;
+        }
+
+        .sidebar-item:hover {
+            background: var(--muted);
+            color: var(--primary);
+        }
+
+        .sidebar-item.active {
+            background: linear-gradient(135deg, var(--primary), hsl(0, 55%, 22%));
+            color: var(--primary-fg);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .sidebar-icon {
+            width: 20px;
+            height: 20px;
+            flex-shrink: 0;
+        }
+
+        .sidebar-label {
+            font-size: 14px;
+            font-weight: 500;
+            opacity: 0;
+            transform: translateX(-8px);
+            transition: all 0.3s;
+        }
+
+        .sidebar.open .sidebar-label,
+        .sidebar:hover .sidebar-label {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        .main-content {
+            padding-top: 80px;
+            margin-left: 0;
+            min-height: 100vh;
+            transition: margin-left 0.3s;
+        }
+
+        @media (min-width: 768px) {
+            .main-content {
+                margin-left: 72px;
+            }
+        }
+
+        .container {
+            max-width: 1440px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+
+        .page-title {
+            font-size: 2.9rem;
+            font-weight: 700;
+            color: var(--primary);
+            text-align: center;
+            margin: 28px 0 8px;
+            letter-spacing: -0.5px;
+        }
+
+        .page-subtitle {
+            text-align: center;
+            color: #5c4a3a;
+            font-style: italic;
+            margin-bottom: 40px;
+            font-size: 1.12rem;
+        }
+
+        /* --- UPDATED FILTER DESIGN START --- */
+        .controls-section {
+            display: flex;
+            justify-content: center;
+            /* Centered for better aesthetics */
+            align-items: center;
+            margin: 28px 0 32px;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        .filter-group {
+            display: inline-flex;
+            background: white;
+            padding: 4px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+
+        .filter-btn {
+            padding: 8px 24px;
+            border: none;
+            border-radius: 6px;
+            background: transparent;
+            color: var(--muted-fg);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Cinzel', serif;
+            /* Royal font */
+            font-size: 0.95rem;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+
+        .filter-btn:hover {
+            color: var(--primary);
+            background: rgba(184, 134, 11, 0.1);
+        }
+
+        .filter-btn.active {
+            background: var(--primary);
+            color: var(--primary-fg);
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+        }
+
+        /* --- UPDATED FILTER DESIGN END --- */
+
+        .assignments-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 22px;
+        }
+
+        @media (min-width: 768px) {
+            .assignments-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (min-width: 1100px) {
+            .assignments-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        @media (min-width: 1400px) {
+            .assignments-grid {
+                grid-template-columns: repeat(4, 1fr);
+            }
+        }
+
+        .assignment-card {
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            transition: all 0.28s ease;
+            cursor: pointer;
+            border: 1px solid rgba(184, 134, 11, 0.07);
+        }
+
+        .assignment-card:hover {
+            transform: translateY(-6px);
+            box-shadow: var(--shadow-hover);
+            border-color: rgba(184, 134, 11, 0.20);
+        }
+
+        .card-header {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            padding: 14px 20px;
+            font-size: 1.16rem;
+            font-weight: 600;
+            position: relative;
+            line-height: 1.35;
+        }
+
+        .card-header::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, transparent 10%, var(--gold) 50%, transparent 90%);
+        }
+
+        .card-body {
+            padding: 18px 20px;
+        }
+
+        .card-meta {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+            color: #5c4a3a;
+            font-size: 0.94rem;
+            margin: 10px 0 14px;
+        }
+
+        .card-meta strong {
+            color: var(--primary);
+            font-weight: 600;
+        }
+
+        .submission-bar {
+            margin: 14px 0 8px;
+            background: #f0ece2;
+            border-radius: 6px;
+            height: 8px;
+            overflow: hidden;
+        }
+
+        .submission-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--low), #4caf50);
+            transition: width 0.6s ease;
+        }
+
+        .submission-text {
+            font-weight: 600;
+            color: var(--primary);
+            font-size: 0.95rem;
+            text-align: right;
+        }
+
+        .fab {
+            position: fixed;
+            bottom: 32px;
+            right: 32px;
+            width: 64px;
+            height: 64px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            font-size: 2.5rem;
+            font-weight: 300;
+            box-shadow: 0 7px 22px rgba(139, 0, 0, 0.26);
+            cursor: pointer;
+            transition: all 0.28s ease;
+            z-index: 1000;
+        }
+
+        .fab:hover {
+            background: var(--primary-dark);
+            transform: scale(1.14) rotate(6deg);
+        }
+
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.65);
+            backdrop-filter: blur(6px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal {
+            background: white;
+            width: 90%;
+            max-width: 580px;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 22px 64px rgba(0, 0, 0, 0.32);
+            max-height: 92vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .modal-header {
+            background: var(--primary);
+            color: white;
+            padding: 16px 24px;
+            font-size: 1.3rem;
+            font-weight: 600;
+        }
+
+        .modal-body {
+            padding: 24px;
+            overflow-y: auto;
+            flex: 1;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--primary);
+            font-size: 1.04rem;
+        }
+
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 12px 16px;
+            border: 1px solid #d4c9a8;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-family: inherit;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: var(--gold);
+            box-shadow: 0 0 0 3px rgba(184, 134, 11, 0.14);
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 16px;
+            justify-content: flex-end;
+            margin-top: 28px;
+        }
+
+        .btn {
+            padding: 11px 24px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 1.02rem;
+            cursor: pointer;
+            transition: all 0.25s;
+        }
+
+        .btn-primary {
+            background: var(--gold);
+            color: #333;
+        }
+
+        .btn-primary:hover {
+            background: var(--gold-dark);
+        }
+
+        .btn-secondary {
+            background: #eee;
+            color: #444;
+        }
+
+        .btn-secondary:hover {
+            background: #ddd;
+        }
+
+        #submissionModal .modal {
+            max-width: 720px;
+        }
+
+        .student-list {
+            margin-top: 20px;
+        }
+
+        .student-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 14px 18px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .student-item:last-child {
+            border-bottom: none;
+        }
+
+        .student-name {
+            font-weight: 600;
+            color: #333;
+        }
+
+        .status-tag {
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 0.88rem;
+            font-weight: 600;
+        }
+
+        .status-submitted {
+            background: rgba(46, 125, 50, 0.12);
+            color: #2e7d32;
+        }
+
+        .status-pending {
+            background: rgba(245, 124, 0, 0.12);
+            color: #f57c00;
+        }
+
+        .view-btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.9rem;
+        }
+
+        .view-btn:hover {
+            background: var(--primary-dark);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 120px 20px;
+            color: #777;
+            font-size: 1.1rem;
+        }
+
+        .download-link {
+            color: var(--gold-dark);
+            font-size: 0.9rem;
+            font-weight: bold;
+            text-decoration: none;
+            display: inline-block;
+            margin-top: 4px;
+        }
+
+        .download-link:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="floating-embers" id="floatingEmbers"></div>
+
+    <nav class="navbar">
+        <div class="navbar-border"></div>
+        <div class="navbar-content">
+            <div class="nav-left">
+                <button class="menu-button" id="menuButton">
+                    <svg width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M4 6h16M4 12h16M4 18h16" />
+                    </svg>
+                </button>
+                <div style="display:flex; align-items:center; gap:12px;">
+                    <svg class="crown-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M5 3l1.5 9h11L19 3M12 3v9m-7 9h14a2 2 0 002-2v-1a2 2 0 00-2-2H5a2 2 0 00-2 2v1a2 2 0 002 2z" />
+                    </svg>
+                    <span class="nav-title">CAMPUS CHANAKYA</span>
+                </div>
+            </div>
+            <div style="display:flex; align-items:center; gap:20px;">
+                <span id="nav-user-name" style="color:var(--primary); font-weight:600;">Welcome, Professor</span>
+                <a href="#" id="logoutBtn"
+                    style="color:var(--primary); text-decoration:none; font-weight:500;">Logout</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-items">
+            <a href="profile-prof.html" class="sidebar-item">
+                <svg class="sidebar-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+                </svg>
+                <span class="sidebar-label">Dashboard</span>
+            </a>
+            <a href="Announcement-prof.html" class="sidebar-item">
+                <svg class="sidebar-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+                </svg>
+                <span class="sidebar-label">Announcements</span>
+            </a>
+            <a href="timetable-prof.html" class="sidebar-item">
+                <svg class="sidebar-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                </svg>
+                <span class="sidebar-label">Timetable</span>
+            </a>
+            <a href="Attendance-Prof.html" class="sidebar-item">
+                <svg class="sidebar-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+                </svg>
+                <span class="sidebar-label">Attendance</span>
+            </a>
+            <a href="Assignments-prof.html" class="sidebar-item active">
+                <svg class="sidebar-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                </svg>
+                <span class="sidebar-label">Assignments</span>
+            </a>
+            <a href="results-prof.html" class="sidebar-item">
+                <svg class="sidebar-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z" />
+                </svg>
+                <span class="sidebar-label">Results</span>
+            </a>
+            <a href="feed-prof.html" class="sidebar-item">
+                <svg class="sidebar-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M4 4a16 16 0 0116 16M4 10a10 10 0 0110 10M6 18h.01" />
+                </svg>
+                <span class="sidebar-label">Feed</span>
+            </a>
+        </div>
+    </aside>
+
+    <main class="main-content">
+        <div class="container">
+            <h1 class="page-title">Assignments</h1>
+            <p class="page-subtitle">Create, manage and track assignments for your sections</p>
+
+            <div class="controls-section">
+                <div class="filter-group">
+                    <button class="filter-btn active" data-filter="all">All</button>
+                    <button class="filter-btn" data-filter="active">Active</button>
+                    <button class="filter-btn" data-filter="past">Past</button>
+                </div>
+            </div>
+
+            <div class="assignments-grid" id="assignmentsGrid"></div>
+        </div>
+    </main>
+
+    <button class="fab" id="createAssignmentBtn">+</button>
+
+    <div class="modal-overlay" id="createModal">
+        <div class="modal">
+            <div class="modal-header">Create New Assignment</div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>Assignment Title</label>
+                    <input type="text" id="assignTitle" placeholder="e.g. Unit Test - 3 (Matrices & Determinants)">
+                </div>
+
+                <div class="form-group">
+                    <label>Select Class (Section/Subject)</label>
+                    <select id="assignSection">
+                        <option value="">Loading classes...</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Deadline</label>
+                    <input type="datetime-local" id="assignDeadline">
+                </div>
+
+                <div class="form-group">
+                    <label>Description / Instructions</label>
+                    <textarea id="assignDesc" rows="4" placeholder="Enter detailed instructions..."></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label>Attachment (Optional PDF/Doc)</label>
+                    <input type="file" id="assignFile">
+                </div>
+
+                <div class="form-actions">
+                    <button class="btn btn-secondary"
+                        onclick="document.getElementById('createModal').classList.remove('active')">Cancel</button>
+                    <button class="btn btn-primary" onclick="createAssignment()">Publish</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="submissionModal">
+        <div class="modal">
+            <div class="modal-header">Submissions - <span id="viewTitle"></span></div>
+            <div class="modal-body">
+                <div class="student-list" id="studentList"></div>
+            </div>
+        </div>
+    </div>
+
+    <script src="auth.js"></script>
+    <script>
+        /**
+         * 1. SECURE ROUTE PROTECTION
+         */
+        (function protectProfessorRoute() {
+            const token = localStorage.getItem('access_token');
+            const role = localStorage.getItem('role');
+            if (!token || role !== 'professor') {
+                console.error("Access Denied: Missing token or invalid role.");
+                window.location.href = 'login.html';
+            }
+        })();
+
+        let assignments = [];
+        let currentFilter = 'all'; // State for the filter
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            createEmbers();
+            if (typeof updateGlobalUI === "function") updateGlobalUI();
+            if (typeof setupGlobalLogout === "function") setupGlobalLogout();
+
+            await loadProfessorClasses();
+            await fetchProfessorAssignments();
+
+            // Initialize Filter Buttons
+            setupFilters();
+        });
+
+        /**
+         * NEW: Setup Filter Button Logic
+         */
+        function setupFilters() {
+            const buttons = document.querySelectorAll('.filter-btn');
+            buttons.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    // Update Visuals
+                    buttons.forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+
+                    // Update Logic
+                    currentFilter = btn.getAttribute('data-filter');
+                    renderAssignments();
+                });
+            });
+        }
+
+        /**
+         * 2. LOAD CLASSES
+         */
+        async function loadProfessorClasses() {
+            const classDropdown = document.getElementById('assignSection');
+            try {
+                const classes = await authFetch("/teacher/my-classes");
+                classDropdown.innerHTML = '<option value="">Select Class...</option>';
+
+                if (classes && classes.length > 0) {
+                    classes.forEach(c => {
+                        const option = document.createElement('option');
+                        option.value = JSON.stringify(c);
+                        option.textContent = `${c.subject} (${c.section} - Year ${c.year})`;
+                        classDropdown.appendChild(option);
+                    });
+                } else {
+                    classDropdown.innerHTML = '<option value="">No classes found in timetable</option>';
+                }
+            } catch (err) {
+                console.error("Error loading classes:", err);
+            }
+        }
+
+        /**
+         * 3. FETCH ASSIGNMENTS
+         */
+        async function fetchProfessorAssignments() {
+            const data = await authFetch("/professor/assignments");
+            assignments = data || [];
+            renderAssignments();
+        }
+
+        /**
+         * 4. CREATE ASSIGNMENT
+         */
+        async function createAssignment() {
+            const title = document.getElementById('assignTitle').value.trim();
+            const classSelector = document.getElementById('assignSection').value;
+            const deadline = document.getElementById('assignDeadline').value;
+            const description = document.getElementById('assignDesc').value.trim();
+            const fileInput = document.getElementById('assignFile');
+
+            if (!title || !classSelector || !deadline) {
+                alert("Title, Class, and Deadline are required.");
+                return;
+            }
+
+            const classData = JSON.parse(classSelector);
+            const formData = new FormData();
+            formData.append('subject', classData.subject);
+            formData.append('section', classData.section);
+            formData.append('year', classData.year);
+            formData.append('title', title);
+            formData.append('description', description);
+            formData.append('deadline', deadline);
+
+            if (fileInput && fileInput.files[0]) {
+                formData.append('file', fileInput.files[0]);
+            }
+
+            try {
+                const response = await fetch("http://127.0.0.1:8000/api/assignments", {
+                    method: "POST",
+                    headers: {
+                        "Authorization": `Bearer ${localStorage.getItem('access_token')}`
+                    },
+                    body: formData
+                });
+
+                const result = await response.json();
+
+                if (response.ok) {
+                    alert("Assignment Published Successfully!");
+                    document.getElementById('createModal').classList.remove('active');
+                    await fetchProfessorAssignments();
+                } else {
+                    alert(`Error: ${result.detail || "Failed to publish"}`);
+                }
+            } catch (error) {
+                console.error("Submission Error:", error);
+                alert("Connection to server failed.");
+            }
+        }
+
+        /**
+         * 5. RENDER LOGIC - NOW WITH FILTERING
+         */
+        function renderAssignments() {
+            const grid = document.getElementById('assignmentsGrid');
+            grid.innerHTML = '';
+
+            const now = new Date();
+
+            // Filter the assignments array based on currentFilter
+            const filteredAssignments = assignments.filter(ass => {
+                const deadlineDate = new Date(ass.deadline);
+                if (currentFilter === 'active') {
+                    return deadlineDate >= now;
+                } else if (currentFilter === 'past') {
+                    return deadlineDate < now;
+                }
+                return true; // 'all'
+            });
+
+            if (!filteredAssignments.length) {
+                grid.innerHTML = `
+                <div class="empty-state">
+                    <h2 class="font-royal">No assignments found</h2>
+                    <p>Change filter or create a new assignment.</p>
+                </div>`;
+                return;
+            }
+
+            filteredAssignments.forEach(ass => {
+                const card = document.createElement('div');
+                card.className = 'assignment-card';
+
+                // Click card to view submissions
+                card.onclick = (e) => {
+                    // Prevent modal opening if clicking the download link
+                    if (e.target.classList.contains('download-link')) return;
+                    showSubmissions(ass);
+                };
+
+                let fileLink = '';
+                if (ass.file_path) {
+                    const BASE_URL = "http://127.0.0.1:8000";
+                    const cleanPath = ass.file_path.replace(/\\/g, "/").replace(/^\//, "");
+                    const fullUrl = `${BASE_URL}/${cleanPath}`;
+                    fileLink = `<a href="${fullUrl}" target="_blank" class="download-link">📎 Download Attachment</a>`;
+                }
+
+                card.innerHTML = `
+                <div class="card-header">${ass.title}</div>
+                <div class="card-body">
+                    <div class="card-meta">
+                        <div><strong>Subject:</strong> ${ass.subject}</div>
+                        <div><strong>Section:</strong> ${ass.section}</div>
+                        <div><strong>Deadline:</strong> ${new Date(ass.deadline).toLocaleString()}</div>
+                    </div>
+                    ${fileLink}
+                    <div class="submission-text" style="margin-top:10px;">Click to view student list</div>
+                </div>
+            `;
+                grid.appendChild(card);
+            });
+        }
+
+        async function showSubmissions(ass) {
+            document.getElementById('viewTitle').textContent = ass.title;
+            const list = document.getElementById('studentList');
+            list.innerHTML = '<p style="text-align:center; padding:20px;">Fetching student data...</p>';
+
+            const students = await authFetch(`/teacher/results/students?section=${ass.section}&year=${ass.year}`);
+
+            list.innerHTML = '';
+            if (!students || students.length === 0) {
+                list.innerHTML = '<p>No students found for this section.</p>';
+            } else {
+                students.forEach(student => {
+                    const item = document.createElement('div');
+                    item.className = 'student-item';
+                    item.innerHTML = `
+                    <span class="student-name">${student.name}</span>
+                    <span class="status-tag status-pending">Pending</span>
+                `;
+                    list.appendChild(item);
+                });
+            }
+            document.getElementById('submissionModal').classList.add('active');
+        }
+
+        // Modal & Sidebar Controls
+        const menuBtn = document.getElementById('menuButton');
+        const sidebar = document.getElementById('sidebar');
+        const overlay = document.getElementById('sidebarOverlay');
+        const createBtn = document.getElementById('createAssignmentBtn');
+        const createModal = document.getElementById('createModal');
+
+        menuBtn?.addEventListener('click', () => { sidebar.classList.toggle('open'); overlay.classList.toggle('active'); });
+        overlay?.addEventListener('click', () => { sidebar.classList.remove('open'); overlay.classList.remove('active'); });
+        createBtn.onclick = () => createModal.classList.add('active');
+        window.onclick = e => {
+            if (e.target === createModal) createModal.classList.remove('active');
+            if (e.target === document.getElementById('submissionModal')) document.getElementById('submissionModal').classList.remove('active');
+        };
+
+        function createEmbers() {
+            const container = document.getElementById('floatingEmbers');
+            for (let i = 0; i < 15; i++) {
+                const em = document.createElement('div');
+                em.className = 'ember';
+                const sz = Math.random() * 4 + 2;
+                em.style.left = Math.random() * 100 + 'vw';
+                em.style.width = em.style.height = sz + 'px';
+                em.style.background = `radial-gradient(circle, hsla(43,100%,60%,0.8), hsla(35,100%,50%,0.4))`;
+                em.style.animationDuration = (Math.random() * 10 + 15) + 's';
+                container.appendChild(em);
+            }
+        }
+    </script>
+</body>
+
+
+</html>
+
+

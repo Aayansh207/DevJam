@@ -1,0 +1,236 @@
+import sqlite3
+import uuid
+from datetime import datetime
+from google import genai
+import os
+from dotenv import load_dotenv
+
+load_dotenv()
+
+# Initialize the Client (New SDK Style)
+client = genai.Client(api_key=os.getenv("GEMINI_API_KEY"))
+
+# Fixed Categories List
+FIXED_CATEGORIES = [
+    "Announcement", 
+    "Event", 
+    "Question", 
+    "Research", 
+    "Lost & Found", 
+    "Opinion", 
+    "General"
+]
+
+def init_feed_db(db_path):
+    conn = sqlite3.connect(db_path)
+    cursor = conn.cursor()
+    
+    cursor.execute("""
+    CREATE TABLE IF NOT EXISTS posts (
+        id TEXT PRIMARY KEY,
+        author_role TEXT, 
+        title TEXT,
+        content TEXT,
+        category TEXT,
+        timestamp DATETIME,
+        upvotes INTEGER DEFAULT 0,
+        downvotes INTEGER DEFAULT 0
+    )
+    """)
+    
+    cursor.execute("""
+    CREATE TABLE IF NOT EXISTS post_votes (
+        post_id TEXT,
+        user_id TEXT,
+        vote_type TEXT,
+        PRIMARY KEY (post_id, user_id)
+    )
+    """)
+    conn.commit()
+    conn.close()
+
+def analyze_post(title, content):
+    """
+    Uses Gemini API (New SDK) to:
+    1. Check if content is SAFE.
+    2. Categorize it.
+    """
+    try:
+        categories_str = ", ".join(FIXED_CATEGORIES)
+        
+        prompt = f"""
+        You are Chanakya, the guardian of a university campus feed.
+        
+        Task 1: SAFETY CHECK
+        Analyze if the post is appropriate for a professional academic environment.
+        - Reject: Hate speech, explicit violence, sexual content, bullying, severe toxicity.
+        - Accept: General student chatter, complaints (even if negative), events, questions.
+
+        Task 2: CATEGORIZATION
+        Classify the post into exactly one of these categories: [{categories_str}].
+        
+        Input Post:
+        Title: {title}
+        Content: {content}
+        
+        OUTPUT FORMAT (Strictly follow this):
+        If UNSAFE: "UNSAFE | <Reason for rejection>"
+        If SAFE:   "SAFE | <Category Name>"
+        """
+        
+        # New SDK call structure
+        response = client.models.generate_content(
+            model='gemini-3-flash-preview',
+            contents=prompt
+        )
+        
+        text = response.text.strip()
+        
+        # Parse the response
+        parts = text.split("|")
+        
+        if len(parts) >= 2:
+            status = parts[0].strip().upper()
+            detail = parts[1].strip()
+            
+            if status == "UNSAFE":
+                return False, detail, "N/A"
+            elif status == "SAFE":
+                category = detail if detail in FIXED_CATEGORIES else "General"
+                return True, "Safe", category
+        
+        # Fallback parsing
+        if "UNSAFE" in text.upper():
+            return False, "Content flagged as unsafe.", "N/A"
+            
+        return True, "Safe", "General"
+        
+    except Exception as e:
+        print(f"AI Error: {e}")
+        # Fail-safe: If AI is down, allow post but mark as General
+        return True, "Service Error", "General"
+
+def create_post_logic(conn, user_role, data):
+    """
+    Creates a post with AI analysis.
+    """
+    # 1. Analyze Content
+    is_safe, message, ai_category = analyze_post(data['title'], data['content'])
+    
+    if not is_safe:
+        return {
+            "status": "rejected", 
+            "message": f"Chanakya blocked this post: {message}"
+        }
+
+    # 2. Save to DB
+    post_id = str(uuid.uuid4())
+    timestamp = datetime.now().isoformat()
+    
+    cursor = conn.cursor()
+    cursor.execute("""
+        INSERT INTO posts (id, author_role, title, content, category, timestamp)
+        VALUES (?, ?, ?, ?, ?, ?)
+    """, (
+        post_id,
+        "Anonymous " + user_role.capitalize(),
+        data["title"],
+        data["content"],
+        ai_category, 
+        timestamp
+    ))
+    conn.commit()
+    
+    return {
+        "status": "success", 
+        "post_id": post_id, 
+        "category": ai_category,
+        "message": "Post published successfully."
+    }
+
+def get_feed_logic(conn, current_user_email=None):
+    cursor = conn.cursor()
+    cursor.execute("SELECT * FROM posts ORDER BY timestamp DESC")
+    posts = [dict(row) for row in cursor.fetchall()]
+    
+    user_votes = {}
+    if current_user_email:
+        cursor.execute("SELECT post_id, vote_type FROM post_votes WHERE user_id = ?", (current_user_email,))
+        for row in cursor.fetchall():
+            user_votes[row["post_id"]] = row["vote_type"]
+
+    formatted_posts = []
+    for p in posts:
+        try:
+            post_time = datetime.fromisoformat(p["timestamp"])
+            diff = datetime.now() - post_time
+            if diff.days > 0:
+                time_str = f"{diff.days} days ago"
+            elif diff.seconds > 3600:
+                time_str = f"{diff.seconds // 3600} h ago"
+            elif diff.seconds > 60:
+                time_str = f"{diff.seconds // 60} m ago"
+            else:
+                time_str = "Just now"
+        except:
+            time_str = "Recently"
+
+        cat_lower = p["category"].lower().replace("&", "").replace(" ", "")
+        tag_class = f"tag-{cat_lower}"
+
+        formatted_posts.append({
+            "id": p["id"],
+            "title": p["title"],
+            "content": p["content"],
+            "author": p["author_role"],
+            "category": p["category"],
+            "tag_class": tag_class,
+            "timestamp": time_str,
+            "votes": (p["upvotes"] or 0) - (p["downvotes"] or 0),
+            "user_vote": user_votes.get(p["id"], None)
+        })
+        
+    return formatted_posts
+
+def vote_post_logic(conn, user_id, post_id, vote_type):
+    """
+    StackOverflow style voting:
+    - Clicking the same vote type again REMOVES the vote (toggle).
+    - Clicking the opposite vote type SWITCHES the vote.
+    - Updates net score: (upvotes - downvotes).
+    """
+    cursor = conn.cursor()
+    
+    # Check if a vote already exists for this user on this post
+    cursor.execute("SELECT vote_type FROM post_votes WHERE post_id = ? AND user_id = ?", (post_id, user_id))
+    existing_vote = cursor.fetchone()
+    
+    if existing_vote:
+        prev_type = existing_vote[0]
+        
+        if prev_type == vote_type:
+            # TOGGLE OFF: User clicked the same button again
+            cursor.execute("DELETE FROM post_votes WHERE post_id = ? AND user_id = ?", (post_id, user_id))
+            col = "upvotes" if vote_type == "up" else "downvotes"
+            cursor.execute(f"UPDATE posts SET {col} = {col} - 1 WHERE id = ?", (post_id,))
+        else:
+            # SWITCH VOTE: User clicked the opposite button
+            cursor.execute("UPDATE post_votes SET vote_type = ? WHERE post_id = ? AND user_id = ?", (vote_type, post_id, user_id))
+            if vote_type == "up":
+                # +1 upvote, -1 downvote
+                cursor.execute("UPDATE posts SET upvotes = upvotes + 1, downvotes = downvotes - 1 WHERE id = ?", (post_id,))
+            else:
+                # +1 downvote, -1 upvote
+                cursor.execute("UPDATE posts SET downvotes = downvotes + 1, upvotes = upvotes - 1 WHERE id = ?", (post_id,))
+    else:
+        # NEW VOTE: No previous vote exists
+        cursor.execute("INSERT INTO post_votes (post_id, user_id, vote_type) VALUES (?, ?, ?)", (post_id, user_id, vote_type))
+        col = "upvotes" if vote_type == "up" else "downvotes"
+        cursor.execute(f"UPDATE posts SET {col} = {col} + 1 WHERE id = ?", (post_id,))
+    
+    conn.commit()
+    
+    # Return the new net score
+    cursor.execute("SELECT upvotes, downvotes FROM posts WHERE id = ?", (post_id,))
+    row = cursor.fetchone()
+    return (row[0] or 0) - (row[1] or 0)
