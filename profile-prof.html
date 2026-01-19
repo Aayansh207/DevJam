@@ -13,6 +13,8 @@
         rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
 
+    <script src="auth.js"></script>
+
     <style>
         * {
             margin: 0;
@@ -35,7 +37,6 @@
             --sidebar: hsl(35, 30%, 90%);
             --sidebar-foreground: hsl(20, 30%, 20%);
             --border: hsl(35, 25%, 75%);
-            --gold-soft: hsl(43, 80%, 60%);
         }
 
         body {
@@ -44,6 +45,8 @@
             color: var(--foreground);
             min-height: 100vh;
             overflow-x: hidden;
+            display: none;
+            /* Hidden until auth check passes */
         }
 
         h1,
@@ -156,6 +159,38 @@
             white-space: nowrap;
         }
 
+        .nav-right {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .user-pill {
+            background: rgba(184, 134, 11, 0.1);
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--primary);
+            border: 1px solid var(--gold);
+        }
+
+        .logout-btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 4px;
+            font-family: 'Cinzel', serif;
+            cursor: pointer;
+            transition: 0.2s;
+            font-size: 0.8rem;
+        }
+
+        .logout-btn:hover {
+            background: #8b0000;
+        }
+
         .menu-button {
             width: 40px;
             height: 40px;
@@ -166,7 +201,6 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            transition: all 0.3s;
         }
 
         @media (min-width: 768px) {
@@ -288,7 +322,6 @@
         .page-title-section {
             text-align: center;
             margin-bottom: 48px;
-            position: relative;
         }
 
         .title-decoration {
@@ -451,6 +484,7 @@
             margin-bottom: 4px;
         }
 
+        /* Status Badges */
         .status-pill {
             margin-left: auto;
             padding: 6px 14px;
@@ -460,16 +494,16 @@
             text-transform: uppercase;
         }
 
-        .status-urgent {
-            background: hsl(0, 60%, 92%);
-            color: var(--decree);
-            border: 1px solid hsl(0, 70%, 65%);
-        }
-
         .status-open {
             background: hsl(145, 40%, 92%);
             color: var(--public-notice);
             border: 1px solid hsl(145, 50%, 55%);
+        }
+
+        .status-closed {
+            background: hsl(0, 40%, 92%);
+            color: hsl(0, 60%, 40%);
+            border: 1px solid hsl(0, 50%, 70%);
         }
 
         .class-card {
@@ -512,6 +546,13 @@
             font-size: 0.82rem;
             color: var(--muted-foreground);
         }
+
+        .loading-text {
+            padding: 20px;
+            text-align: center;
+            color: var(--muted-foreground);
+            font-style: italic;
+        }
     </style>
 </head>
 
@@ -539,6 +580,10 @@
             </div>
 
             <div class="nav-right">
+                <span id="nav-user-name" class="user-pill">Professor</span>
+                <button id="logoutBtn" class="logout-btn">
+                    <i class="fa-solid fa-power-off"></i> Logout
+                </button>
             </div>
         </div>
     </nav>
@@ -584,7 +629,7 @@
             <a href="results-prof.html" class="sidebar-item">
                 <svg class="sidebar-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                        d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z" />
+                        d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138z" />
                 </svg>
                 <span class="sidebar-label">Results</span>
             </a>
@@ -613,67 +658,39 @@
                             d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
                     </svg>
                 </div>
-                <p class="page-subtitle">Welcome back, Professor</p>
+                <p class="page-subtitle" id="welcome-msg">Welcome back, Professor</p>
             </div>
 
             <div class="metrics-grid">
-                <div class="metric-card" onclick="window.location.href='results.html'">
-                    <div class="metric-label">Courses Teaching</div>
-                    <div class="metric-value">4</div>
+                <div class="metric-card" onclick="window.location.href='timetable-prof.html'">
+                    <div class="metric-label">Active Courses</div>
+                    <div class="metric-value" id="metric-courses">--</div>
                 </div>
-                <div class="metric-card" onclick="window.location.href='Attendance.html'">
-                    <div class="metric-label">Students Enrolled</div>
-                    <div class="metric-value">120</div>
+
+                <div class="metric-card" onclick="window.location.href='timetable-prof.html'">
+                    <div class="metric-label">Weekly Classes</div>
+                    <div class="metric-value" id="metric-total-classes">--</div>
                 </div>
-                <div class="metric-card" onclick="window.location.href='Assignments.html'">
-                    <div class="metric-label">Assignments Pending Grading</div>
-                    <div class="metric-value">45</div>
+
+                <div class="metric-card" onclick="window.location.href='Assignments-prof.html'">
+                    <div class="metric-label">Assignments Created</div>
+                    <div class="metric-value" id="metric-assignments">--</div>
                 </div>
-                <div class="metric-card" onclick="window.location.href='results.html'">
-                    <div class="metric-label">Research Projects</div>
-                    <div class="metric-value">3</div>
+
+                <div class="metric-card" onclick="window.location.href='Announcement-prof.html'">
+                    <div class="metric-label">Campus Notices</div>
+                    <div class="metric-value" id="metric-active-notices">--</div>
                 </div>
             </div>
 
             <div class="portal-grid">
-
                 <div>
                     <div class="section-card" onclick="window.location.href='Assignments-prof.html'">
                         <div class="section-header">
-                            <i class="fa-solid fa-scroll"></i> Given Assignments
+                            <i class="fa-solid fa-scroll"></i> Posted Assignments
                         </div>
-                        <div class="assignment-row">
-                            <div class="due-date">
-                                <div class="date-num">18</div>
-                                <div class="date-month">Jan</div>
-                            </div>
-                            <div class="assignment-info">
-                                <h4>Advanced Neural Networks - Research Paper</h4>
-                                <p style="color:var(--muted-foreground);">Artificial Intelligence • 30 Submissions</p>
-                            </div>
-                            <span class="status-pill status-urgent">Grade by Today</span>
-                        </div>
-                        <div class="assignment-row">
-                            <div class="due-date">
-                                <div class="date-num">21</div>
-                                <div class="date-month">Jan</div>
-                            </div>
-                            <div class="assignment-info">
-                                <h4>Database Sharding Logic - Lab 04</h4>
-                                <p style="color:var(--muted-foreground);">System Design • 25 Submissions</p>
-                            </div>
-                            <span class="status-pill status-open">Pending</span>
-                        </div>
-                        <div class="assignment-row">
-                            <div class="due-date">
-                                <div class="date-num">25</div>
-                                <div class="date-month">Jan</div>
-                            </div>
-                            <div class="assignment-info">
-                                <h4>Compiler Design - Syntax Tree Construction</h4>
-                                <p style="color:var(--muted-foreground);">Theory of Computation • 35 Submissions</p>
-                            </div>
-                            <span class="status-pill status-open">Pending</span>
+                        <div id="assignments-list">
+                            <div class="loading-text">Loading assignments...</div>
                         </div>
                     </div>
 
@@ -681,21 +698,8 @@
                         <div class="section-header">
                             <i class="fa-solid fa-calendar-day"></i> Today's Schedule
                         </div>
-                        <div class="class-card">
-                            <span class="class-time">09:00 – 10:30 AM</span>
-                            <h4>Cryptography & Network Security</h4>
-                            <p style="color:var(--muted-foreground); font-size:0.9rem;">Hall of Wisdom – Room 302</p>
-                        </div>
-                        <div class="class-card">
-                            <span class="class-time">11:00 – 12:30 PM</span>
-                            <h4>Distributed Systems Lab</h4>
-                            <p style="color:var(--muted-foreground); font-size:0.9rem;">Grand Library – Computing Hub
-                            </p>
-                        </div>
-                        <div class="class-card">
-                            <span class="class-time">02:00 – 03:30 PM</span>
-                            <h4>Advanced Algorithms</h4>
-                            <p style="color:var(--muted-foreground); font-size:0.9rem;">Tower of Merlin – Room 108</p>
+                        <div id="schedule-list">
+                            <div class="loading-text">Checking timetable...</div>
                         </div>
                     </div>
                 </div>
@@ -705,36 +709,17 @@
                         <div class="section-header">
                             <i class="fa-solid fa-bullhorn"></i> Official Announcements
                         </div>
-                        <div class="news-item">
-                            <span class="news-tag">EXAMS</span>
-                            <h5>Mid-Semester Examination Schedule for Spring 2026 released.</h5>
-                            <span>Posted 2 hours ago</span>
-                        </div>
-                        <div class="news-item">
-                            <span class="news-tag">PLACEMENT</span>
-                            <h5>Pre-Placement Talk: Google Cloud Architecture Team</h5>
-                            <span>Posted Yesterday</span>
-                        </div>
-                        <div class="news-item">
-                            <span class="news-tag">CAMPUS</span>
-                            <h5>Code Crafters Annual Hackathon registration is now open.</h5>
-                            <span>Posted 3 days ago</span>
-                        </div>
-                        <div class="news-item">
-                            <span class="news-tag">LIBRARY</span>
-                            <h5>Extended library hours during exam season (8 AM – 2 AM)</h5>
-                            <span>Posted 5 days ago</span>
+                        <div id="announcements-list">
+                            <div class="loading-text">Fetching news...</div>
                         </div>
                     </div>
                 </div>
-
             </div>
 
         </div>
     </main>
 
     <script>
-        // Sidebar toggle (mobile)
         function setupSidebar() {
             const menuBtn = document.getElementById('menuButton');
             const sidebar = document.getElementById('sidebar');
@@ -755,7 +740,6 @@
             }
         }
 
-        // Optional floating embers
         function createEmber() {
             const ember = document.createElement('div');
             ember.className = 'ember';
@@ -763,18 +747,157 @@
             ember.style.width = ember.style.height = (Math.random() * 5 + 2) + 'px';
             ember.style.background = `hsl(${Math.random() * 40 + 30}, 90%, ${Math.random() * 20 + 50}%)`;
             ember.style.animationDuration = (Math.random() * 10 + 8) + 's';
-            document.getElementById('floatingEmbers').appendChild(ember);
+            const container = document.getElementById('floatingEmbers');
+            if (container) container.appendChild(ember);
             setTimeout(() => ember.remove(), 20000);
+        }
+
+        async function loadDashboardData() {
+            // A. Fetch Classes/Schedule
+            const scheduleContainer = document.getElementById('schedule-list');
+            const courseMetric = document.getElementById('metric-courses');
+            const classesMetric = document.getElementById('metric-total-classes');
+
+            try {
+                const scheduleData = await authFetch('/professor/dashboard');
+
+                if (scheduleData && scheduleData.classes) {
+                    const allClasses = scheduleData.classes;
+
+                    // 1. Calculate unique courses metric (Subjects)
+                    const uniqueSubjects = new Set(allClasses.map(c => c.subject));
+                    courseMetric.textContent = uniqueSubjects.size;
+
+                    // 2. NEW: Calculate Total Weekly Classes (Total slots in timetable)
+                    classesMetric.textContent = allClasses.length;
+
+                    // 3. Filter for Today
+                    const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+                    const today = days[new Date().getDay()];
+
+                    const todaysClasses = allClasses.filter(c => c.day_of_week === today);
+
+                    scheduleContainer.innerHTML = '';
+                    if (todaysClasses.length === 0) {
+                        scheduleContainer.innerHTML = `<div class="loading-text">No classes scheduled for ${today}.</div>`;
+                    } else {
+                        todaysClasses.forEach(cls => {
+                            const html = `
+                                <div class="class-card">
+                                    <span class="class-time">${cls.start_time} – ${cls.end_time}</span>
+                                    <h4>${cls.subject}</h4>
+                                    <p style="color:var(--muted-foreground); font-size:0.9rem;">
+                                        ${cls.room_number || 'TBA'} • Year ${cls.year} (Sec ${cls.section})
+                                    </p>
+                                </div>
+                            `;
+                            scheduleContainer.insertAdjacentHTML('beforeend', html);
+                        });
+                    }
+                }
+            } catch (error) {
+                console.error("Schedule Error", error);
+                scheduleContainer.innerHTML = '<div class="loading-text">Error loading schedule.</div>';
+            }
+
+            // B. Fetch Assignments Created
+            const assignContainer = document.getElementById('assignments-list');
+            const assignMetric = document.getElementById('metric-assignments');
+
+            try {
+                const assignData = await authFetch('/professor/assignments');
+
+                if (assignData) {
+                    assignMetric.textContent = assignData.length;
+                    const recentAssignments = assignData.reverse().slice(0, 3);
+
+                    assignContainer.innerHTML = '';
+                    if (recentAssignments.length === 0) {
+                        assignContainer.innerHTML = '<div class="loading-text">No assignments posted yet.</div>';
+                    } else {
+                        const now = new Date();
+
+                        recentAssignments.forEach(a => {
+                            const dateObj = new Date(a.deadline);
+                            const day = dateObj.getDate();
+                            const month = dateObj.toLocaleString('default', { month: 'short' });
+
+                            // NEW: Logic to check if assignment is passed
+                            const isExpired = now > dateObj;
+                            const statusText = isExpired ? 'Closed' : 'Active';
+                            const statusClass = isExpired ? 'status-closed' : 'status-open';
+
+                            const html = `
+                                <div class="assignment-row">
+                                    <div class="due-date">
+                                        <div class="date-num">${day}</div>
+                                        <div class="date-month">${month}</div>
+                                    </div>
+                                    <div class="assignment-info">
+                                        <h4>${a.title}</h4>
+                                        <p style="color:var(--muted-foreground);">
+                                            ${a.subject} • Year ${a.year} (${a.section})
+                                        </p>
+                                    </div>
+                                    <span class="status-pill ${statusClass}">${statusText}</span>
+                                </div>
+                            `;
+                            assignContainer.insertAdjacentHTML('beforeend', html);
+                        });
+                    }
+                }
+            } catch (error) {
+                console.error("Assignment Error", error);
+                assignContainer.innerHTML = '<div class="loading-text">Error loading assignments.</div>';
+            }
+
+            // C. Fetch Announcements
+            const newsContainer = document.getElementById('announcements-list');
+            const newsMetric = document.getElementById('metric-active-notices'); // NEW Hook
+
+            try {
+                const newsData = await authFetch('/announcements');
+
+                if (newsData) {
+                    // NEW: Update Metric
+                    newsMetric.textContent = newsData.length;
+
+                    const recentNews = newsData.slice(0, 4);
+
+                    newsContainer.innerHTML = '';
+                    if (recentNews.length === 0) {
+                        newsContainer.innerHTML = '<div class="loading-text">No announcements found.</div>';
+                    } else {
+                        recentNews.forEach(news => {
+                            const postedDate = new Date(news.upload_date);
+                            const diffTime = Math.abs(new Date() - postedDate);
+                            const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+                            const timeStr = diffDays <= 1 ? "Today" : `${diffDays} days ago`;
+
+                            const html = `
+                                <div class="news-item">
+                                    <span class="news-tag">${news.ai_generated_category || 'General'}</span>
+                                    <h5>${news.admin_given_title}</h5>
+                                    <span>Posted ${timeStr}</span>
+                                </div>
+                            `;
+                            newsContainer.insertAdjacentHTML('beforeend', html);
+                        });
+                    }
+                }
+            } catch (error) {
+                console.error("News Error", error);
+                newsContainer.innerHTML = '<div class="loading-text">Error loading announcements.</div>';
+            }
         }
 
         document.addEventListener('DOMContentLoaded', () => {
             setupSidebar();
-
+            setInterval(createEmber, 3000);
+            loadDashboardData();
         });
     </script>
 
 </body>
-
-
 
 </html>
