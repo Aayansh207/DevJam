@@ -1,0 +1,986 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Campus Chanakya - Student Management</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Lora:ital,wght@0,400;0,500;0,600;1,400&display=swap"
+        rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --background: hsl(35, 35%, 92%);
+            --foreground: hsl(20, 30%, 15%);
+            --card: hsl(38, 40%, 95%);
+            --primary: hsl(0, 65%, 30%);
+            --primary-foreground: hsl(40, 50%, 95%);
+            --muted: hsl(35, 30%, 85%);
+            --muted-foreground: hsl(20, 20%, 40%);
+            --gold: hsl(43, 75%, 45%);
+            --decree: hsl(0, 70%, 35%);
+            --court-notice: hsl(35, 90%, 50%);
+            --public-notice: hsl(145, 50%, 35%);
+            --sidebar: hsl(35, 30%, 90%);
+            --sidebar-foreground: hsl(20, 30%, 20%);
+            --border: hsl(35, 25%, 75%);
+        }
+
+        body {
+            font-family: 'Lora', Georgia, serif;
+            background-color: var(--background);
+            color: var(--foreground);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        h1,
+        h2,
+        h3,
+        h4,
+        h5,
+        h6,
+        .font-royal {
+            font-family: 'Cinzel', 'Times New Roman', serif;
+        }
+
+        /* Floating Embers */
+        .floating-embers {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .ember {
+            position: absolute;
+            bottom: -20px;
+            border-radius: 50%;
+            animation: float-ember linear infinite;
+        }
+
+        @keyframes float-ember {
+            0% {
+                transform: translateY(0) scale(0.4);
+                opacity: 0;
+            }
+
+            10% {
+                opacity: 0.7;
+            }
+
+            90% {
+                opacity: 0.4;
+            }
+
+            100% {
+                transform: translateY(-100vh) scale(1);
+                opacity: 0;
+            }
+        }
+
+        /* ------------------ Navbar & Sidebar (unchanged) ------------------ */
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 50;
+            background: rgba(245, 242, 233, 0.95);
+            backdrop-filter: blur(12px);
+            border-bottom: 2px solid var(--gold);
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+        }
+
+        .navbar-border {
+            height: 4px;
+            background: linear-gradient(90deg, var(--gold) 0%, hsl(38, 80%, 40%) 100%);
+        }
+
+        .navbar-content {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 7px 24px;
+            max-width: 1400px;
+            margin: 0 auto;
+            gap: 20px;
+        }
+
+        .nav-left {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .crown-icon {
+            width: 28px;
+            height: 28px;
+            color: var(--gold);
+            animation: torch-flicker 3s ease-in-out infinite;
+        }
+
+        @keyframes torch-flicker {
+
+            0%,
+            100% {
+                opacity: 1;
+                filter: brightness(1);
+            }
+
+            50% {
+                opacity: 0.9;
+                filter: brightness(1.1);
+            }
+        }
+
+        .nav-title {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--primary);
+            letter-spacing: 0.05em;
+            white-space: nowrap;
+        }
+
+        .menu-button {
+            width: 40px;
+            height: 40px;
+            background: var(--muted);
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        @media (min-width: 768px) {
+            .menu-button {
+                display: none !important;
+            }
+        }
+
+        .sidebar-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(4px);
+            z-index: 40;
+        }
+
+        .sidebar-overlay.active {
+            display: block;
+        }
+
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 68px;
+            bottom: 0;
+            width: 0;
+            background: var(--sidebar);
+            transition: width 0.3s ease-out;
+            overflow: hidden;
+            z-index: 50;
+            border-right: 1px solid rgba(184, 134, 11, 0.15);
+        }
+
+        .sidebar.open {
+            width: 240px;
+        }
+
+        @media (min-width: 768px) {
+            .sidebar {
+                width: 72px;
+            }
+
+            .sidebar:hover {
+                width: 240px;
+            }
+        }
+
+        .sidebar-items {
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .sidebar-item {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 12px 16px;
+            border-radius: 4px;
+            color: var(--sidebar-foreground);
+            text-decoration: none;
+            transition: all 0.3s;
+            white-space: nowrap;
+        }
+
+        .sidebar-item:hover {
+            background: var(--muted);
+            color: var(--primary);
+        }
+
+        .sidebar-item.active {
+            background: linear-gradient(135deg, var(--primary), hsl(0, 55%, 22%));
+            color: var(--primary-foreground);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .sidebar-icon {
+            width: 20px;
+            height: 20px;
+            flex-shrink: 0;
+        }
+
+        .sidebar-label {
+            font-size: 14px;
+            font-weight: 500;
+            opacity: 0;
+            transform: translateX(-8px);
+            transition: all 0.3s;
+        }
+
+        .sidebar.open .sidebar-label,
+        .sidebar:hover .sidebar-label {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        /* Main Content */
+        .main-content {
+            padding-top: 76px;
+            margin-left: 0;
+            min-height: 100vh;
+        }
+
+        @media (min-width: 768px) {
+            .main-content {
+                margin-left: 72px;
+            }
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 32px 16px;
+        }
+
+        .page-title-section {
+            text-align: center;
+            margin-bottom: 48px;
+        }
+
+        .title-decoration {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 16px;
+            margin-bottom: 8px;
+        }
+
+        .scroll-icon {
+            width: 36px;
+            height: 36px;
+            color: var(--gold);
+            animation: float-gentle 5s ease-in-out infinite;
+        }
+
+        @keyframes float-gentle {
+
+            0%,
+            100% {
+                transform: translateY(0);
+            }
+
+            50% {
+                transform: translateY(-6px);
+            }
+        }
+
+        .page-title {
+            font-size: 2.8rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin: 0;
+            letter-spacing: 0.06em;
+        }
+
+        .page-subtitle {
+            color: var(--muted-foreground);
+            font-size: 15px;
+            font-style: italic;
+        }
+
+        .search-bar {
+            text-align: center;
+            margin-bottom: 32px;
+        }
+
+        .search-input {
+            padding: 12px 24px;
+            width: 80%;
+            max-width: 600px;
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            font-size: 16px;
+            background: var(--card);
+            color: var(--foreground);
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: var(--gold);
+            box-shadow: 0 0 8px rgba(184, 134, 11, 0.3);
+        }
+
+        .students-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 24px;
+            margin-bottom: 48px;
+        }
+
+        @media (min-width: 768px) {
+            .students-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 32px;
+            }
+        }
+
+        @media (min-width: 1024px) {
+            .students-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        .student-card {
+            background: var(--card);
+            border-radius: 4px;
+            border-left: 4px solid var(--court-notice);
+            box-shadow: 0 8px 32px rgba(20, 30, 15, 0.15);
+            transition: all 0.4s ease-out;
+            display: flex;
+            flex-direction: column;
+            min-height: 480px;
+            /* ← important for uniform height */
+            overflow: hidden;
+            opacity: 0;
+            animation: unfurl 0.6s ease-out forwards;
+        }
+
+        @keyframes unfurl {
+            0% {
+                opacity: 0;
+                transform: translateY(-20px) scaleY(0.8);
+            }
+
+            100% {
+                opacity: 1;
+                transform: translateY(0) scaleY(1);
+            }
+        }
+
+        .student-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 12px 40px rgba(20, 30, 15, 0.2);
+        }
+
+        .card-top-border {
+            height: 2px;
+            background: linear-gradient(90deg, transparent, rgba(184, 134, 11, 0.4), transparent);
+        }
+
+        .card-content {
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+            gap: 12px;
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .department-badge {
+            padding: 4px 10px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-family: 'Cinzel', serif;
+            font-weight: 700;
+            border: 1px solid currentColor;
+            color: var(--decree);
+            background: rgba(139, 69, 69, 0.1);
+        }
+
+        .card-date {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            color: var(--muted-foreground);
+            font-size: 12px;
+            white-space: nowrap;
+        }
+
+        .card-title {
+            font-size: 19px;
+            font-weight: 600;
+            color: var(--foreground);
+            margin: 0;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .student-card:hover .card-title {
+            color: var(--primary);
+        }
+
+        .admin-title-ref {
+            font-size: 12.5px;
+            color: var(--muted-foreground);
+            font-style: italic;
+            border-bottom: 1px dashed rgba(0, 0, 0, 0.1);
+            padding-bottom: 8px;
+        }
+
+        .card-description {
+            font-size: 14px;
+            color: var(--muted-foreground);
+            line-height: 1.55;
+            flex: 1;
+        }
+
+        .card-description dl {
+            display: grid;
+            grid-template-columns: 90px 1fr;
+            gap: 6px 12px;
+            margin-top: 8px;
+        }
+
+        .card-description dt {
+            font-weight: bold;
+            color: var(--foreground);
+            white-space: nowrap;
+        }
+
+        .card-description dd {
+            margin: 0;
+            word-break: break-word;
+        }
+
+        .tags-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: auto;
+            padding-top: 12px;
+        }
+
+        .tag-pill {
+            font-size: 10px;
+            font-family: 'Cinzel', serif;
+            color: var(--foreground);
+            background: rgba(184, 134, 11, 0.1);
+            padding: 4px 10px;
+            border-radius: 12px;
+            border: 1px solid rgba(184, 134, 11, 0.2);
+            transition: all 0.2s;
+        }
+
+        .tag-pill:hover {
+            background: var(--gold);
+            color: white;
+            border-color: var(--gold);
+        }
+
+        .action-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 12px;
+        }
+
+        .reset-btn,
+        .edit-btn {
+            flex: 1;
+            min-width: 110px;
+            padding: 8px 14px;
+            font-family: 'Cinzel', serif;
+            font-size: 13px;
+            font-weight: 500;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.25s;
+            text-align: center;
+        }
+
+        .reset-btn {
+            background: linear-gradient(135deg, var(--decree), hsl(0, 55%, 22%));
+            color: var(--primary-foreground);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+        }
+
+        .edit-btn {
+            background: linear-gradient(135deg, var(--public-notice), hsl(145, 40%, 25%));
+            color: var(--primary-foreground);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+        }
+
+        .reset-btn:hover {
+            background: hsl(0, 65%, 25%);
+            transform: translateY(-1px);
+        }
+
+        .edit-btn:hover {
+            background: hsl(145, 50%, 30%);
+            transform: translateY(-1px);
+        }
+
+        /* Modal (unchanged mostly) */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 100;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(4px);
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal {
+            position: relative;
+            width: 100%;
+            max-width: 800px;
+            max-height: 90vh;
+            overflow: hidden;
+            background: var(--card);
+            border-radius: 4px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .modal-top-border {
+            height: 4px;
+            background: linear-gradient(90deg, var(--gold), hsl(38, 80%, 40%));
+            flex-shrink: 0;
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 24px;
+            right: 24px;
+            width: 40px;
+            height: 40px;
+            border-radius: 4px;
+            background: var(--muted);
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--muted-foreground);
+            transition: all 0.3s;
+            z-index: 10;
+        }
+
+        .modal-close:hover {
+            background: var(--decree);
+            color: var(--primary-foreground);
+            transform: rotate(90deg);
+        }
+
+        .modal-content {
+            padding: 48px 32px 32px 32px;
+            overflow-y: auto;
+        }
+
+        .modal-title {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--foreground);
+            margin-bottom: 24px;
+            text-align: center;
+        }
+
+        .modal-form {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+
+        .modal-form label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .modal-form input,
+        .modal-form select {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            background: var(--muted);
+            color: var(--foreground);
+        }
+
+        .modal-form .full-width {
+            grid-column: 1 / -1;
+        }
+
+        .save-btn {
+            grid-column: 1 / -1;
+            padding: 12px;
+            background: var(--primary);
+            color: var(--primary-foreground);
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-family: 'Cinzel', serif;
+            font-size: 16px;
+            margin-top: 16px;
+        }
+
+        .save-btn:hover {
+            background: hsl(0, 65%, 25%);
+        }
+
+        .icon {
+            width: 20px;
+            height: 20px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="floating-embers" id="floatingEmbers"></div>
+
+    <!-- Navbar and Sidebar code remains the same -->
+
+    <nav class="navbar">
+        <div class="navbar-border"></div>
+        <div class="navbar-content">
+            <div class="nav-left">
+                <button class="menu-button" id="menuButton">
+                    <svg class="icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M4 6h16M4 12h16M4 18h16" />
+                    </svg>
+                </button>
+                <div style="display:flex; align-items:center; gap:12px;">
+                    <svg class="crown-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M5 3l1.5 9h11L19 3M12 3v9m-7 9h14a2 2 0 002-2v-1a2 2 0 00-2-2H5a2 2 0 00-2 2v1a2 2 0 002 2z" />
+                    </svg>
+                    <h1 class="nav-title">Campus Chanakya</h1>
+                </div>
+            </div>
+            <div class="nav-center"></div>
+            <div class="nav-right"></div>
+        </div>
+    </nav>
+
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <aside class="sidebar" id="sidebar">
+            <a href="student-management-portal.html" class="sidebar-item active">
+                <svg class="sidebar-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
+                </svg>
+                <span class="sidebar-label">Students</span>
+            </a>
+             <a href="prof-manage-portal.html" class="sidebar-item">
+                <svg class="sidebar-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
+                </svg>
+                <span class="sidebar-label">Professors</span>
+            </a>
+        </div>
+    </aside>
+
+    <main class="main-content">
+        <div class="container">
+            <div class="page-title-section">
+                <div class="title-decoration">
+                    <svg class="scroll-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
+                    </svg>
+                    <h1 class="page-title font-royal">Student Management</h1>
+                    <svg class="scroll-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"
+                        style="transform: scaleX(-1);">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
+                    </svg>
+                </div>
+                <p class="page-subtitle">Admin portal for managing student records and details</p>
+            </div>
+
+            <div class="search-bar">
+                <input type="text" id="searchInput" class="search-input" placeholder="Search by Student ID...">
+            </div>
+
+            <div class="students-grid" id="studentsGrid">
+                <div style="text-align: center; grid-column: 1/-1; color: var(--muted-foreground);">
+                    Loading student records...
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Modal remains mostly unchanged -->
+
+    <div class="modal-overlay" id="modalOverlay">
+        <div class="modal">
+            <div class="modal-top-border"></div>
+            <button class="modal-close" id="modalClose">
+                <svg style="width:20px;height:20px;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+            </button>
+            <div class="modal-content">
+                <h2 class="modal-title font-royal">Edit Student Details</h2>
+                <form id="editForm" class="modal-form">
+                    <div><label for="editName">Name:</label><input type="text" id="editName" name="name"></div>
+                    <div><label for="editEmail">Email:</label><input type="email" id="editEmail" name="email"></div>
+                    <div><label for="editGender">Gender:</label>
+                        <select id="editGender" name="gender">
+                            <option value="Male">Male</option>
+                            <option value="Female">Female</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+                    <div><label for="editDob">DOB:</label><input type="date" id="editDob" name="dob"></div>
+                    <div><label for="editDepartment">Department:</label><input type="text" id="editDepartment"
+                            name="department"></div>
+                    <div><label for="editSection">Section:</label><input type="text" id="editSection" name="section">
+                    </div>
+                    <div><label for="editYear">Year:</label><input type="text" id="editYear" name="year"></div>
+                    <div><label for="editHostel">Hostel:</label><input type="text" id="editHostel" name="hostel"></div>
+                    <div><label for="editPhone">Phone:</label><input type="tel" id="editPhone" name="phone"></div>
+                    <div class="full-width">
+                        <label for="editAddress">Address:</label>
+                        <input type="text" id="editAddress" name="address">
+                    </div>
+                    <button type="submit" class="save-btn">Save Changes</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Mock data
+        let allStudents = [
+            { id: "CS22001", name: "Aarav Sharma", email: "aarav.cs@campus.edu", gender: "Male", dob: "2002-05-15", department: "Computer Science", section: "A", year: "2nd", hostel: "Hostel 1", enrollmentDate: "2024-08-10", phone: "+91 98765 43210", address: "Varanasi, UP", tags: ["Python", "DSA", "Web Dev"] },
+            { id: "EC21045", name: "Priya Singh", email: "priya.ece@campus.edu", gender: "Female", dob: "2001-03-22", department: "Electronics", section: "B", year: "3rd", hostel: "Hostel 2", enrollmentDate: "2023-07-15", phone: "+91 87654 32109", address: "Lucknow, UP", tags: ["VLSI", "Embedded"] },
+            { id: "ME23012", name: "Rahul Verma", email: "rahul.me@campus.edu", gender: "Male", dob: "2003-11-10", department: "Mechanical", section: "A", year: "1st", hostel: "Hostel 3", enrollmentDate: "2025-08-05", phone: "+91 76543 21098", address: "Kanpur, UP", tags: ["CAD", "Thermodynamics"] },
+            { id: "CS22008", name: "Ananya Gupta", email: "ananya.cs@campus.edu", gender: "Female", dob: "2002-07-18", department: "Computer Science", section: "B", year: "2nd", hostel: "Hostel 1", enrollmentDate: "2024-08-12", phone: "+91 65432 10987", address: "Allahabad, UP", tags: ["ML", "Cloud"] },
+            { id: "CE21033", name: "Vikram Yadav", email: "vikram.ce@campus.edu", gender: "Male", dob: "2000-09-05", department: "Civil", section: "A", year: "3rd", hostel: "Hostel 4", enrollmentDate: "2023-07-20", phone: "+91 54321 09876", address: "Gorakhpur, UP", tags: ["Structure", "Surveying"] },
+            { id: "EE22019", name: "Sneha Patel", email: "sneha.ee@campus.edu", gender: "Female", dob: "2002-01-30", department: "Electrical", section: "B", year: "2nd", hostel: "Hostel 2", enrollmentDate: "2024-08-08", phone: "+91 43210 98765", address: "Ayodhya, UP", tags: ["Power", "Control"] },
+            { id: "CS21007", name: "Aditya Kumar", email: "aditya.cs@campus.edu", gender: "Male", dob: "1999-12-25", department: "Computer Science", section: "A", year: "4th", hostel: "Hostel 1", enrollmentDate: "2022-07-10", phone: "+91 32109 87654", address: "Mirzapur, UP", tags: ["AI", "Cyber Sec"] }
+        ];
+
+        let currentEditId = null;
+
+        function createEmbers() {
+            const container = document.getElementById('floatingEmbers');
+            for (let i = 0; i < 12; i++) {
+                const ember = document.createElement('div');
+                ember.className = 'ember';
+                const size = Math.random() * 6 + 3;
+                const duration = Math.random() * 20 + 25;
+                const delay = Math.random() * -20;
+                ember.style.left = `${Math.random() * 100}vw`;
+                ember.style.width = `${size}px`;
+                ember.style.height = `${size}px`;
+                ember.style.background = `radial-gradient(circle, hsla(35, 100%, 60%, 0.8), hsla(30, 100%, 50%, 0.4))`;
+                ember.style.boxShadow = `0 0 ${size * 2}px hsla(35, 100%, 60%, 0.3)`;
+                ember.style.animationDuration = `${duration}s`;
+                ember.style.animationDelay = `${delay}s`;
+                container.appendChild(ember);
+            }
+        }
+
+        function resetPassword(email) {
+            alert(`Password reset email sent to ${email}`);
+        }
+
+        function openEditModal(studentId) {
+            const student = allStudents.find(s => s.id === studentId);
+            if (!student) return;
+
+            currentEditId = studentId;
+
+            document.getElementById('editName').value = student.name;
+            document.getElementById('editEmail').value = student.email;
+            document.getElementById('editGender').value = student.gender;
+            document.getElementById('editDob').value = student.dob;
+            document.getElementById('editDepartment').value = student.department;
+            document.getElementById('editSection').value = student.section;
+            document.getElementById('editYear').value = student.year;
+            document.getElementById('editHostel').value = student.hostel;
+            document.getElementById('editPhone').value = student.phone;
+            document.getElementById('editAddress').value = student.address;
+
+            document.getElementById('modalOverlay').classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function hideModal() {
+            document.getElementById('modalOverlay').classList.remove('active');
+            document.body.style.overflow = '';
+            currentEditId = null;
+        }
+
+        function saveChanges(event) {
+            event.preventDefault();
+            if (!currentEditId) return;
+
+            const form = event.target;
+            const updatedStudent = {
+                id: currentEditId,
+                name: form.name.value,
+                email: form.email.value,
+                gender: form.gender.value,
+                dob: form.dob.value,
+                department: form.department.value,
+                section: form.section.value,
+                year: form.year.value,
+                hostel: form.hostel.value,
+                enrollmentDate: allStudents.find(s => s.id === currentEditId).enrollmentDate,
+                phone: form.phone.value,
+                address: form.address.value,
+                tags: allStudents.find(s => s.id === currentEditId).tags
+            };
+
+            const index = allStudents.findIndex(s => s.id === currentEditId);
+            if (index !== -1) allStudents[index] = updatedStudent;
+
+            hideModal();
+            renderStudents(document.getElementById('searchInput').value);
+            alert('Changes saved successfully!');
+        }
+
+        function renderStudents(searchTerm = '') {
+            const grid = document.getElementById('studentsGrid');
+            grid.innerHTML = '';
+
+            const filteredStudents = allStudents.filter(s => s.id.toLowerCase().includes(searchTerm.toLowerCase()));
+
+            if (!filteredStudents.length) {
+                grid.innerHTML = `<div style="text-align:center; grid-column:1/-1; color:var(--muted-foreground);">No students found.</div>`;
+                return;
+            }
+
+            filteredStudents.forEach((s, i) => {
+                const card = document.createElement('article');
+                card.className = 'student-card';
+                card.style.animationDelay = `${i * 0.1}s`;
+
+                const tagsHtml = s.tags.slice(0, 3).map(t => `<span class="tag-pill">${t}</span>`).join('');
+
+                card.innerHTML = `
+                    <div class="card-top-border"></div>
+                    <div class="card-content">
+                        <div class="card-header">
+                            <span class="department-badge">Department: ${s.department}</span>
+                            <div class="card-date">
+                                <svg style="width:14px;height:14px;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                                </svg>
+                                <span>Enrolled: ${s.enrollmentDate}</span>
+                            </div>
+                        </div>
+
+                        <h3 class="card-title font-royal">
+                            ${s.name}
+                        </h3>
+
+                        <div class="admin-title-ref">Student ID: ${s.id} • Year: ${s.year} • Section: ${s.section}</div>
+
+                        <div class="card-description">
+                            <dl>
+                                <dt>Email:</dt><dd>${s.email}</dd>
+                                <dt>Gender:</dt><dd>${s.gender}</dd>
+                                <dt>DOB:</dt><dd>${s.dob}</dd>
+                                <dt>Hostel:</dt><dd>${s.hostel}</dd>
+                                <dt>Phone:</dt><dd>${s.phone}</dd>
+                                <dt>Address:</dt><dd>${s.address}</dd>
+                            </dl>
+                        </div>
+
+                        <div class="action-buttons">
+                            <button class="edit-btn" onclick="openEditModal('${s.id}')">Edit Details</button>
+                            <button class="reset-btn" onclick="resetPassword('${s.email}')">Reset Password</button>
+                        </div>
+
+                        <div class="tags-container">${tagsHtml}</div>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        // Event Listeners
+        document.getElementById('menuButton').onclick = () => {
+            document.getElementById('sidebar').classList.toggle('open');
+            document.getElementById('sidebarOverlay').classList.toggle('active');
+        };
+
+        document.getElementById('sidebarOverlay').onclick = () => {
+            document.getElementById('sidebar').classList.remove('open');
+            document.getElementById('sidebarOverlay').classList.remove('active');
+        };
+
+        document.getElementById('modalClose').onclick = hideModal;
+        document.getElementById('modalOverlay').onclick = (e) => {
+            if (e.target === document.getElementById('modalOverlay')) hideModal();
+        };
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') hideModal();
+        });
+
+        document.getElementById('editForm').addEventListener('submit', saveChanges);
+
+        document.getElementById('searchInput').addEventListener('keyup', (e) => {
+            renderStudents(e.target.value);
+        });
+
+        // Start
+        createEmbers();
+        renderStudents();
+    </script>
+</body>
+
+</html>
