@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Campus Chanakya - Timetable Management</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Lora:ital,wght@0,400;0,500;0,600;1,400&display=swap"
+        rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --background: hsl(35, 35%, 92%);
+            --foreground: hsl(20, 30%, 15%);
+            --card: hsl(38, 40%, 95%);
+            --primary: hsl(0, 65%, 30%);
+            --primary-foreground: hsl(40, 50%, 95%);
+            --muted: hsl(35, 30%, 85%);
+            --muted-foreground: hsl(20, 20%, 40%);
+            --gold: hsl(43, 75%, 45%);
+            --decree: hsl(0, 70%, 35%);
+            --court-notice: hsl(35, 90%, 50%);
+            --public-notice: hsl(145, 50%, 35%);
+            --sidebar: hsl(35, 30%, 90%);
+            --sidebar-foreground: hsl(20, 30%, 20%);
+            --border: hsl(35, 25%, 75%);
+        }
+
+        body {
+            font-family: 'Lora', Georgia, serif;
+            background-color: var(--background);
+            color: var(--foreground);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        h1,
+        h2,
+        h3,
+        h4,
+        h5,
+        h6,
+        .font-royal {
+            font-family: 'Cinzel', 'Times New Roman', serif;
+        }
+
+        /* Floating Embers */
+        .floating-embers {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .ember {
+            position: absolute;
+            bottom: -20px;
+            border-radius: 50%;
+            animation: float-ember linear infinite;
+        }
+
+        @keyframes float-ember {
+            0% {
+                transform: translateY(0) scale(0.4);
+                opacity: 0;
+            }
+
+            10% {
+                opacity: 0.7;
+            }
+
+            90% {
+                opacity: 0.4;
+            }
+
+            100% {
+                transform: translateY(-100vh) scale(1);
+                opacity: 0;
+            }
+        }
+
+        /* Navbar & Sidebar (same as before) */
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 50;
+            background: rgba(245, 242, 233, 0.95);
+            backdrop-filter: blur(12px);
+            border-bottom: 2px solid var(--gold);
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+        }
+
+        .navbar-border {
+            height: 4px;
+            background: linear-gradient(90deg, var(--gold) 0%, hsl(38, 80%, 40%) 100%);
+        }
+
+        .navbar-content {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 7px 24px;
+            max-width: 1400px;
+            margin: 0 auto;
+            gap: 20px;
+        }
+
+        .nav-left {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .crown-icon {
+            width: 28px;
+            height: 28px;
+            color: var(--gold);
+            animation: torch-flicker 3s ease-in-out infinite;
+        }
+
+        @keyframes torch-flicker {
+
+            0%,
+            100% {
+                opacity: 1;
+                filter: brightness(1);
+            }
+
+            50% {
+                opacity: 0.9;
+                filter: brightness(1.1);
+            }
+        }
+
+        .nav-title {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--primary);
+            letter-spacing: 0.05em;
+            white-space: nowrap;
+        }
+
+        .menu-button {
+            width: 40px;
+            height: 40px;
+            background: var(--muted);
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        @media (min-width: 768px) {
+            .menu-button {
+                display: none !important;
+            }
+        }
+
+        .sidebar-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(4px);
+            z-index: 40;
+        }
+
+        .sidebar-overlay.active {
+            display: block;
+        }
+
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 68px;
+            bottom: 0;
+            width: 0;
+            background: var(--sidebar);
+            transition: width 0.3s ease-out;
+            overflow: hidden;
+            z-index: 50;
+            border-right: 1px solid rgba(184, 134, 11, 0.15);
+        }
+
+        .sidebar.open {
+            width: 240px;
+        }
+
+        @media (min-width: 768px) {
+            .sidebar {
+                width: 72px;
+            }
+
+            .sidebar:hover {
+                width: 240px;
+            }
+        }
+
+        .sidebar-items {
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .sidebar-item {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 12px 16px;
+            border-radius: 4px;
+            color: var(--sidebar-foreground);
+            text-decoration: none;
+            transition: all 0.3s;
+            white-space: nowrap;
+        }
+
+        .sidebar-item:hover {
+            background: var(--muted);
+            color: var(--primary);
+        }
+
+        .sidebar-item.active {
+            background: linear-gradient(135deg, var(--primary), hsl(0, 55%, 22%));
+            color: var(--primary-foreground);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .sidebar-icon {
+            width: 20px;
+            height: 20px;
+            flex-shrink: 0;
+        }
+
+        .sidebar-label {
+            font-size: 14px;
+            font-weight: 500;
+            opacity: 0;
+            transform: translateX(-8px);
+            transition: all 0.3s;
+        }
+
+        .sidebar.open .sidebar-label,
+        .sidebar:hover .sidebar-label {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        /* Main Content */
+        .main-content {
+            padding-top: 76px;
+            margin-left: 0;
+            min-height: 100vh;
+        }
+
+        @media (min-width: 768px) {
+            .main-content {
+                margin-left: 72px;
+            }
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 32px 16px;
+        }
+
+        .page-title-section {
+            text-align: center;
+            margin-bottom: 48px;
+        }
+
+        .title-decoration {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 16px;
+            margin-bottom: 8px;
+        }
+
+        .scroll-icon {
+            width: 36px;
+            height: 36px;
+            color: var(--gold);
+            animation: float-gentle 5s ease-in-out infinite;
+        }
+
+        @keyframes float-gentle {
+
+            0%,
+            100% {
+                transform: translateY(0);
+            }
+
+            50% {
+                transform: translateY(-6px);
+            }
+        }
+
+        .page-title {
+            font-size: 2.8rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin: 0;
+            letter-spacing: 0.06em;
+        }
+
+        .page-subtitle {
+            color: var(--muted-foreground);
+            font-size: 15px;
+            font-style: italic;
+        }
+
+        /* Timetable Specific Styles */
+        .timetable-container {
+            background: var(--card);
+            border-radius: 8px;
+            overflow-x: auto;
+            margin-bottom: 32px;
+            box-shadow: 0 8px 32px rgba(20, 30, 15, 0.15);
+        }
+
+        .timetable {
+            width: 100%;
+            border-collapse: collapse;
+            table-layout: fixed;
+        }
+
+        .timetable th,
+        .timetable td {
+            padding: 12px 8px;
+            text-align: center;
+            border: 1px solid var(--border);
+            font-size: 0.9rem;
+        }
+
+        .timetable th {
+            background: linear-gradient(135deg, var(--primary), hsl(0, 55%, 22%));
+            color: var(--primary-foreground);
+            font-family: 'Cinzel', serif;
+            font-weight: 600;
+        }
+
+        .timetable td {
+            background: white;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .timetable td:hover {
+            background: rgba(184, 134, 11, 0.1);
+        }
+
+        .section-selector {
+            margin-bottom: 24px;
+            text-align: center;
+        }
+
+        .section-select {
+            padding: 8px 16px;
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            background: var(--muted);
+            color: var(--foreground);
+            font-size: 16px;
+        }
+
+        .add-slot-btn {
+            display: block;
+            margin: 0 auto 32px;
+            padding: 12px 24px;
+            background: var(--primary);
+            color: var(--primary-foreground);
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-family: 'Cinzel', serif;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+
+        .add-slot-btn:hover {
+            background: hsl(0, 65%, 25%);
+            transform: translateY(-2px);
+        }
+
+        /* Modal */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 100;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(4px);
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal {
+            position: relative;
+            width: 100%;
+            max-width: 800px;
+            max-height: 90vh;
+            overflow: hidden;
+            background: var(--card);
+            border-radius: 4px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .modal-top-border {
+            height: 4px;
+            background: linear-gradient(90deg, var(--gold), hsl(38, 80%, 40%));
+            flex-shrink: 0;
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 24px;
+            right: 24px;
+            width: 40px;
+            height: 40px;
+            border-radius: 4px;
+            background: var(--muted);
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--muted-foreground);
+            transition: all 0.3s;
+            z-index: 10;
+        }
+
+        .modal-close:hover {
+            background: var(--decree);
+            color: var(--primary-foreground);
+            transform: rotate(90deg);
+        }
+
+        .modal-content {
+            padding: 48px 32px 32px 32px;
+            overflow-y: auto;
+        }
+
+        .modal-title {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--foreground);
+            margin-bottom: 24px;
+            text-align: center;
+        }
+
+        .modal-form {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+
+        .modal-form label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .modal-form input,
+        .modal-form select {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            background: var(--muted);
+            color: var(--foreground);
+        }
+
+        .modal-form .full-width {
+            grid-column: 1 / -1;
+        }
+
+        .save-btn {
+            grid-column: 1 / -1;
+            padding: 12px;
+            background: var(--primary);
+            color: var(--primary-foreground);
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-family: 'Cinzel', serif;
+            font-size: 16px;
+            margin-top: 16px;
+        }
+
+        .save-btn:hover {
+            background: hsl(0, 65%, 25%);
+        }
+
+        .icon {
+            width: 20px;
+            height: 20px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="floating-embers" id="floatingEmbers"></div>
+
+    <nav class="navbar">
+        <div class="navbar-border"></div>
+        <div class="navbar-content">
+            <div class="nav-left">
+                <button class="menu-button" id="menuButton">
+                    <svg class="icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M4 6h16M4 12h16M4 18h16" />
+                    </svg>
+                </button>
+                <div style="display:flex; align-items:center; gap:12px;">
+                    <svg class="crown-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M5 3l1.5 9h11L19 3M12 3v9m-7 9h14a2 2 0 002-2v-1a2 2 0 00-2-2H5a2 2 0 00-2 2v1a2 2 0 002 2z" />
+                    </svg>
+                    <h1 class="nav-title">Campus Chanakya</h1>
+                </div>
+            </div>
+            <div class="nav-center"></div>
+            <div class="nav-right"></div>
+        </div>
+    </nav>
+
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <aside class="sidebar" id="sidebar">
+        <a href="announcement-manage-portal.html" class="sidebar-item">
+            <svg class="sidebar-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+            </svg>
+            <span class="sidebar-label">Announcements</span>
+        </a>
+        <a href="student-management-portal.html" class="sidebar-item">
+            <svg class="sidebar-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
+            </svg>
+            <span class="sidebar-label">Students</span>
+        </a>
+        <a href="prof-manage-portal.html" class="sidebar-item">
+            <svg class="sidebar-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
+            </svg>
+            <span class="sidebar-label">Professors</span>
+        </a>
+        <a href="timetable-manage-portal.html" class="sidebar-item active">
+            <svg class="sidebar-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+            </svg>
+            <span class="sidebar-label">Timetable</span>
+        </a>
+        <a href="feed-management-portal.html" class="sidebar-item">
+            <svg class="sidebar-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M4 4a16 16 0 0116 16M4 10a10 10 0 0110 10M6 18h.01" />
+            </svg>
+            <span class="sidebar-label">Feed</span>
+        </a>
+        </div>
+    </aside>
+
+    <main class="main-content">
+        <div class="container">
+            <div class="page-title-section">
+                <div class="title-decoration">
+                    <svg class="scroll-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                    </svg>
+                    <h1 class="page-title font-royal">Timetable Management</h1>
+                    <svg class="scroll-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"
+                        style="transform: scaleX(-1);">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                    </svg>
+                </div>
+                <p class="page-subtitle">Admin portal for managing timetables, assigning subjects, teachers, and classes
+                </p>
+            </div>
+
+            <div class="section-selector">
+                <label for="sectionSelect">Select Section:</label>
+                <select id="sectionSelect" class="section-select">
+                    <option value="CSE-A">CSE-A</option>
+                    <option value="ECE-B">ECE-B</option>
+                    <!-- Add more sections as needed -->
+                </select>
+            </div>
+
+            <div class="timetable-container">
+                <table class="timetable" id="timetableTable">
+                    <thead>
+                        <tr>
+                            <th>Day</th>
+                            <th>09:00–10:00</th>
+                            <th>10:00–11:00</th>
+                            <th>11:00–12:00</th>
+                            <th>12:00–13:00</th>
+                            <th>13:00–14:00</th>
+                            <th>14:00–15:00</th>
+                            <th>15:00–16:00</th>
+                            <th>16:00–17:00</th>
+                            <th>17:00–18:00</th>
+                        </tr>
+                    </thead>
+                    <tbody id="timetableBody">
+                        <!-- Generated by JS -->
+                    </tbody>
+                </table>
+            </div>
+
+            <button class="add-slot-btn" onclick="openAddModal()">Add New Slot</button>
+        </div>
+    </main>
+
+    <!-- Modal for Editing/Adding Slot -->
+    <div class="modal-overlay" id="modalOverlay">
+        <div class="modal">
+            <div class="modal-top-border"></div>
+            <button class="modal-close" id="modalClose">
+                <svg style="width:20px;height:20px;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+            </button>
+            <div class="modal-content">
+                <h2 class="modal-title font-royal" id="modalTitle">Edit Timetable Slot</h2>
+                <form id="slotForm" class="modal-form">
+                    <div>
+                        <label for="editDay">Day</label>
+                        <select id="editDay" name="day">
+                            <option value="Monday">Monday</option>
+                            <option value="Tuesday">Tuesday</option>
+                            <option value="Wednesday">Wednesday</option>
+                            <option value="Thursday">Thursday</option>
+                            <option value="Friday">Friday</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="editStartTime">Start Time</label>
+                        <input type="time" id="editStartTime" name="startTime">
+                    </div>
+                    <div>
+                        <label for="editEndTime">End Time</label>
+                        <input type="time" id="editEndTime" name="endTime">
+                    </div>
+                    <div>
+                        <label for="editSubject">Subject</label>
+                        <input type="text" id="editSubject" name="subject">
+                    </div>
+                    <div>
+                        <label for="editTeacher">Teacher</label>
+                        <input type="text" id="editTeacher" name="teacher">
+                    </div>
+                    <div>
+                        <label for="editRoom">Room</label>
+                        <input type="text" id="editRoom" name="room">
+                    </div>
+                    <div>
+                        <label for="editClasses">Number of Classes (per week)</label>
+                        <input type="number" id="editClasses" name="classes" min="1" max="5">
+                    </div>
+                    <div class="full-width">
+                        <label for="editSection">Section</label>
+                        <input type="text" id="editSection" name="section" readonly>
+                    </div>
+                    <button type="submit" class="save-btn">Save Changes</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Mock data - now with some 17:00–18:00 slots as example
+        let allSlots = {
+            'CSE-A': [
+                { day: 'Monday', startTime: '09:00', endTime: '10:00', subject: 'Data Structures', teacher: 'Dr. Rajesh Tripathi', room: 'A-101', classes: 3 },
+                { day: 'Monday', startTime: '10:00', endTime: '11:00', subject: 'Algorithms', teacher: 'Prof. Anjali Mehra', room: 'A-102', classes: 4 },
+                { day: 'Monday', startTime: '14:00', endTime: '15:00', subject: 'Operating Systems', teacher: 'Dr. Vikram Singh', room: 'Lab-3', classes: 2 },
+                { day: 'Tuesday', startTime: '09:00', endTime: '10:00', subject: 'Database Systems', teacher: 'Dr. Sneha Patel', room: 'B-201', classes: 3 },
+                { day: 'Wednesday', startTime: '17:00', endTime: '18:00', subject: 'Seminar', teacher: 'Guest Faculty', room: 'Auditorium', classes: 1 },
+                { day: 'Thursday', startTime: '16:00', endTime: '17:00', subject: 'Machine Learning', teacher: 'Prof. Aditya Kumar', room: 'C-305', classes: 3 },
+                { day: 'Friday', startTime: '17:00', endTime: '18:00', subject: 'Project Guidance', teacher: 'Dr. Rajesh Tripathi', room: 'Faculty Room', classes: 2 }
+            ],
+            'ECE-B': [
+                // You can add slots for other sections here
+            ]
+        };
+
+        let currentEditSlot = null;
+        let currentSection = 'CSE-A';
+
+        function createEmbers() {
+            const container = document.getElementById('floatingEmbers');
+            for (let i = 0; i < 12; i++) {
+                const ember = document.createElement('div');
+                ember.className = 'ember';
+                const size = Math.random() * 6 + 3;
+                const duration = Math.random() * 20 + 25;
+                const delay = Math.random() * -20;
+                ember.style.left = `${Math.random() * 100}vw`;
+                ember.style.width = ember.style.height = `${size}px`;
+                ember.style.background = `radial-gradient(circle, hsla(35,100%,60%,0.8), hsla(30,100%,50%,0.4))`;
+                ember.style.boxShadow = `0 0 ${size * 2}px hsla(35,100%,60%,0.3)`;
+                ember.style.animationDuration = `${duration}s`;
+                ember.style.animationDelay = `${delay}s`;
+                container.appendChild(ember);
+            }
+        }
+
+        function openEditModal(slot = null) {
+            currentEditSlot = slot;
+
+            document.getElementById('modalTitle').textContent = slot ? 'Edit Timetable Slot' : 'Add New Timetable Slot';
+
+            document.getElementById('editDay').value = slot?.day || 'Monday';
+            document.getElementById('editStartTime').value = slot?.startTime || '09:00';
+            document.getElementById('editEndTime').value = slot?.endTime || '10:00';
+            document.getElementById('editSubject').value = slot?.subject || '';
+            document.getElementById('editTeacher').value = slot?.teacher || '';
+            document.getElementById('editRoom').value = slot?.room || '';
+            document.getElementById('editClasses').value = slot?.classes || 1;
+            document.getElementById('editSection').value = currentSection;
+
+            document.getElementById('modalOverlay').classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function openAddModal() {
+            openEditModal(null);
+        }
+
+        function hideModal() {
+            document.getElementById('modalOverlay').classList.remove('active');
+            document.body.style.overflow = '';
+            currentEditSlot = null;
+        }
+
+        function saveChanges(event) {
+            event.preventDefault();
+            const form = event.target;
+
+            const newSlot = {
+                day: form.day.value,
+                startTime: form.startTime.value,
+                endTime: form.endTime.value,
+                subject: form.subject.value.trim(),
+                teacher: form.teacher.value.trim(),
+                room: form.room.value.trim(),
+                classes: parseInt(form.classes.value) || 1
+            };
+
+            if (currentEditSlot) {
+                // Update existing slot
+                Object.assign(currentEditSlot, newSlot);
+            } else {
+                // Add new slot
+                if (!allSlots[currentSection]) allSlots[currentSection] = [];
+                allSlots[currentSection].push(newSlot);
+            }
+
+            hideModal();
+            renderTimetable();
+            alert('Timetable slot saved successfully!');
+        }
+
+        function renderTimetable() {
+            const tbody = document.getElementById('timetableBody');
+            tbody.innerHTML = '';
+
+            const days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'];
+            const times = [
+                '09:00', '10:00', '11:00', '12:00', '13:00',
+                '14:00', '15:00', '16:00', '17:00'
+            ];
+
+            days.forEach(day => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `<td style="font-weight:700; background:#f8f1e9;">${day}</td>`;
+
+                times.forEach(start => {
+                    const slot = (allSlots[currentSection] || [])
+                        .find(s => s.day === day && s.startTime === start);
+
+                    const td = document.createElement('td');
+
+                    if (slot) {
+                        td.innerHTML = `
+                            <strong>${slot.subject}</strong><br>
+                            <small>${slot.teacher}</small><br>
+                            <span style="color:#555; font-size:0.85rem;">Room: ${slot.room}</span><br>
+                            <span style="color:#8b6f47; font-size:0.8rem;">${slot.classes}×/week</span>
+                        `;
+                        td.onclick = () => openEditModal(slot);
+                    } else {
+                        td.textContent = 'Free';
+                        td.style.color = '#999';
+                        td.style.fontStyle = 'italic';
+                        td.onclick = () => openAddModal();
+                    }
+
+                    tr.appendChild(td);
+                });
+
+                tbody.appendChild(tr);
+            });
+        }
+
+        // Event Listeners
+        document.getElementById('menuButton').onclick = () => {
+            document.getElementById('sidebar').classList.toggle('open');
+            document.getElementById('sidebarOverlay').classList.toggle('active');
+        };
+
+        document.getElementById('sidebarOverlay').onclick = () => {
+            document.getElementById('sidebar').classList.remove('open');
+            document.getElementById('sidebarOverlay').classList.remove('active');
+        };
+
+        document.getElementById('modalClose').onclick = hideModal;
+        document.getElementById('modalOverlay').onclick = (e) => {
+            if (e.target === document.getElementById('modalOverlay')) hideModal();
+        };
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') hideModal();
+        });
+
+        document.getElementById('slotForm').addEventListener('submit', saveChanges);
+
+        document.getElementById('sectionSelect').addEventListener('change', (e) => {
+            currentSection = e.target.value;
+            renderTimetable();
+        });
+
+        // Initialize
+        createEmbers();
+        renderTimetable();
+    </script>
+</body>
+
+</html>
