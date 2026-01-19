@@ -332,92 +332,6 @@
             font-family: 'Lora', serif;
         }
 
-        .stats-row {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-            gap: 20px;
-            margin-bottom: 40px;
-        }
-
-        .gold-stat-card {
-            background: linear-gradient(135deg, #fffcf5, #fff8e1);
-            border: 1px solid var(--gold);
-            padding: 20px;
-            border-radius: 8px;
-            text-align: center;
-            box-shadow: 0 4px 12px rgba(184, 134, 11, 0.15);
-            position: relative;
-        }
-
-        .gold-stat-card::after {
-            content: '';
-            position: absolute;
-            inset: 4px;
-            border: 1px solid rgba(184, 134, 11, 0.2);
-            border-radius: 4px;
-            pointer-events: none;
-        }
-
-        .stat-label-royal {
-            font-family: 'Cinzel', serif;
-            font-size: 0.9rem;
-            color: var(--primary);
-            font-weight: 700;
-            margin-bottom: 8px;
-        }
-
-        .stat-value-royal {
-            font-family: 'Cinzel', serif;
-            font-size: 2.2rem;
-            color: var(--gold);
-            font-weight: 700;
-            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
-        }
-
-        .action-bar {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 20px;
-            background: var(--card);
-            padding: 16px;
-            border-radius: 8px;
-            border: 1px solid var(--border);
-            flex-wrap: wrap;
-            gap: 16px;
-        }
-
-        .royal-select {
-            padding: 8px 16px;
-            border: 1px solid var(--gold);
-            background: white;
-            font-family: 'Cinzel', serif;
-            color: var(--primary);
-            font-weight: 600;
-            border-radius: 4px;
-            outline: none;
-        }
-
-        .royal-btn {
-            background: var(--primary);
-            color: white;
-            border: 1px solid var(--gold);
-            padding: 8px 24px;
-            font-family: 'Cinzel', serif;
-            cursor: pointer;
-            border-radius: 4px;
-            transition: all 0.2s;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .royal-btn:hover {
-            background: var(--gold);
-            color: white;
-            transform: translateY(-2px);
-        }
-
         .sections-grid {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
@@ -717,28 +631,6 @@
                     Mathematics – II</div>
             </div>
 
-            <div class="action-bar">
-                <div style="display:flex; gap:16px; align-items:center;">
-                    <span style="font-family:'Cinzel', serif; font-weight:600; color:var(--primary);">Subject:</span>
-                    <select id="subjectFilter" class="royal-select">
-                        <option value="all">Loading Subjects...</option>
-                    </select>
-                </div>
-                <div style="display:flex; gap:10px;">
-                    <select id="downloadFormat" class="royal-select">
-                        <option value="pdf">Export as PDF</option>
-                        <option value="csv">Export as CSV</option>
-                    </select>
-                    <button id="exportButton" class="royal-btn">
-                        <svg style="width:16px;height:16px;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
-                        </svg>
-                        Export
-                    </button>
-                </div>
-            </div>
-
             <div class="sections-grid" id="sectionsGrid"></div>
         </div>
     </main>
@@ -807,17 +699,7 @@
                 // Filter unique Subject+Section combinations
                 apiSections = data;
                 renderSections(apiSections);
-                updateStats(apiSections.length, 0); // Initially 0 students until we fetch details
-                populateSubjectFilter(apiSections);
             }
-        }
-
-        function populateSubjectFilter(classes) {
-            const filter = document.getElementById('subjectFilter');
-            const uniqueSubjects = [...new Set(classes.map(c => c.subject))];
-            filter.innerHTML = `<option value="all">All Subjects</option>` +
-                uniqueSubjects.map(s => `<option value="${s}">${s}</option>`).join('');
-            filter.disabled = false;
         }
 
         // ── RENDER SECTIONS ──────────────────────────────────────────────────────────
@@ -868,12 +750,6 @@
                 document.getElementById('modalSubtitle').textContent = `Enter marks for ${students.length} students`;
                 renderStudentsTable();
 
-                // Update global student count stats
-                const currentTotal = parseInt(document.getElementById('studentsCount').textContent) || 0;
-                if (currentTotal === 0) {
-                    // Simple estimation if we haven't loaded everything
-                    document.getElementById('studentsCount').textContent = "Active Class Loaded";
-                }
             } else {
                 document.getElementById('studentsTableBody').innerHTML = '<tr><td colspan="6" style="text-align:center; color:red;">Failed to load students.</td></tr>';
             }
@@ -955,23 +831,12 @@
             if (response && response.status === 'success') {
                 alert('Marks & grades saved successfully!');
                 document.getElementById('studentsModal').classList.remove('active');
-
-                // Update "Graded" Count locally for visual feedback
-                const newlyGraded = currentSectionStudents.filter(s => s.internal > 0 || s.external > 0).length;
-                const currentGraded = parseInt(document.getElementById('gradedCount').textContent) || 0;
-                document.getElementById('gradedCount').textContent = currentGraded + newlyGraded;
             } else {
                 alert('Failed to save grades. Please try again.');
             }
 
             btn.textContent = "Save All Changes";
             btn.disabled = false;
-        }
-
-        function updateStats(sections, students) {
-            document.getElementById('sectionsCount').textContent = sections;
-            document.getElementById('studentsCount').textContent = students;
-            // Note: Accurate "Graded" count requires fetching existing results which API currently doesn't support in bulk
         }
 
         function setupEventListeners() {
@@ -988,44 +853,7 @@
                 document.getElementById('studentsModal').classList.remove('active');
             });
 
-            document.getElementById('subjectFilter').addEventListener('change', (e) => {
-                const val = e.target.value;
-                if (val === 'all') renderSections(apiSections);
-                else renderSections(apiSections.filter(c => c.subject === val));
-            });
-
             document.getElementById('saveGradesBtn').addEventListener('click', saveGrades);
-
-            document.getElementById('exportButton').addEventListener('click', () => {
-                // PDF/CSV Export logic (Client-side visual export)
-                const format = document.getElementById('downloadFormat').value;
-                if (format === 'csv') {
-                    // Simple CSV of current loaded table
-                    if (currentSectionStudents.length === 0) { alert("Open a class to export CSV."); return; }
-                    let csv = 'Name,Reg No,Internal,External,Total,Grade\n';
-                    currentSectionStudents.forEach(s => {
-                        const total = (s.internal || 0) + (s.external || 0);
-                        csv += `${s.name},${s.reg_no},${s.internal},${s.external},${total},${getGrade(total)}\n`;
-                    });
-                    const blob = new Blob([csv], { type: 'text/csv' });
-                    const url = URL.createObjectURL(blob);
-                    const a = document.createElement('a');
-                    a.href = url;
-                    a.download = `${currentClassContext.subject}_${currentClassContext.section}_Grades.csv`;
-                    a.click();
-                    URL.revokeObjectURL(url);
-                } else {
-                    html2canvas(document.querySelector('.container'), { scale: 2 }).then(canvas => {
-                        const { jsPDF } = window.jspdf;
-                        const doc = new jsPDF('p', 'mm', 'a4');
-                        const imgData = canvas.toDataURL('image/png');
-                        const pdfW = doc.internal.pageSize.getWidth() - 20;
-                        const pdfH = (canvas.height * pdfW) / canvas.width;
-                        doc.addImage(imgData, 'PNG', 10, 10, pdfW, pdfH);
-                        doc.save('Grade_Management_Report.pdf');
-                    });
-                }
-            });
         }
     </script>
 </body>
