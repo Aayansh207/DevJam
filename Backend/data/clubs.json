@@ -264,7 +264,7 @@
     "name": "Computer Club (CC)",
     "category": "Technical",
     "logo_url": "/data/assets/CC_club_logo.png",
-    "banner_image": "/data/assets/cc_banner.png",
+    "banner_image": "/data/assets/CC_club_banner.png",
     "short_description": "Promoting a culture of competitive programming and development.",
     "full_description": "The oldest technical club of MNNIT, fostering algorithmic thinking and software engineering. We organize Hack36, North India's largest annual student-led hackathon.",
     "achievements": [
