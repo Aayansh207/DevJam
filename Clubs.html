@@ -1080,12 +1080,22 @@
                     const adviceText = `Greetings. Based on your interest in <strong>${query}</strong>, I believe the <strong>${topMatch.name}</strong> would be an excellent forge for your talents.`;
 
                     let recsHTML = `<div style="margin-top:10px;">`;
+                    
                     data.slice(0, 3).forEach(club => {
+                        // FIXED: 
+                        // 1. Used <a> tag with target="_blank" to open in new tab
+                        // 2. Replaced Chinese characters with an SVG icon
+                        // 3. Added text-decoration: none to keep card styling
                         recsHTML += `
-                            <div class="c-rec-item" onclick="window.location.href='club-open.html?id=${club.id}'">
-                                <div class="c-rec-name">筐､ ${club.name}</div>
-                                <div class="c-rec-reason">${club.ai_reason || "Aligned with your path."}</div>
-                            </div>`;
+                            <a href="club-open.html?id=${club.id}" target="_blank" class="c-rec-item" style="display:block; text-decoration:none; color:inherit;">
+                                <div class="c-rec-name" style="display:flex; align-items:center; gap:8px;">
+                                    <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="color:var(--gold);">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path>
+                                    </svg>
+                                    ${club.name}
+                                </div>
+                                <div class="c-rec-reason" style="margin-top:4px;">${club.ai_reason || "Aligned with your path."}</div>
+                            </a>`;
                     });
                     recsHTML += `</div>`;
 
