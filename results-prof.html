@@ -663,199 +663,203 @@
     </div>
 
     <script>
-        // Global State
-        let apiSections = []; // Holds list of {subject, section, year}
-        let currentSectionStudents = []; // Holds current roster being graded
-        let currentClassContext = {}; // Holds {subject, section, year} for the active modal
+    // Global State
+    let apiSections = []; // Holds list of {subject, section, year}
+    let currentSectionStudents = []; // Holds current roster being graded
+    let currentClassContext = {}; // Holds {subject, section, year} for the active modal
 
-        // ── INIT ─────────────────────────────────────────────────────────────────────
-        document.addEventListener("DOMContentLoaded", () => {
-            createEmbers();
-            fetchClasses(); // Replaces dummy renderSections
-            setupEventListeners();
+    // ── INIT ─────────────────────────────────────────────────────────────────────
+    document.addEventListener("DOMContentLoaded", () => {
+        createEmbers();
+        fetchClasses(); // Replaces dummy renderSections
+        setupEventListeners();
+    });
+
+    function createEmbers() {
+        const container = document.getElementById('floatingEmbers');
+        for (let i = 0; i < 12; i++) {
+            const em = document.createElement('div');
+            em.className = 'ember';
+            const sz = Math.random() * 6 + 3;
+            em.style.left = Math.random() * 100 + 'vw';
+            em.style.width = em.style.height = sz + 'px';
+            em.style.background = 'radial-gradient(circle, hsla(35,100%,60%,0.8), hsla(30,100%,50%,0.4))';
+            em.style.boxShadow = `0 0 ${sz * 2}px hsla(35,100%,60%,0.3)`;
+            em.style.animationDuration = (Math.random() * 20 + 25) + 's';
+            em.style.animationDelay = (Math.random() * -20) + 's';
+            container.appendChild(em);
+        }
+    }
+
+    // ── DATA FETCHING ────────────────────────────────────────────────────────────
+
+    async function fetchClasses() {
+        const data = await authFetch('/teacher/results/classes');
+        if (data) {
+            // Filter unique Subject+Section combinations
+            apiSections = data;
+            renderSections(apiSections);
+        }
+    }
+
+    // ── RENDER SECTIONS ──────────────────────────────────────────────────────────
+    function renderSections(classes) {
+        const grid = document.getElementById('sectionsGrid');
+        grid.innerHTML = '';
+
+        classes.forEach((cls, index) => {
+            const card = document.createElement('div');
+            card.className = 'section-card';
+            // Pass index to identify which class object to use
+            card.onclick = () => openStudentsModal(index);
+
+            card.innerHTML = `
+                <div class="section-header">
+                    <div class="section-title">Section ${cls.section}</div>
+                    <div style="font-size:0.9rem; opacity:0.9;">${cls.subject} (${cls.year} Year)</div>
+                </div>
+                <div class="section-meta">
+                    <div class="section-student-count">View Class</div>
+                    <div class="section-graded-count">Click to Grade</div>
+                </div>
+            `;
+            grid.appendChild(card);
+        });
+    }
+
+    async function openStudentsModal(classIndex) {
+        const cls = apiSections[classIndex];
+        currentClassContext = cls;
+
+        // Update Modal Title
+        document.getElementById('modalSectionTitle').textContent = `${cls.subject} - Sec ${cls.section}`;
+        document.getElementById('studentsTableBody').innerHTML = '<tr><td colspan="6" style="text-align:center;">Loading roster...</td></tr>';
+        document.getElementById('studentsModal').classList.add('active');
+
+        // Fetch Students
+        const students = await authFetch(`/teacher/results/students?section=${cls.section}&year=${cls.year}`);
+
+        if (students) {
+            // Initialize default marks (0) since API doesn't return existing marks in this endpoint
+            currentSectionStudents = students.map(s => ({
+                ...s,
+                internal: 0,
+                external: 0
+            }));
+
+            document.getElementById('modalSubtitle').textContent = `Enter marks for ${students.length} students`;
+            renderStudentsTable();
+
+        } else {
+            document.getElementById('studentsTableBody').innerHTML = '<tr><td colspan="6" style="text-align:center; color:red;">Failed to load students.</td></tr>';
+        }
+    }
+
+    function renderStudentsTable() {
+        const tbody = document.getElementById('studentsTableBody');
+        tbody.innerHTML = '';
+
+        currentSectionStudents.forEach((student, index) => {
+            const total = (parseInt(student.internal) || 0) + (parseInt(student.external) || 0);
+            const grade = getGrade(total);
+
+            let gradeClass = 'gp-good';
+            if (grade === 'A+' || grade === 'A') gradeClass = 'gp-excellent';
+            if (grade === 'F' || grade === 'D') gradeClass = 'gp-fail';
+
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td style="font-weight:600; color:var(--primary);">${student.name}</td>
+                <td style="color:var(--muted-foreground);">${student.reg_no}</td>
+                <td>
+                    <input type="number" min="0" max="40" value="${student.internal}" 
+                           onchange="updateMark(${index}, 'internal', this.value)">
+                </td>
+                <td>
+                    <input type="number" min="0" max="60" value="${student.external}" 
+                           onchange="updateMark(${index}, 'external', this.value)">
+                </td>
+                <td style="font-weight:700; color:var(--primary);">${total}/100</td>
+                <td><span class="grade-pill ${gradeClass}">${grade}</span></td>
+            `;
+            tbody.appendChild(tr);
+        });
+    }
+
+    function updateMark(index, field, value) {
+        let num = parseInt(value) || 0;
+        if (field === 'internal') num = Math.min(40, Math.max(0, num));
+        if (field === 'external') num = Math.min(60, Math.max(0, num));
+        currentSectionStudents[index][field] = num;
+        renderStudentsTable(); // refresh row to update total & grade
+    }
+
+    function getGrade(total) {
+        if (total >= 90) return 'A+';
+        if (total >= 80) return 'A';
+        if (total >= 70) return 'B+';
+        if (total >= 60) return 'B';
+        if (total >= 50) return 'C';
+        if (total >= 40) return 'D';
+        return 'F';
+    }
+
+    async function saveGrades() {
+        const btn = document.getElementById('saveGradesBtn');
+        btn.textContent = "Saving...";
+        btn.disabled = true;
+
+        // FIXED: Dynamically calculate semester based on the class year
+        // Assumes "Even Semester" logic (Year 1 = Sem 2, Year 2 = Sem 4, etc.)
+        // If this is an odd semester, change to: (currentClassContext.year * 2) - 1
+        const semesterValue = currentClassContext.year * 2;
+
+        const payload = {
+            subject_code: currentClassContext.subject, // Using name as code since code isn't available in roster
+            subject_name: currentClassContext.subject,
+            semester: semesterValue, 
+            results: currentSectionStudents.map(s => ({
+                student_reg_no: s.reg_no,
+                student_name: s.name,
+                internal_marks: parseInt(s.internal),
+                external_marks: parseInt(s.external),
+                credits: 4 // Default credit value
+            }))
+        };
+
+        const response = await authFetch('/teacher/results/submit', {
+            method: 'POST',
+            body: JSON.stringify(payload)
         });
 
-        function createEmbers() {
-            const container = document.getElementById('floatingEmbers');
-            for (let i = 0; i < 12; i++) {
-                const em = document.createElement('div');
-                em.className = 'ember';
-                const sz = Math.random() * 6 + 3;
-                em.style.left = Math.random() * 100 + 'vw';
-                em.style.width = em.style.height = sz + 'px';
-                em.style.background = 'radial-gradient(circle, hsla(35,100%,60%,0.8), hsla(30,100%,50%,0.4))';
-                em.style.boxShadow = `0 0 ${sz * 2}px hsla(35,100%,60%,0.3)`;
-                em.style.animationDuration = (Math.random() * 20 + 25) + 's';
-                em.style.animationDelay = (Math.random() * -20) + 's';
-                container.appendChild(em);
-            }
+        if (response && response.status === 'success') {
+            alert('Marks & grades saved successfully!');
+            document.getElementById('studentsModal').classList.remove('active');
+        } else {
+            alert('Failed to save grades. Please try again.');
         }
 
-        // ── DATA FETCHING ────────────────────────────────────────────────────────────
+        btn.textContent = "Save All Changes";
+        btn.disabled = false;
+    }
 
-        async function fetchClasses() {
-            const data = await authFetch('/teacher/results/classes');
-            if (data) {
-                // Filter unique Subject+Section combinations
-                apiSections = data;
-                renderSections(apiSections);
-            }
-        }
+    function setupEventListeners() {
+        document.getElementById('menuButton').addEventListener('click', () => {
+            document.getElementById('sidebar').classList.toggle('open');
+            document.getElementById('sidebarOverlay').classList.toggle('active');
+        });
+        document.getElementById('sidebarOverlay').addEventListener('click', () => {
+            document.getElementById('sidebar').classList.remove('open');
+            document.getElementById('sidebarOverlay').classList.remove('active');
+        });
 
-        // ── RENDER SECTIONS ──────────────────────────────────────────────────────────
-        function renderSections(classes) {
-            const grid = document.getElementById('sectionsGrid');
-            grid.innerHTML = '';
+        document.getElementById('modalClose').addEventListener('click', () => {
+            document.getElementById('studentsModal').classList.remove('active');
+        });
 
-            classes.forEach((cls, index) => {
-                const card = document.createElement('div');
-                card.className = 'section-card';
-                // Pass index to identify which class object to use
-                card.onclick = () => openStudentsModal(index);
-
-                card.innerHTML = `
-                    <div class="section-header">
-                        <div class="section-title">Section ${cls.section}</div>
-                        <div style="font-size:0.9rem; opacity:0.9;">${cls.subject} (${cls.year} Year)</div>
-                    </div>
-                    <div class="section-meta">
-                        <div class="section-student-count">View Class</div>
-                        <div class="section-graded-count">Click to Grade</div>
-                    </div>
-                `;
-                grid.appendChild(card);
-            });
-        }
-
-        async function openStudentsModal(classIndex) {
-            const cls = apiSections[classIndex];
-            currentClassContext = cls;
-
-            // Update Modal Title
-            document.getElementById('modalSectionTitle').textContent = `${cls.subject} - Sec ${cls.section}`;
-            document.getElementById('studentsTableBody').innerHTML = '<tr><td colspan="6" style="text-align:center;">Loading roster...</td></tr>';
-            document.getElementById('studentsModal').classList.add('active');
-
-            // Fetch Students
-            const students = await authFetch(`/teacher/results/students?section=${cls.section}&year=${cls.year}`);
-
-            if (students) {
-                // Initialize default marks (0) since API doesn't return existing marks in this endpoint
-                currentSectionStudents = students.map(s => ({
-                    ...s,
-                    internal: 0,
-                    external: 0
-                }));
-
-                document.getElementById('modalSubtitle').textContent = `Enter marks for ${students.length} students`;
-                renderStudentsTable();
-
-            } else {
-                document.getElementById('studentsTableBody').innerHTML = '<tr><td colspan="6" style="text-align:center; color:red;">Failed to load students.</td></tr>';
-            }
-        }
-
-        function renderStudentsTable() {
-            const tbody = document.getElementById('studentsTableBody');
-            tbody.innerHTML = '';
-
-            currentSectionStudents.forEach((student, index) => {
-                const total = (parseInt(student.internal) || 0) + (parseInt(student.external) || 0);
-                const grade = getGrade(total);
-
-                let gradeClass = 'gp-good';
-                if (grade === 'A+' || grade === 'A') gradeClass = 'gp-excellent';
-                if (grade === 'F' || grade === 'D') gradeClass = 'gp-fail';
-
-                const tr = document.createElement('tr');
-                tr.innerHTML = `
-                    <td style="font-weight:600; color:var(--primary);">${student.name}</td>
-                    <td style="color:var(--muted-foreground);">${student.reg_no}</td>
-                    <td>
-                        <input type="number" min="0" max="40" value="${student.internal}" 
-                               onchange="updateMark(${index}, 'internal', this.value)">
-                    </td>
-                    <td>
-                        <input type="number" min="0" max="60" value="${student.external}" 
-                               onchange="updateMark(${index}, 'external', this.value)">
-                    </td>
-                    <td style="font-weight:700; color:var(--primary);">${total}/100</td>
-                    <td><span class="grade-pill ${gradeClass}">${grade}</span></td>
-                `;
-                tbody.appendChild(tr);
-            });
-        }
-
-        function updateMark(index, field, value) {
-            let num = parseInt(value) || 0;
-            if (field === 'internal') num = Math.min(40, Math.max(0, num));
-            if (field === 'external') num = Math.min(60, Math.max(0, num));
-            currentSectionStudents[index][field] = num;
-            renderStudentsTable(); // refresh row to update total & grade
-        }
-
-        function getGrade(total) {
-            if (total >= 90) return 'A+';
-            if (total >= 80) return 'A';
-            if (total >= 70) return 'B+';
-            if (total >= 60) return 'B';
-            if (total >= 50) return 'C';
-            if (total >= 40) return 'D';
-            return 'F';
-        }
-
-        async function saveGrades() {
-            const btn = document.getElementById('saveGradesBtn');
-            btn.textContent = "Saving...";
-            btn.disabled = true;
-
-            // Prepare Payload based on ResultSubmission schema in results.py
-            const payload = {
-                subject_code: currentClassContext.subject, // Using name as code since code isn't available in roster
-                subject_name: currentClassContext.subject,
-                semester: 4, // Hardcoded or inferred default
-                results: currentSectionStudents.map(s => ({
-                    student_reg_no: s.reg_no,
-                    student_name: s.name,
-                    internal_marks: parseInt(s.internal),
-                    external_marks: parseInt(s.external),
-                    credits: 4 // Default credit value
-                }))
-            };
-
-            const response = await authFetch('/teacher/results/submit', {
-                method: 'POST',
-                body: JSON.stringify(payload)
-            });
-
-            if (response && response.status === 'success') {
-                alert('Marks & grades saved successfully!');
-                document.getElementById('studentsModal').classList.remove('active');
-            } else {
-                alert('Failed to save grades. Please try again.');
-            }
-
-            btn.textContent = "Save All Changes";
-            btn.disabled = false;
-        }
-
-        function setupEventListeners() {
-            document.getElementById('menuButton').addEventListener('click', () => {
-                document.getElementById('sidebar').classList.toggle('open');
-                document.getElementById('sidebarOverlay').classList.toggle('active');
-            });
-            document.getElementById('sidebarOverlay').addEventListener('click', () => {
-                document.getElementById('sidebar').classList.remove('open');
-                document.getElementById('sidebarOverlay').classList.remove('active');
-            });
-
-            document.getElementById('modalClose').addEventListener('click', () => {
-                document.getElementById('studentsModal').classList.remove('active');
-            });
-
-            document.getElementById('saveGradesBtn').addEventListener('click', saveGrades);
-        }
-    </script>
+        document.getElementById('saveGradesBtn').addEventListener('click', saveGrades);
+    }
+</script>
 </body>
 
 </html>
