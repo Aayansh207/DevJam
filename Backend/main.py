@@ -52,6 +52,19 @@ class UpdateAnnouncementSchema(BaseModel):
     ai_generated_relevance_score: Optional[int] = None
     extracted_deadline: Optional[str] = None
 
+class StudentUpdateSchema(BaseModel):
+    name: Optional[str] = None
+    email: Optional[str] = None
+    gender: Optional[str] = None
+    dob: Optional[str] = None
+    department: Optional[str] = None
+    section: Optional[str] = None
+    year: Optional[int] = None
+    hostel: Optional[str] = None
+    phone: Optional[str] = None
+    address: Optional[str] = None
+    enrollment_date: Optional[str] = None
+
 class FeedPostSchema(BaseModel):
     title: str
     content: str
@@ -114,6 +127,15 @@ def get_current_user(token: str = Depends(oauth2_scheme), conn: sqlite3.Connecti
             raise HTTPException(status_code=401, detail="Invalid token payload")
     except JWTError:
         raise HTTPException(status_code=401, detail="Invalid token")
+
+    # --- NEW: Immediate return for Admin ---
+    if role == "admin":
+        return {
+            "id": "admin", 
+            "name": "Administrator", 
+            "email": "admin123", 
+            "role": "admin"
+        }
 
     cursor = conn.cursor()
     
@@ -272,16 +294,26 @@ def login(
     form_data: OAuth2PasswordRequestForm = Depends(), 
     conn: sqlite3.Connection = Depends(get_db_connection)
 ):
-    cursor = conn.cursor()
-    identifier = form_data.username # This is the input Login ID (e.g., Aayush.2025334)
+    identifier = form_data.username
     password_input = form_data.password
 
-    # 1. CHECK PROFESSORS (Standard Logic)
+    # --- 1. CHECK ADMIN (Hardcoded Credentials) ---
+    if identifier == "admin123" and password_input == "admin123":
+        token_data = {"sub": "admin123", "role": "admin"}
+        token = jwt.encode(token_data, SECRET_KEY, algorithm=ALGORITHM)
+        return {
+            "access_token": token, 
+            "token_type": "bearer", 
+            "role": "admin",
+            "name": "System Administrator"
+        }
+
+    cursor = conn.cursor()
+
+    # 2. CHECK PROFESSORS
     cursor.execute("SELECT * FROM teachers WHERE email = ?", (identifier,))
     teacher = cursor.fetchone()
     if teacher:
-        # For production, you should hash teacher passwords too. 
-        # Assuming plaintext for teachers based on your provided code:
         if teacher['password'] == password_input:
              token_data = {"sub": teacher['email'], "role": "professor", "id": teacher['id']}
              token = jwt.encode(token_data, SECRET_KEY, algorithm=ALGORITHM)
@@ -292,46 +324,30 @@ def login(
                 "name": teacher['name']
             }
 
-    # 2. CHECK STUDENTS (Hybrid Logic)
+    # 3. CHECK STUDENTS (Existing Logic)
     cursor.execute("SELECT * FROM students WHERE email = ?", (identifier,))
     student = cursor.fetchone()
 
     if student:
-        stored_pw = str(student['password']) # DB Value
-        reg_no = str(student['reg_no'])    # Reg No
-        is_first_login = False
+        stored_pw = str(student['password'])
+        reg_no = str(student['reg_no'])
         password_valid = False
 
-        # --- HYBRID AUTHENTICATION LOGIC ---
-        
-        # Case A: User has NEVER changed password (Stored PW == Reg No)
         if stored_pw == reg_no:
             if password_input == reg_no:
                 password_valid = True
-                is_first_login = True # Flag to prompt password change on frontend
-        
-        # Case B: User HAS changed password (Stored PW is a Hash)
-        # We assume if it's not the Reg No, it's a Hash.
         else:
             if pwd_context.verify(password_input, stored_pw):
                 password_valid = True
 
         if password_valid:
-            token_data = {
-                "sub": student['email'], 
-                "role": "student",
-                "exp": datetime.utcnow() + timedelta(days=7)
-            }
+            token_data = {"sub": student['email'], "role": "student"}
             token = jwt.encode(token_data, SECRET_KEY, algorithm=ALGORITHM)
-            
             return {
                 "access_token": token,
                 "token_type": "bearer",
                 "role": "student",
-                "is_first_login": is_first_login, # Frontend uses this
-                "student_name": student['name'],
-                "year": student['year'],
-                "section": student['section']
+                "student_name": student['name']
             }
 
     raise HTTPException(status_code=401, detail="Invalid Credentials")
@@ -762,3 +778,119 @@ def get_created_assignments(current_user: dict = Depends(get_current_user)):
         raise HTTPException(status_code=403, detail="Unauthorized")
         
     return assignment.get_professor_assignments_logic(current_user["id"])
+
+@app.get("/api/admin/students", tags=["Admin"])
+def get_all_students_admin(
+    search: Optional[str] = "",
+    current_user: Dict = Depends(get_current_user),
+    conn: sqlite3.Connection = Depends(get_db_connection)
+):
+    if current_user["role"] != "admin":
+        raise HTTPException(status_code=403, detail="Access denied. Admins only.")
+
+    cursor = conn.cursor()
+    
+    # 1. Select ONLY the columns that actually exist in your screenshot
+    query = """
+        SELECT reg_no, name, email, sex, dob, dept, section, year 
+        FROM students
+    """
+    
+    params = []
+    if search:
+        query += " WHERE reg_no LIKE ? OR name LIKE ?"
+        params = [f"%{search}%", f"%{search}%"]
+    
+    cursor.execute(query, params)
+    rows = cursor.fetchall()
+    
+    students = []
+    for row in rows:
+        r = dict(row)
+        students.append({
+            # DIRECT MAPPING
+            "id": r["reg_no"],
+            "name": r["name"],
+            "email": r["email"],
+            "section": r["section"],
+            "year": r["year"],
+            "dob": r["dob"],
+            
+            # ALIAS MAPPING (DB Column -> Frontend Name)
+            "gender": r["sex"],       # DB has 'sex', Frontend expects 'gender'
+            "department": r["dept"],  # DB has 'dept', Frontend expects 'department'
+            
+            # STUBBED DATA (Columns missing in your DB)
+            # We return placeholders so the UI doesn't crash
+            "hostel": "Not Assigned",
+            "phone": "N/A",
+            "address": "N/A",
+            "enrollmentDate": "2024-01-01", 
+            "tags": [f"Year {r['year']}", r['section']]
+        })
+        
+    return students
+
+@app.put("/api/admin/students/{student_id}", tags=["Admin"])
+def update_student_details(
+    student_id: str,
+    payload: StudentUpdateSchema,
+    current_user: Dict = Depends(get_current_user),
+    conn: sqlite3.Connection = Depends(get_db_connection)
+):
+    if current_user["role"] != "admin":
+        raise HTTPException(status_code=403, detail="Access denied. Admins only.")
+
+    # 1. Map Frontend fields to your ACTUAL Database Columns
+    # Keys = Frontend Payload, Values = DB Column Name
+    field_map = {
+        "name": "name",
+        "email": "email",
+        "year": "year",
+        "section": "section",
+        "dob": "dob",
+        "gender": "sex",      # Frontend sends 'gender', we save to 'sex'
+        "department": "dept"  # Frontend sends 'department', we save to 'dept'
+    }
+
+    updates = {}
+    incoming_data = payload.dict()
+
+    # 2. Filter: Only prepare updates for columns that exist
+    for frontend_key, db_column in field_map.items():
+        if incoming_data.get(frontend_key) is not None:
+            updates[db_column] = incoming_data[frontend_key]
+
+    if not updates:
+        return {"status": "success", "message": "No valid database fields changed (Phone/Address are visual only)."}
+
+    # 3. Build SQL Query
+    set_clause = ", ".join([f"{col} = ?" for col in updates.keys()])
+    values = list(updates.values())
+    values.append(student_id)
+
+    try:
+        cursor = conn.cursor()
+        cursor.execute(f"UPDATE students SET {set_clause} WHERE reg_no = ?", values)
+        conn.commit()
+        return {"status": "success", "message": "Student record updated successfully"}
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+@app.post("/api/admin/students/{student_id}/reset-password", tags=["Admin"])
+def admin_reset_password(
+    student_id: str,
+    current_user: Dict = Depends(get_current_user),
+    conn: sqlite3.Connection = Depends(get_db_connection)
+):
+    """Resets password to Reg No."""
+    if current_user["role"] != "admin":
+        raise HTTPException(status_code=403, detail="Access denied. Admins only.")
+
+    try:
+        cursor = conn.cursor()
+        cursor.execute("UPDATE students SET password = reg_no WHERE reg_no = ?", (student_id,))
+        conn.commit()
+        return {"status": "success", "message": f"Password reset to {student_id}"}
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
