@@ -145,34 +145,36 @@
                 filter: brightness(1.1);
             }
         }
+
         .nav-right {
-        margin-left: auto; /* Ensures it pushes to the right */
-        display: flex;
-        align-items: center;
-        gap: 16px;
-    }
+            margin-left: auto;
+            /* Ensures it pushes to the right */
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
 
-    .logout-btn {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        background: transparent;
-        border: 1px solid var(--primary);
-        color: var(--primary);
-        padding: 6px 14px;
-        border-radius: 4px;
-        cursor: pointer;
-        font-family: 'Cinzel', serif;
-        font-weight: 600;
-        font-size: 13px;
-        transition: all 0.3s ease;
-        white-space: nowrap;
-    }
+        .logout-btn {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: transparent;
+            border: 1px solid var(--primary);
+            color: var(--primary);
+            padding: 6px 14px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-family: 'Cinzel', serif;
+            font-weight: 600;
+            font-size: 13px;
+            transition: all 0.3s ease;
+            white-space: nowrap;
+        }
 
-    .logout-btn:hover {
-        background: var(--primary);
-        color: var(--primary-foreground);
-    }
+        .logout-btn:hover {
+            background: var(--primary);
+            color: var(--primary-foreground);
+        }
 
         .nav-title {
             font-size: 20px;
@@ -718,35 +720,35 @@
     <div class="floating-embers" id="floatingEmbers"></div>
 
     <nav class="navbar">
-    <div class="navbar-border"></div>
-    <div class="navbar-content">
-        <div class="nav-left">
-            <button class="menu-button" id="menuButton">
-                <svg class="icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                        d="M4 6h16M4 12h16M4 18h16" />
-                </svg>
-            </button>
-            <div style="display:flex; align-items:center; gap:12px;">
-                <svg class="crown-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                        d="M5 3l1.5 9h11L19 3M12 3v9m-7 9h14a2 2 0 002-2v-1a2 2 0 00-2-2H5a2 2 0 00-2 2v1a2 2 0 002 2z" />
-                </svg>
-                <h1 class="nav-title">Campus Chanakya</h1>
+        <div class="navbar-border"></div>
+        <div class="navbar-content">
+            <div class="nav-left">
+                <button class="menu-button" id="menuButton">
+                    <svg class="icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M4 6h16M4 12h16M4 18h16" />
+                    </svg>
+                </button>
+                <div style="display:flex; align-items:center; gap:12px;">
+                    <svg class="crown-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M5 3l1.5 9h11L19 3M12 3v9m-7 9h14a2 2 0 002-2v-1a2 2 0 00-2-2H5a2 2 0 00-2 2v1a2 2 0 002 2z" />
+                    </svg>
+                    <h1 class="nav-title">Campus Chanakya</h1>
+                </div>
+            </div>
+
+            <div class="nav-right">
+                <button id="logoutBtn" class="logout-btn">
+                    <svg style="width:16px;height:16px;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+                    </svg>
+                    Logout
+                </button>
             </div>
         </div>
-        
-        <div class="nav-right">
-            <button id="logoutBtn" class="logout-btn">
-                <svg style="width:16px;height:16px;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" 
-                        d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
-                </svg>
-                Logout
-            </button>
-        </div>
-    </div>
-</nav>
+    </nav>
 
     <div class="sidebar-overlay" id="sidebarOverlay"></div>
 
@@ -842,48 +844,26 @@
             </button>
             <div class="modal-content">
                 <h2 class="modal-title font-royal">Edit Professor Details</h2>
+                <p style="text-align:center; color:var(--muted-foreground); margin-bottom:20px;">
+                    Update official records for the faculty database.
+                </p>
                 <form id="editForm" class="modal-form">
-                    <div>
+                    <div class="full-width">
                         <label for="editName">Full Name</label>
-                        <input type="text" id="editName" name="name">
+                        <input type="text" id="editName" name="name" required>
                     </div>
-                    <div>
-                        <label for="editEmail">Email</label>
-                        <input type="email" id="editEmail" name="email">
-                    </div>
-                    <div>
-                        <label for="editDepartment">Department</label>
-                        <input type="text" id="editDepartment" name="department">
-                    </div>
-                    <div>
-                        <label for="editDesignation">Designation</label>
-                        <select id="editDesignation" name="designation">
-                            <option value="Professor">Professor</option>
-                            <option value="Associate Professor">Associate Professor</option>
-                            <option value="Assistant Professor">Assistant Professor</option>
-                            <option value="Guest Faculty">Guest Faculty</option>
-                        </select>
-                    </div>
-                    <div>
-                        <label for="editSpecialization">Specialization</label>
-                        <input type="text" id="editSpecialization" name="specialization">
-                    </div>
-                    <div>
-                        <label for="editJoiningDate">Joining Date</label>
-                        <input type="date" id="editJoiningDate" name="joiningDate">
-                    </div>
-                    <div>
-                        <label for="editPhone">Phone</label>
-                        <input type="tel" id="editPhone" name="phone">
-                    </div>
+
                     <div class="full-width">
-                        <label for="editQualification">Highest Qualification</label>
-                        <input type="text" id="editQualification" name="qualification">
+                        <label for="editEmail">Official Email</label>
+                        <input type="email" id="editEmail" name="email" required>
                     </div>
+
                     <div class="full-width">
-                        <label for="editAddress">Office / Address</label>
-                        <input type="text" id="editAddress" name="address">
+                        <label for="editDepartment">Subject / Department</label>
+                        <input type="text" id="editDepartment" name="department" placeholder="e.g. Mathematics-I"
+                            required>
                     </div>
+
                     <button type="submit" class="save-btn">Save Changes</button>
                 </form>
             </div>
@@ -997,16 +977,11 @@
 
             currentEditId = profId;
 
-            // Populate Form
+            // Populate Form - ONLY existing DB fields
             document.getElementById('editName').value = prof.name;
             document.getElementById('editEmail').value = prof.email;
-            document.getElementById('editDepartment').value = prof.department; // Mapped to Subject
-            document.getElementById('editDesignation').value = prof.designation;
-            document.getElementById('editSpecialization').value = prof.specialization;
-            document.getElementById('editJoiningDate').value = prof.joiningDate;
-            document.getElementById('editPhone').value = prof.phone;
-            document.getElementById('editQualification').value = prof.qualification;
-            document.getElementById('editAddress').value = prof.address;
+            // In your DB, 'subject' is often used as the department identifier
+            document.getElementById('editDepartment').value = prof.department;
 
             document.getElementById('modalOverlay').classList.add('active');
             document.body.style.overflow = 'hidden';
@@ -1024,17 +999,12 @@
             if (!currentEditId) return;
 
             const form = event.target;
+
+            // Prepare payload with ONLY fields that exist in the DB
             const payload = {
                 name: form.name.value,
                 email: form.email.value,
-                department: form.department.value,
-                // These are sent but backend will ignore them safely to preserve DB integrity
-                designation: form.designation.value,
-                specialization: form.specialization.value,
-                joiningDate: form.joiningDate.value,
-                phone: form.phone.value,
-                qualification: form.qualification.value,
-                address: form.address.value
+                department: form.department.value // Backend maps this to 'subject'
             };
 
             const response = await authFetch(`/admin/professors/${currentEditId}`, {
@@ -1044,6 +1014,7 @@
 
             if (response && response.status === 'success') {
                 hideModal();
+                // Refresh the grid to show new values
                 fetchProfessors(document.getElementById('searchInput').value);
                 alert('Professor record updated successfully!');
             } else {

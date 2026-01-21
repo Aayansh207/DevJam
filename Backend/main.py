@@ -107,12 +107,6 @@ class ProfessorUpdateSchema(BaseModel):
     name: Optional[str] = None
     email: Optional[str] = None
     department: Optional[str] = None
-    designation: Optional[str] = None
-    specialization: Optional[str] = None
-    phone: Optional[str] = None
-    address: Optional[str] = None
-    qualification: Optional[str] = None
-    joiningDate: Optional[str] = None
 
 app.add_middleware(
     CORSMiddleware,
@@ -1015,15 +1009,19 @@ def update_professor_details(
     if current_user["role"] != "admin":
         raise HTTPException(status_code=403, detail="Access denied. Admins only.")
 
-    # SCHEMA ALIGNMENT: We only update fields that actually exist in the DB [id, name, subject, email]
+    # 1. Prepare updates based strictly on the 'teachers' table columns: [name, email, subject]
     updates = {}
-    if payload.name: updates["name"] = payload.name
-    if payload.email: updates["email"] = payload.email
-    if payload.department: updates["subject"] = payload.department # Map department -> subject
+    if payload.name: 
+        updates["name"] = payload.name
+    if payload.email: 
+        updates["email"] = payload.email
+    if payload.department: 
+        updates["subject"] = payload.department  # Mapping Frontend 'department' -> DB 'subject'
 
     if not updates:
-        return {"status": "success", "message": "No database fields changed (Visual fields ignored)."}
+        return {"status": "success", "message": "No changes detected."}
 
+    # 2. Build SQL Query dynamically
     set_clause = ", ".join([f"{col} = ?" for col in updates.keys()])
     values = list(updates.values())
     values.append(prof_id)
