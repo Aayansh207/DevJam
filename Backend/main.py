@@ -894,3 +894,56 @@ def admin_reset_password(
         return {"status": "success", "message": f"Password reset to {student_id}"}
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
+    
+@app.get("/api/admin/dashboard-stats", tags=["Admin"])
+def get_admin_dashboard_stats(
+    current_user: Dict = Depends(get_current_user),
+    conn: sqlite3.Connection = Depends(get_db_connection)
+):
+    if current_user["role"] != "admin":
+        raise HTTPException(status_code=403, detail="Access denied.")
+
+    cursor = conn.cursor()
+
+    # 1. Count Students
+    try:
+        cursor.execute("SELECT COUNT(*) FROM students")
+        student_count = cursor.fetchone()[0]
+    except:
+        student_count = 0
+
+    # 2. Count Professors
+    try:
+        cursor.execute("SELECT COUNT(*) FROM teachers")
+        prof_count = cursor.fetchone()[0]
+    except:
+        prof_count = 0
+
+    # 3. Count Feed Posts (THE FIX)
+    # Instead of guessing the SQL table name, we use the helper function 
+    # that we know works for the feed tab.
+    try:
+        # We pass the admin's email to get the viewable feed
+        feed_data = feed.get_feed_logic(conn, current_user['email'])
+        feed_count = len(feed_data)
+    except Exception as e:
+        print(f"Error counting feed: {e}")
+        feed_count = 0
+
+    # 4. Count Announcements
+    announcement_count = 0
+    json_path = BASE_DIR / announcements.ANNOUNCEMENTS_FILE
+    if json_path.exists():
+        try:
+            with open(json_path, "r") as f:
+                data = json.load(f)
+                announcement_count = len(data)
+        except:
+            pass
+
+    return {
+        "total_students": student_count,
+        "total_professors": prof_count,
+        "total_feed_posts": feed_count,
+        "total_announcements": announcement_count
+    }

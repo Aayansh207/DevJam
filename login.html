@@ -377,11 +377,12 @@
 
                 if (!response.ok) throw new Error(data.detail || "Unauthorized");
 
-                // --- KEY FIXES HERE ---
+                // Save Session Data
                 localStorage.setItem('access_token', data.access_token);
-                localStorage.setItem('role', data.role); // Correct Key 'role'
-                localStorage.setItem('user_name', data.student_name || data.name);
+                localStorage.setItem('role', data.role);
+                localStorage.setItem('user_name', data.name || data.student_name); // Admin returns 'name', Student returns 'student_name'
 
+                // Handle Student Specifics
                 if (data.role === 'student') {
                     localStorage.setItem('user_year', data.year);
                     localStorage.setItem('user_section', data.section);
@@ -394,13 +395,14 @@
                 submitBtn.innerText = "ACCESS GRANTED";
                 submitBtn.style.background = "#22c55e";
 
+                // --- REDIRECT LOGIC ---
                 setTimeout(() => {
-                    if (data.role === 'professor') {
-                        // FIX: Redirect Professors to the Assignments page (or Dashboard if you have it)
-                        // This prevents opening the Student Portal (profile.html)
+                    if (data.role === 'admin') {
+                        // FIX: Redirect Admin to the Admin Profile
+                        window.location.href = 'admin-profile.html';
+                    } else if (data.role === 'professor') {
                         window.location.href = 'profile-prof.html';
                     } else {
-                        // Students go to profile
                         window.location.href = 'profile.html';
                     }
                 }, 1000);
@@ -413,7 +415,7 @@
 
                 const card = document.getElementById('card');
                 card.classList.remove('shake');
-                void card.offsetWidth;
+                void card.offsetWidth; // trigger reflow
                 card.classList.add('shake');
             }
         });
