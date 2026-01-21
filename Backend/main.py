@@ -103,6 +103,17 @@ class StudentAIRequest(BaseModel):
     query: Optional[str] = ""
     mode: str # 'explain' or 'plan'
 
+class ProfessorUpdateSchema(BaseModel):
+    name: Optional[str] = None
+    email: Optional[str] = None
+    department: Optional[str] = None
+    designation: Optional[str] = None
+    specialization: Optional[str] = None
+    phone: Optional[str] = None
+    address: Optional[str] = None
+    qualification: Optional[str] = None
+    joiningDate: Optional[str] = None
+
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
@@ -140,6 +151,7 @@ def get_current_user(token: str = Depends(oauth2_scheme), conn: sqlite3.Connecti
     cursor = conn.cursor()
     
     if role == "professor":
+        # SCHEMA ALIGNMENT: teachers table has [id, name, subject, email, password]
         cursor.execute("SELECT * FROM teachers WHERE email = ?", (email,))
         user = cursor.fetchone()
         if user:
@@ -311,6 +323,7 @@ def login(
     cursor = conn.cursor()
 
     # 2. CHECK PROFESSORS
+    # SCHEMA ALIGNMENT: teachers table has [id, name, subject, email, password]
     cursor.execute("SELECT * FROM teachers WHERE email = ?", (identifier,))
     teacher = cursor.fetchone()
     if teacher:
@@ -947,3 +960,97 @@ def get_admin_dashboard_stats(
         "total_feed_posts": feed_count,
         "total_announcements": announcement_count
     }
+
+@app.get("/api/admin/professors", tags=["Admin"])
+def get_all_professors_admin(
+    search: Optional[str] = "",
+    current_user: Dict = Depends(get_current_user),
+    conn: sqlite3.Connection = Depends(get_db_connection)
+):
+    if current_user["role"] != "admin":
+        raise HTTPException(status_code=403, detail="Access denied. Admins only.")
+
+    cursor = conn.cursor()
+    
+    # SCHEMA ALIGNMENT: teachers table has [id, name, subject, email, password]
+    query = "SELECT id, name, email, subject FROM teachers"
+    params = []
+
+    if search:
+        query += " WHERE name LIKE ? OR id LIKE ?"
+        params = [f"%{search}%", f"%{search}%"]
+
+    cursor.execute(query, params)
+    rows = cursor.fetchall()
+
+    professors = []
+    for row in rows:
+        r = dict(row)
+        # We map DB columns to Frontend fields.
+        professors.append({
+            "id": r["id"],
+            "name": r["name"],
+            "email": r["email"],
+            "department": r["subject"],     # SCHEMA MAPPING: 'subject' -> 'department'
+            "specialization": r["subject"], # SCHEMA MAPPING: 'subject' -> 'specialization'
+            
+            # --- SCHEMA ALIGNMENT: Data removed as requested (N/A) ---
+            "designation": "Professor", 
+            "joiningDate": "N/A",
+            "phone": "N/A",
+            "qualification": "N/A",
+            "address": "N/A",
+            "tags": [r["subject"]]
+        })
+
+    return professors
+
+@app.put("/api/admin/professors/{prof_id}", tags=["Admin"])
+def update_professor_details(
+    prof_id: str,
+    payload: ProfessorUpdateSchema,
+    current_user: Dict = Depends(get_current_user),
+    conn: sqlite3.Connection = Depends(get_db_connection)
+):
+    if current_user["role"] != "admin":
+        raise HTTPException(status_code=403, detail="Access denied. Admins only.")
+
+    # SCHEMA ALIGNMENT: We only update fields that actually exist in the DB [id, name, subject, email]
+    updates = {}
+    if payload.name: updates["name"] = payload.name
+    if payload.email: updates["email"] = payload.email
+    if payload.department: updates["subject"] = payload.department # Map department -> subject
+
+    if not updates:
+        return {"status": "success", "message": "No database fields changed (Visual fields ignored)."}
+
+    set_clause = ", ".join([f"{col} = ?" for col in updates.keys()])
+    values = list(updates.values())
+    values.append(prof_id)
+
+    try:
+        cursor = conn.cursor()
+        cursor.execute(f"UPDATE teachers SET {set_clause} WHERE id = ?", values)
+        conn.commit()
+        return {"status": "success", "message": "Professor record updated successfully"}
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+@app.post("/api/admin/professors/{prof_id}/reset-password", tags=["Admin"])
+def admin_reset_professor_password(
+    prof_id: str,
+    current_user: Dict = Depends(get_current_user),
+    conn: sqlite3.Connection = Depends(get_db_connection)
+):
+    """Resets professor password to their ID."""
+    if current_user["role"] != "admin":
+        raise HTTPException(status_code=403, detail="Access denied. Admins only.")
+
+    try:
+        cursor = conn.cursor()
+        # SCHEMA ALIGNMENT: 'id' and 'password' columns exist
+        cursor.execute("UPDATE teachers SET password = id WHERE id = ?", (prof_id,))
+        conn.commit()
+        return {"status": "success", "message": f"Password reset to {prof_id}"}
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))

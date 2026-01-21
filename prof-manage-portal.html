@@ -145,6 +145,34 @@
                 filter: brightness(1.1);
             }
         }
+        .nav-right {
+        margin-left: auto; /* Ensures it pushes to the right */
+        display: flex;
+        align-items: center;
+        gap: 16px;
+    }
+
+    .logout-btn {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        background: transparent;
+        border: 1px solid var(--primary);
+        color: var(--primary);
+        padding: 6px 14px;
+        border-radius: 4px;
+        cursor: pointer;
+        font-family: 'Cinzel', serif;
+        font-weight: 600;
+        font-size: 13px;
+        transition: all 0.3s ease;
+        white-space: nowrap;
+    }
+
+    .logout-btn:hover {
+        background: var(--primary);
+        color: var(--primary-foreground);
+    }
 
         .nav-title {
             font-size: 20px;
@@ -379,7 +407,8 @@
             transition: all 0.4s ease-out;
             display: flex;
             flex-direction: column;
-            min-height: 480px;
+            /* CHANGED: Reduced height from 480px to 280px */
+            min-height: 280px;
             overflow: hidden;
             opacity: 0;
             animation: unfurl 0.6s ease-out forwards;
@@ -408,7 +437,8 @@
         }
 
         .card-content {
-            padding: 24px;
+            /* CHANGED: Reduced padding from 24px to 20px for tighter fit */
+            padding: 20px;
             display: flex;
             flex-direction: column;
             flex: 1;
@@ -688,66 +718,82 @@
     <div class="floating-embers" id="floatingEmbers"></div>
 
     <nav class="navbar">
-        <div class="navbar-border"></div>
-        <div class="navbar-content">
-            <div class="nav-left">
-                <button class="menu-button" id="menuButton">
-                    <svg class="icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                            d="M4 6h16M4 12h16M4 18h16" />
-                    </svg>
-                </button>
-                <div style="display:flex; align-items:center; gap:12px;">
-                    <svg class="crown-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                            d="M5 3l1.5 9h11L19 3M12 3v9m-7 9h14a2 2 0 002-2v-1a2 2 0 00-2-2H5a2 2 0 00-2 2v1a2 2 0 002 2z" />
-                    </svg>
-                    <h1 class="nav-title">Campus Chanakya</h1>
-                </div>
+    <div class="navbar-border"></div>
+    <div class="navbar-content">
+        <div class="nav-left">
+            <button class="menu-button" id="menuButton">
+                <svg class="icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M4 6h16M4 12h16M4 18h16" />
+                </svg>
+            </button>
+            <div style="display:flex; align-items:center; gap:12px;">
+                <svg class="crown-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M5 3l1.5 9h11L19 3M12 3v9m-7 9h14a2 2 0 002-2v-1a2 2 0 00-2-2H5a2 2 0 00-2 2v1a2 2 0 002 2z" />
+                </svg>
+                <h1 class="nav-title">Campus Chanakya</h1>
             </div>
-            <div class="nav-center"></div>
-            <div class="nav-right"></div>
         </div>
-    </nav>
+        
+        <div class="nav-right">
+            <button id="logoutBtn" class="logout-btn">
+                <svg style="width:16px;height:16px;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" 
+                        d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+                </svg>
+                Logout
+            </button>
+        </div>
+    </div>
+</nav>
 
     <div class="sidebar-overlay" id="sidebarOverlay"></div>
 
-      <aside class="sidebar" id="sidebar">
-        <a href="announcement-manage-portal.html" class="sidebar-item">
-            <svg class="sidebar-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                    d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
-            </svg>
-            <span class="sidebar-label">Announcements</span>
-        </a>
-        <a href="student-management-portal.html" class="sidebar-item">
-            <svg class="sidebar-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                    d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
-            </svg>
-            <span class="sidebar-label">Students</span>
-        </a>
-        <a href="prof-manage-portal.html" class="sidebar-item active">
-            <svg class="sidebar-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                    d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
-            </svg>
-            <span class="sidebar-label">Professors</span>
-        </a>
-        <a href="timetable-manage-portal.html" class="sidebar-item">
-            <svg class="sidebar-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                    d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-            </svg>
-            <span class="sidebar-label">Timetable</span>
-        </a>
-        <a href="feed-management-portal.html" class="sidebar-item">
-            <svg class="sidebar-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                    d="M4 4a16 16 0 0116 16M4 10a10 10 0 0110 10M6 18h.01" />
-            </svg>
-            <span class="sidebar-label">Feed</span>
-        </a>
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-items">
+            <a href="admin-profile.html" class="sidebar-item">
+                <svg class="sidebar-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+                </svg>
+                <span class="sidebar-label">Dashboard</span>
+            </a>
+            <a href="announcement-manage-portal.html" class="sidebar-item">
+                <svg class="sidebar-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+                </svg>
+                <span class="sidebar-label">Announcements</span>
+            </a>
+            <a href="student-management-portal.html" class="sidebar-item">
+                <svg class="sidebar-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
+                </svg>
+                <span class="sidebar-label">Students</span>
+            </a>
+            <a href="prof-manage-portal.html" class="sidebar-item active">
+                <svg class="sidebar-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
+                </svg>
+                <span class="sidebar-label">Professors</span>
+            </a>
+            <a href="timetable-manage-portal.html" class="sidebar-item">
+                <svg class="sidebar-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                </svg>
+                <span class="sidebar-label">Timetable</span>
+            </a>
+            <a href="feed-management-portal.html" class="sidebar-item">
+                <svg class="sidebar-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M4 4a16 16 0 0116 16M4 10a10 10 0 0110 10M6 18h.01" />
+                </svg>
+                <span class="sidebar-label">Feed</span>
+            </a>
         </div>
     </aside>
 
@@ -781,7 +827,6 @@
         </div>
     </main>
 
-    <!-- ── MODAL ──────────────────────────────────────────────────────────────── -->
     <div class="modal-overlay" id="modalOverlay">
         <div class="modal">
             <div class="modal-top-border"></div>
@@ -840,17 +885,13 @@
         </div>
     </div>
 
+    <script src="auth.js"></script>
     <script>
-        // Mock data - Professors
-        let allProfessors = [
-            { id: "FAC-CS001", name: "Dr. Rajesh Tripathi", email: "rajesh.cs@campus.edu", department: "Computer Science", designation: "Professor", specialization: "Artificial Intelligence", joiningDate: "2015-07-01", phone: "+91 98765 12345", qualification: "Ph.D. in Machine Learning", address: "Faculty Block A-201", tags: ["AI", "Deep Learning", "NLP"] },
-            { id: "FAC-EE004", name: "Prof. Anjali Mehra", email: "anjali.ee@campus.edu", department: "Electrical Engineering", designation: "Associate Professor", specialization: "Power Systems", joiningDate: "2018-03-15", phone: "+91 87654 98765", qualification: "Ph.D. in Power Electronics", address: "Faculty Block B-112", tags: ["Power Systems", "Renewable Energy"] },
-            { id: "FAC-ME009", name: "Dr. Sanjay Verma", email: "sanjay.me@campus.edu", department: "Mechanical Engineering", designation: "Assistant Professor", specialization: "Robotics & Automation", joiningDate: "2020-08-10", phone: "+91 76543 21098", qualification: "Ph.D. in Mechatronics", address: "Faculty Block C-305", tags: ["Robotics", "CAD/CAM"] },
-            // Add more as needed...
-        ];
-
+        // Global state
+        let allProfessors = [];
         let currentEditId = null;
 
+        // 1. Floating Embers Effect
         function createEmbers() {
             const container = document.getElementById('floatingEmbers');
             for (let i = 0; i < 12; i++) {
@@ -869,89 +910,50 @@
             }
         }
 
-        function resetPassword(email) {
-            alert(`Password reset email sent to ${email}`);
+        // 2. Fetch Professors from Backend
+        async function fetchProfessors(searchTerm = '') {
+            const grid = document.getElementById('professorsGrid');
+
+            // Construct Query URL
+            let url = '/admin/professors';
+            if (searchTerm) url += `?search=${encodeURIComponent(searchTerm)}`;
+
+            // Call API
+            const data = await authFetch(url);
+
+            if (!data || !Array.isArray(data)) {
+                grid.innerHTML = `<div style="text-align:center; grid-column:1/-1; color:var(--muted-foreground);">Failed to load data.</div>`;
+                return;
+            }
+
+            allProfessors = data; // Store globally for edit modal
+            renderProfessors(data);
         }
 
-        function openEditModal(profId) {
-            const prof = allProfessors.find(p => p.id === profId);
-            if (!prof) return;
-
-            currentEditId = profId;
-
-            document.getElementById('editName').value = prof.name;
-            document.getElementById('editEmail').value = prof.email;
-            document.getElementById('editDepartment').value = prof.department;
-            document.getElementById('editDesignation').value = prof.designation;
-            document.getElementById('editSpecialization').value = prof.specialization;
-            document.getElementById('editJoiningDate').value = prof.joiningDate;
-            document.getElementById('editPhone').value = prof.phone;
-            document.getElementById('editQualification').value = prof.qualification;
-            document.getElementById('editAddress').value = prof.address;
-
-            document.getElementById('modalOverlay').classList.add('active');
-            document.body.style.overflow = 'hidden';
-        }
-
-        function hideModal() {
-            document.getElementById('modalOverlay').classList.remove('active');
-            document.body.style.overflow = '';
-            currentEditId = null;
-        }
-
-        function saveChanges(event) {
-            event.preventDefault();
-            if (!currentEditId) return;
-
-            const form = event.target;
-            const updatedProf = {
-                id: currentEditId,
-                name: form.name.value,
-                email: form.email.value,
-                department: form.department.value,
-                designation: form.designation.value,
-                specialization: form.specialization.value,
-                joiningDate: form.joiningDate.value,
-                phone: form.phone.value,
-                qualification: form.qualification.value,
-                address: form.address.value,
-                tags: allProfessors.find(p => p.id === currentEditId).tags
-            };
-
-            const index = allProfessors.findIndex(p => p.id === currentEditId);
-            if (index !== -1) allProfessors[index] = updatedProf;
-
-            hideModal();
-            renderProfessors(document.getElementById('searchInput').value);
-            alert('Professor details updated successfully!');
-        }
-
-        function renderProfessors(searchTerm = '') {
+        // 3. Render Grid
+        function renderProfessors(professors) {
             const grid = document.getElementById('professorsGrid');
             grid.innerHTML = '';
 
-            const filtered = allProfessors.filter(p =>
-                p.id.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                p.name.toLowerCase().includes(searchTerm.toLowerCase())
-            );
-
-            if (!filtered.length) {
+            if (professors.length === 0) {
                 grid.innerHTML = `<div style="text-align:center; grid-column:1/-1; color:var(--muted-foreground);">No professors found.</div>`;
                 return;
             }
 
-            filtered.forEach((p, i) => {
+            professors.forEach((p, i) => {
                 const card = document.createElement('article');
                 card.className = 'professor-card';
                 card.style.animationDelay = `${i * 0.1}s`;
 
-                const tagsHtml = (p.tags || []).slice(0, 3).map(t => `<span class="tag-pill">${t}</span>`).join('');
+                // Handle Tags (Stubbed in backend or null)
+                const tags = p.tags || [];
+                const tagsHtml = tags.slice(0, 3).map(t => `<span class="tag-pill">${t}</span>`).join('');
 
                 card.innerHTML = `
                     <div class="card-top-border"></div>
                     <div class="card-content">
                         <div class="card-header">
-                            <span class="department-badge">${p.department}</span>
+                            <span class="department-badge">${p.department || 'General'}</span>
                             <div class="card-date">
                                 <svg style="width:14px;height:14px;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
@@ -969,23 +971,94 @@
                         <div class="card-description">
                             <dl>
                                 <dt>Email:</dt><dd>${p.email}</dd>
-                                <dt>Specialization:</dt><dd>${p.specialization}</dd>
-                                <dt>Qualification:</dt><dd>${p.qualification}</dd>
-                                <dt>Phone:</dt><dd>${p.phone}</dd>
-                                <dt>Office:</dt><dd>${p.address}</dd>
+                                <dt>Specialization:</dt><dd>${p.specialization || 'N/A'}</dd>
                             </dl>
                         </div>
 
                         <div class="action-buttons">
                             <button class="edit-btn" onclick="openEditModal('${p.id}')">Edit Details</button>
-                            <button class="reset-btn" onclick="resetPassword('${p.email}')">Reset Password</button>
+                            <button class="reset-btn" onclick="resetPassword('${p.id}')">Reset Password</button>
                         </div>
-
-                        <div class="tags-container">${tagsHtml}</div>
                     </div>
                 `;
                 grid.appendChild(card);
             });
+        }
+
+        // 4. Modal & Edit Logic
+        function openEditModal(profId) {
+            const prof = allProfessors.find(p => p.id === profId);
+            if (!prof) return;
+
+            currentEditId = profId;
+
+            // Populate Form
+            document.getElementById('editName').value = prof.name;
+            document.getElementById('editEmail').value = prof.email;
+            document.getElementById('editDepartment').value = prof.department; // Mapped to Subject
+            document.getElementById('editDesignation').value = prof.designation;
+            document.getElementById('editSpecialization').value = prof.specialization;
+            document.getElementById('editJoiningDate').value = prof.joiningDate;
+            document.getElementById('editPhone').value = prof.phone;
+            document.getElementById('editQualification').value = prof.qualification;
+            document.getElementById('editAddress').value = prof.address;
+
+            document.getElementById('modalOverlay').classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function hideModal() {
+            document.getElementById('modalOverlay').classList.remove('active');
+            document.body.style.overflow = '';
+            currentEditId = null;
+        }
+
+        // 5. Save Changes (PUT Request)
+        async function saveChanges(event) {
+            event.preventDefault();
+            if (!currentEditId) return;
+
+            const form = event.target;
+            const payload = {
+                name: form.name.value,
+                email: form.email.value,
+                department: form.department.value,
+                // These are sent but backend will ignore them safely to preserve DB integrity
+                designation: form.designation.value,
+                specialization: form.specialization.value,
+                joiningDate: form.joiningDate.value,
+                phone: form.phone.value,
+                qualification: form.qualification.value,
+                address: form.address.value
+            };
+
+            const response = await authFetch(`/admin/professors/${currentEditId}`, {
+                method: 'PUT',
+                body: JSON.stringify(payload)
+            });
+
+            if (response && response.status === 'success') {
+                hideModal();
+                fetchProfessors(document.getElementById('searchInput').value);
+                alert('Professor record updated successfully!');
+            } else {
+                alert('Failed to update: ' + (response?.detail || 'Unknown error'));
+            }
+        }
+
+        // 6. Reset Password (POST Request)
+        async function resetPassword(profId) {
+            if (!confirm(`Are you sure you want to reset password for ${profId}? It will become '${profId}'.`)) return;
+
+            const response = await authFetch(`/admin/professors/${profId}/reset-password`, {
+                method: 'POST'
+            });
+
+            if (response && response.status === 'success') {
+                alert(response.message);
+            } else {
+                alert('Error: ' + (response?.detail || 'Could not reset password'));
+            }
         }
 
         // Event Listeners
@@ -1010,13 +1083,18 @@
 
         document.getElementById('editForm').addEventListener('submit', saveChanges);
 
+        // Search Debounce (Optional but good for API)
+        let searchTimeout;
         document.getElementById('searchInput').addEventListener('keyup', (e) => {
-            renderProfessors(e.target.value);
+            clearTimeout(searchTimeout);
+            searchTimeout = setTimeout(() => {
+                fetchProfessors(e.target.value);
+            }, 300);
         });
 
-        // Start
+        // Initialize
         createEmbers();
-        renderProfessors();
+        fetchProfessors(); // Initial Load
     </script>
 </body>
 

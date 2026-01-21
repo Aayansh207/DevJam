@@ -758,6 +758,26 @@
         .file-link:hover {
             text-decoration: underline;
         }
+        .logout-btn {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        background: transparent;
+        border: 1px solid var(--primary);
+        color: var(--primary);
+        padding: 6px 14px;
+        border-radius: 4px;
+        cursor: pointer;
+        font-family: 'Cinzel', serif;
+        font-weight: 600;
+        font-size: 13px;
+        transition: all 0.3s ease;
+    }
+
+    .logout-btn:hover {
+        background: var(--primary);
+        color: var(--primary-foreground);
+    }
     </style>
 </head>
 
@@ -766,36 +786,59 @@
     <div class="floating-embers" id="floatingEmbers"></div>
 
     <nav class="navbar">
-        <div class="navbar-border"></div>
-        <div class="navbar-content">
-            <div class="nav-left">
-                <button class="menu-button" id="menuButton">
-                    <svg style="width:24px;height:24px;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                            d="M4 6h16M4 12h16M4 18h16" />
-                    </svg>
-                </button>
-                <div style="display:flex; align-items:center; gap:12px;">
-                    <svg class="crown-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                            d="M5 3l1.5 9h11L19 3M12 3v9m-7 9h14a2 2 0 002-2v-1a2 2 0 00-2-2H5a2 2 0 00-2 2v1a2 2 0 002 2z" />
-                    </svg>
-                    <h1 class="nav-title">Campus Chanakya</h1>
-                </div>
+    <div class="navbar-border"></div>
+    <div class="navbar-content">
+        <div class="nav-left">
+            <button class="menu-button" id="menuButton">
+                <svg style="width:24px;height:24px;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M4 6h16M4 12h16M4 18h16" />
+                </svg>
+            </button>
+            <div style="display:flex; align-items:center; gap:12px;">
+                <svg class="crown-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M5 3l1.5 9h11L19 3M12 3v9m-7 9h14a2 2 0 002-2v-1a2 2 0 00-2-2H5a2 2 0 00-2 2v1a2 2 0 002 2z" />
+                </svg>
+                <h1 class="nav-title">Campus Chanakya</h1>
             </div>
-            <div class="nav-center">
-                <div class="nav-filters" id="categoryFilters">
-                    <button class="filter-btn active" onclick="filterByCategory('All')">All</button>
-                </div>
-            </div>
-            <div class="nav-right"></div>
         </div>
-    </nav>
+        <div class="nav-center">
+            <div class="nav-filters" id="categoryFilters">
+                <button class="filter-btn active" onclick="filterByCategory('All')">All</button>
+            </div>
+        </div>
+        <div class="nav-right">
+            <button id="logoutBtn" class="logout-btn">
+                <svg style="width:16px;height:16px;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" 
+                        d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+                </svg>
+                Logout
+            </button>
+        </div>
+    </div>
+</nav>
+
+<a href="#" class="sidebar-item" onclick="document.getElementById('logoutBtn').click(); return false;">
+    <svg class="sidebar-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+            d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+    </svg>
+    <span class="sidebar-label">Logout</span>
+</a>
 
     <div class="sidebar-overlay" id="sidebarOverlay"></div>
 
     <aside class="sidebar" id="sidebar">
         <div class="sidebar-items">
+            <a href="admin-profile.html" class="sidebar-item">
+                <svg class="sidebar-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+                </svg>
+                <span class="sidebar-label">Dashboard</span>
+            </a>
             <a href="announcement-manage-portal.html" class="sidebar-item active">
                 <svg class="sidebar-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -803,19 +846,33 @@
                 </svg>
                 <span class="sidebar-label">Announcements</span>
             </a>
-            <a href="professor-dashboard.html" class="sidebar-item">
+            <a href="student-management-portal.html" class="sidebar-item">
                 <svg class="sidebar-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                         d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
                 </svg>
-                <span class="sidebar-label">Dashboard</span>
+                <span class="sidebar-label">Students</span>
             </a>
-            <a href="#" class="sidebar-item" id="logoutBtn">
+            <a href="prof-manage-portal.html" class="sidebar-item">
                 <svg class="sidebar-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                        d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+                        d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
                 </svg>
-                <span class="sidebar-label">Logout</span>
+                <span class="sidebar-label">Professors</span>
+            </a>
+            <a href="timetable-manage-portal.html" class="sidebar-item">
+                <svg class="sidebar-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                </svg>
+                <span class="sidebar-label">Timetable</span>
+            </a>
+            <a href="feed-management-portal.html" class="sidebar-item">
+                <svg class="sidebar-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M4 4a16 16 0 0116 16M4 10a10 10 0 0110 10M6 18h.01" />
+                </svg>
+                <span class="sidebar-label">Feed</span>
             </a>
         </div>
     </aside>
