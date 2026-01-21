@@ -10,7 +10,11 @@
     <link
         href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Lora:ital,wght@0,400;0,500;0,600;1,400&display=swap"
         rel="stylesheet">
+
+    <script src="auth.js"></script>
+
     <style>
+        /* [Standard Styles Preserved] */
         * {
             margin: 0;
             padding: 0;
@@ -43,7 +47,7 @@
             min-height: 100vh;
             overflow-x: hidden;
             padding-bottom: 100px;
-            /* space for FAB */
+            display: none;
         }
 
         h1,
@@ -56,7 +60,7 @@
             font-family: 'Cinzel', 'Times New Roman', serif;
         }
 
-        /* Floating Embers */
+        /* Embers & Navbar */
         .floating-embers {
             position: fixed;
             inset: 0;
@@ -92,7 +96,6 @@
             }
         }
 
-        /* Navbar (same as before) */
         .navbar {
             position: fixed;
             top: 0;
@@ -215,7 +218,7 @@
             }
         }
 
-        /* Sidebar (same as before) */
+        /* Sidebar */
         .sidebar-overlay {
             display: none;
             position: fixed;
@@ -306,7 +309,7 @@
             transform: translateX(0);
         }
 
-        /* Main Content */
+        /* Content & Grid */
         .main-content {
             padding-top: 76px;
             margin-left: 0;
@@ -371,28 +374,6 @@
             font-style: italic;
         }
 
-        .search-bar {
-            text-align: center;
-            margin-bottom: 32px;
-        }
-
-        .search-input {
-            padding: 12px 24px;
-            width: 80%;
-            max-width: 600px;
-            border: 1px solid var(--border);
-            border-radius: 4px;
-            font-size: 16px;
-            background: var(--card);
-            color: var(--foreground);
-        }
-
-        .search-input:focus {
-            outline: none;
-            border-color: var(--gold);
-            box-shadow: 0 0 8px rgba(184, 134, 11, 0.3);
-        }
-
         .announcements-grid {
             display: grid;
             grid-template-columns: 1fr;
@@ -422,6 +403,19 @@
             opacity: 0;
             animation: unfurl 0.6s ease-out forwards;
             overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .announcement-card.inactive {
+            border-left-color: var(--muted-foreground);
+            opacity: 0.8;
+            filter: grayscale(0.6);
+        }
+
+        .announcement-card.inactive:hover {
+            filter: grayscale(0);
+            opacity: 1;
         }
 
         @keyframes unfurl {
@@ -451,6 +445,7 @@
             display: flex;
             flex-direction: column;
             gap: 12px;
+            flex: 1;
         }
 
         .card-header {
@@ -535,6 +530,7 @@
             border-color: var(--gold);
         }
 
+        /* Buttons */
         .action-buttons {
             display: flex;
             flex-wrap: wrap;
@@ -543,8 +539,8 @@
         }
 
         .edit-btn,
-        .delete-btn,
-        .toggle-btn {
+        .toggle-btn,
+        .enable-btn {
             flex: 1;
             min-width: 100px;
             padding: 8px 14px;
@@ -563,19 +559,15 @@
             color: white;
         }
 
-        .toggle-btn {
-            background: linear-gradient(135deg, var(--decree), hsl(0, 55%, 22%));
-            color: white;
-        }
-
-        .delete-btn {
-            background: linear-gradient(135deg, hsl(0, 70%, 45%), hsl(0, 70%, 35%));
-            color: white;
-        }
-
         .edit-btn:hover {
             background: hsl(145, 50%, 30%);
             transform: translateY(-1px);
+        }
+
+        /* Disable Button (Red/Dark) */
+        .toggle-btn {
+            background: linear-gradient(135deg, var(--decree), hsl(0, 55%, 22%));
+            color: white;
         }
 
         .toggle-btn:hover {
@@ -583,17 +575,18 @@
             transform: translateY(-1px);
         }
 
-        .delete-btn:hover {
-            background: hsl(0, 70%, 35%);
+        /* Enable Button (Green/Gold) */
+        .enable-btn {
+            background: linear-gradient(135deg, hsl(43, 75%, 45%), hsl(38, 80%, 30%));
+            color: white;
+        }
+
+        .enable-btn:hover {
+            background: hsl(43, 85%, 50%);
             transform: translateY(-1px);
         }
 
-        .toggle-btn.disabled {
-            background: hsl(0, 5%, 45%);
-            cursor: not-allowed;
-        }
-
-        /* Floating Action Button (FAB) - Bottom Right */
+        /* FAB & Modal */
         .fab {
             position: fixed;
             bottom: 32px;
@@ -625,7 +618,6 @@
             transform: scale(0.94);
         }
 
-        /* Modal (same as before) */
         .modal-overlay {
             display: none;
             position: fixed;
@@ -747,9 +739,24 @@
             background: hsl(0, 65%, 25%);
         }
 
-        .icon {
-            width: 20px;
-            height: 20px;
+        .loading-text {
+            text-align: center;
+            grid-column: 1/-1;
+            color: var(--muted-foreground);
+            font-style: italic;
+        }
+
+        .file-link {
+            font-size: 12px;
+            color: var(--public-notice);
+            text-decoration: none;
+            margin-top: 4px;
+            display: inline-block;
+            margin-right: 12px;
+        }
+
+        .file-link:hover {
+            text-decoration: underline;
         }
     </style>
 </head>
@@ -763,7 +770,7 @@
         <div class="navbar-content">
             <div class="nav-left">
                 <button class="menu-button" id="menuButton">
-                    <svg class="icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <svg style="width:24px;height:24px;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                             d="M4 6h16M4 12h16M4 18h16" />
                     </svg>
@@ -788,41 +795,28 @@
     <div class="sidebar-overlay" id="sidebarOverlay"></div>
 
     <aside class="sidebar" id="sidebar">
-        <a href="announcement-manage-portal.html" class="sidebar-item active">
-            <svg class="sidebar-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                    d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
-            </svg>
-            <span class="sidebar-label">Announcements</span>
-        </a>
-        <a href="student-management-portal.html" class="sidebar-item">
-            <svg class="sidebar-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                    d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
-            </svg>
-            <span class="sidebar-label">Students</span>
-        </a>
-        <a href="prof-manage-portal.html" class="sidebar-item">
-            <svg class="sidebar-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                    d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
-            </svg>
-            <span class="sidebar-label">Professors</span>
-        </a>
-        <a href="timetable-manage-portal.html" class="sidebar-item">
-            <svg class="sidebar-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                    d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-            </svg>
-            <span class="sidebar-label">Timetable</span>
-        </a>
-        <a href="feed-management-portal.html" class="sidebar-item">
-            <svg class="sidebar-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                    d="M4 4a16 16 0 0116 16M4 10a10 10 0 0110 10M6 18h.01" />
-            </svg>
-            <span class="sidebar-label">Feed</span>
-        </a>
+        <div class="sidebar-items">
+            <a href="announcement-manage-portal.html" class="sidebar-item active">
+                <svg class="sidebar-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+                </svg>
+                <span class="sidebar-label">Announcements</span>
+            </a>
+            <a href="professor-dashboard.html" class="sidebar-item">
+                <svg class="sidebar-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
+                </svg>
+                <span class="sidebar-label">Dashboard</span>
+            </a>
+            <a href="#" class="sidebar-item" id="logoutBtn">
+                <svg class="sidebar-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+                </svg>
+                <span class="sidebar-label">Logout</span>
+            </a>
         </div>
     </aside>
 
@@ -844,24 +838,16 @@
                 <p class="page-subtitle">Admin portal for creating, editing, and managing announcements</p>
             </div>
 
-            <div class="search-bar">
-                <input type="text" id="searchInput" class="search-input" placeholder="Search announcements...">
-            </div>
-
             <div class="announcements-grid" id="announcementsGrid">
-                <div style="text-align: center; grid-column: 1/-1; color: var(--muted-foreground);">
-                    Loading announcements...
-                </div>
+                <div class="loading-text">Loading announcements...</div>
             </div>
         </div>
     </main>
 
-    <!-- Floating Action Button (FAB) -->
     <button class="fab" onclick="openAddModal()" title="Add New Announcement">
         +
     </button>
 
-    <!-- Modal for Adding/Editing Announcement -->
     <div class="modal-overlay" id="modalOverlay">
         <div class="modal">
             <div class="modal-top-border"></div>
@@ -875,48 +861,52 @@
                 <form id="announcementForm" class="modal-form">
                     <div class="full-width">
                         <label for="editAdminTitle">Admin Title</label>
-                        <input type="text" id="editAdminTitle" name="adminTitle" required>
+                        <input type="text" id="editAdminTitle" name="adminTitle" required
+                            placeholder="E.g., Mid Sem Exam Notice">
                     </div>
-                    <div>
-                        <label for="editCategory">Category</label>
-                        <select id="editCategory" name="category">
-                            <option value="Academic">Academic</option>
-                            <option value="Examination">Examination</option>
-                            <option value="Administrative">Administrative</option>
-                            <option value="Placement">Placement</option>
-                            <option value="Clubs & Societies">Clubs & Societies</option>
-                        </select>
-                    </div>
-                    <div>
-                        <label for="editDeadline">Deadline (Optional)</label>
-                        <input type="date" id="editDeadline" name="deadline">
-                    </div>
+
                     <div class="full-width">
-                        <label for="editTags">Tags (comma-separated)</label>
-                        <input type="text" id="editTags" name="tags" placeholder="e.g., urgent, event, exam">
+                        <label for="editDescription">Description / Notes for Chanakya</label>
+                        <textarea id="editDescription" name="description"
+                            placeholder="Type the content here. AI will detect category, deadline, and tags automatically."></textarea>
                     </div>
-                    <div class="full-width">
-                        <label for="editDescription">Description</label>
-                        <textarea id="editDescription" name="description" required></textarea>
+
+                    <div id="metaDataFields" class="modal-form full-width" style="display: none; padding: 0; gap:16px;">
+                        <div>
+                            <label for="editCategory">Category (AI Detected)</label>
+                            <select id="editCategory" name="category">
+                                <option value="Academic">Academic</option>
+                                <option value="Examination">Examination</option>
+                                <option value="Administrative">Administrative</option>
+                                <option value="Placement">Placement</option>
+                                <option value="Clubs & Societies">Clubs & Societies</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="editDeadline">Deadline (AI Detected)</label>
+                            <input type="date" id="editDeadline" name="deadline">
+                        </div>
+                        <div class="full-width">
+                            <label for="editTags">Tags (AI Detected)</label>
+                            <input type="text" id="editTags" name="tags" placeholder="e.g., urgent, event, exam">
+                        </div>
                     </div>
-                    <div class="full-width">
-                        <label for="editFile">Upload File (Optional)</label>
-                        <input type="file" id="editFile" name="file">
+
+                    <div class="full-width" id="fileInputContainer">
+                        <label for="editFile">Upload Files (Images/PDFs)</label>
+                        <input type="file" id="editFile" name="file" multiple>
+                        <small style="color:var(--muted-foreground)">Chanakya will analyze these files.</small>
                     </div>
-                    <button type="submit" class="save-btn">Save Announcement</button>
+
+                    <button type="submit" class="save-btn" id="saveBtnText">Save Announcement</button>
                 </form>
             </div>
         </div>
     </div>
 
     <script>
-        // Mock data for announcements
-        let allAnnouncements = [
-            { id: 1, adminTitle: 'Midterm Exams Schedule', category: 'Examination', deadline: '2024-10-15', tags: ['exams', 'schedule'], description: 'Midterm exams will start next week.', uploadDate: '2024-09-20', filePath: null, active: true },
-            { id: 2, adminTitle: 'Campus Placement Drive', category: 'Placement', deadline: null, tags: ['jobs', 'career'], description: 'Placement drive for final year students.', uploadDate: '2024-09-25', filePath: '/files/placement.pdf', active: true },
-            { id: 3, adminTitle: 'Holiday Notice', category: 'Administrative', deadline: null, tags: ['holiday'], description: 'College closed for Diwali.', uploadDate: '2024-10-01', filePath: null, active: false }
-        ];
-
+        const BACKEND_URL = "http://127.0.0.1:8000";
+        let allAnnouncements = [];
         let currentEditId = null;
 
         function createEmbers() {
@@ -939,6 +929,7 @@
 
         function initCategoryButtons() {
             const container = document.getElementById('categoryFilters');
+            container.innerHTML = '<button class="filter-btn active" onclick="filterByCategory(\'All\')">All</button>';
             const categories = ["Academic", "Examination", "Administrative", "Placement", "Clubs & Societies"];
             categories.forEach(cat => {
                 const btn = document.createElement('button');
@@ -949,99 +940,43 @@
             });
         }
 
+        async function fetchAnnouncements() {
+            const grid = document.getElementById('announcementsGrid');
+            grid.innerHTML = '<div class="loading-text">Loading announcements...</div>';
+
+            try {
+                // Request 'admin_view=true' to get both active and inactive items
+                const data = await authFetch('/announcements?admin_view=true');
+
+                if (data && Array.isArray(data)) {
+                    allAnnouncements = data;
+                    renderAnnouncements();
+                } else {
+                    grid.innerHTML = '<div class="loading-text">Failed to load data.</div>';
+                }
+            } catch (error) {
+                console.error("Fetch error:", error);
+                grid.innerHTML = '<div class="loading-text">Error connecting to server.</div>';
+            }
+        }
+
         function filterByCategory(category) {
             const buttons = document.querySelectorAll('.filter-btn');
             buttons.forEach(btn => btn.classList.remove('active'));
-            const activeBtn = Array.from(buttons).find(btn => btn.innerText === category);
-            if (activeBtn) activeBtn.classList.add('active');
+            Array.from(buttons).find(btn => btn.innerText === category)?.classList.add('active');
+
             renderAnnouncements(category === 'All' ? null : category);
         }
 
-        function openEditModal(annId) {
-            const ann = allAnnouncements.find(a => a.id === annId);
-            currentEditId = annId;
-
-            document.getElementById('modalTitle').textContent = ann ? 'Edit Announcement' : 'Add Announcement';
-            document.getElementById('editAdminTitle').value = ann?.adminTitle || '';
-            document.getElementById('editCategory').value = ann?.category || 'Academic';
-            document.getElementById('editDeadline').value = ann?.deadline || '';
-            document.getElementById('editTags').value = ann?.tags?.join(', ') || '';
-            document.getElementById('editDescription').value = ann?.description || '';
-
-            document.getElementById('modalOverlay').classList.add('active');
-            document.body.style.overflow = 'hidden';
-        }
-
-        function openAddModal() {
-            currentEditId = null;
-            openEditModal(null);
-        }
-
-        function hideModal() {
-            document.getElementById('modalOverlay').classList.remove('active');
-            document.body.style.overflow = '';
-            currentEditId = null;
-        }
-
-        function saveChanges(event) {
-            event.preventDefault();
-            const form = event.target;
-            const newAnn = {
-                id: currentEditId || Date.now(),
-                adminTitle: form.adminTitle.value,
-                category: form.category.value,
-                deadline: form.deadline.value || null,
-                tags: form.tags.value.split(',').map(t => t.trim()).filter(t => t),
-                description: form.description.value,
-                uploadDate: currentEditId ? allAnnouncements.find(a => a.id === currentEditId).uploadDate : new Date().toISOString().split('T')[0],
-                filePath: form.file.files[0] ? URL.createObjectURL(form.file.files[0]) : (allAnnouncements.find(a => a.id === currentEditId)?.filePath || null),
-                active: currentEditId ? allAnnouncements.find(a => a.id === currentEditId).active : true
-            };
-
-            if (currentEditId) {
-                const index = allAnnouncements.findIndex(a => a.id === currentEditId);
-                allAnnouncements[index] = newAnn;
-            } else {
-                allAnnouncements.push(newAnn);
-            }
-
-            hideModal();
-            renderAnnouncements();
-            alert('Announcement saved successfully!');
-        }
-
-        function toggleActive(annId) {
-            const ann = allAnnouncements.find(a => a.id === annId);
-            if (ann) {
-                ann.active = !ann.active;
-                renderAnnouncements();
-            }
-        }
-
-        function deleteAnnouncement(annId) {
-            if (confirm('Are you sure you want to delete this announcement?')) {
-                allAnnouncements = allAnnouncements.filter(a => a.id !== annId);
-                renderAnnouncements();
-            }
-        }
-
-        function renderAnnouncements(filterCategory = null, searchTerm = '') {
+        function renderAnnouncements(filterCategory = null) {
             const grid = document.getElementById('announcementsGrid');
             grid.innerHTML = '';
 
             let filtered = allAnnouncements.filter(a => {
-                if (filterCategory && filterCategory !== 'All') return a.category === filterCategory;
+                const cat = a.ai_generated_category || 'General';
+                if (filterCategory && filterCategory !== 'All') return cat === filterCategory;
                 return true;
             });
-
-            if (searchTerm) {
-                searchTerm = searchTerm.toLowerCase();
-                filtered = filtered.filter(a =>
-                    a.adminTitle.toLowerCase().includes(searchTerm) ||
-                    a.description.toLowerCase().includes(searchTerm) ||
-                    a.tags.some(t => t.toLowerCase().includes(searchTerm))
-                );
-            }
 
             if (!filtered.length) {
                 grid.innerHTML = `<div style="text-align:center; grid-column:1/-1; color:var(--muted-foreground);">No announcements found.</div>`;
@@ -1050,31 +985,54 @@
 
             filtered.forEach((a, i) => {
                 const card = document.createElement('article');
-                card.className = 'announcement-card';
-                card.style.animationDelay = `${i * 0.1}s`;
+                // Add 'inactive' class if disabled for visual dimming
+                card.className = `announcement-card ${a.active ? '' : 'inactive'}`;
+                card.style.animationDelay = `${i * 0.05}s`;
 
-                const tagsHtml = a.tags.map(t => `<span class="tag-pill">${t}</span>`).join('');
+                const tags = a.ai_generated_tags || [];
+                const tagsHtml = tags.map(t => `<span class="tag-pill">${t}</span>`).join('');
+                const displayTitle = a.ai_generated_title !== "Processing..." ? a.ai_generated_title : a.admin_given_title;
+                const summary = a.ai_generated_descriptive_summary || a.ai_generated_short_summary || "No description available.";
+                const activeLabel = a.active ? '<span style="color:green;font-weight:bold;">Active</span>' : '<span style="color:red;font-weight:bold;">Disabled</span>';
+                const deadlineDisplay = a.extracted_deadline ? ` | Due: ${a.extracted_deadline}` : '';
+
+                let fileLinksHtml = '';
+                if (a.file_paths && a.file_paths.length > 0) {
+                    fileLinksHtml = a.file_paths.map((path, idx) => {
+                        const fullPath = path.startsWith('http') ? path : `${BACKEND_URL}${path}`;
+                        return `<a href="${fullPath}" target="_blank" class="file-link">View Attachment ${idx + 1}</a>`;
+                    }).join('');
+                }
+
+                // Dynamic Button Logic
+                let actionButton;
+                if (a.active) {
+                    actionButton = `<button class="toggle-btn" onclick="disableAnnouncement('${a.id}')">Disable</button>`;
+                } else {
+                    actionButton = `<button class="enable-btn" onclick="enableAnnouncement('${a.id}')">Enable</button>`;
+                }
 
                 card.innerHTML = `
                     <div class="card-top-border"></div>
                     <div class="card-content">
                         <div class="card-header">
-                            <span class="category-badge">${a.category}</span>
+                            <span class="category-badge">${a.ai_generated_category || 'Processing...'}</span>
                             <div class="card-date">
-                                <svg style="width:14px;height:14px;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
-                                </svg>
-                                <span>${a.uploadDate}</span>
+                                <span>${a.upload_date}</span>${deadlineDisplay}
                             </div>
                         </div>
-                        <h3 class="card-title font-royal">${a.adminTitle}</h3>
-                        <div class="admin-title-ref">${a.active ? 'Active' : 'Disabled'}</div>
-                        <p class="card-description">${a.description}</p>
+                        <h3 class="card-title font-royal">${displayTitle}</h3>
+                        <div class="admin-title-ref">Admin Title: ${a.admin_given_title} (${activeLabel})</div>
+                        <p class="card-description">${summary}</p>
+                        
+                        <div style="margin-top:auto;">
+                            ${fileLinksHtml}
+                        </div>
+                        
                         <div class="tags-container">${tagsHtml}</div>
                         <div class="action-buttons">
-                            <button class="edit-btn" onclick="openEditModal(${a.id})">Edit</button>
-                            <button class="toggle-btn ${a.active ? '' : 'disabled'}" onclick="toggleActive(${a.id})">${a.active ? 'Disable' : 'Enable'}</button>
-                            <button class="delete-btn" onclick="deleteAnnouncement(${a.id})">Delete</button>
+                            <button class="edit-btn" onclick="openEditModal('${a.id}')">Edit</button>
+                            ${actionButton}
                         </div>
                     </div>
                 `;
@@ -1082,37 +1040,146 @@
             });
         }
 
-        // Event Listeners
+        // --- API ACTIONS ---
+        async function disableAnnouncement(annId) {
+            if (!confirm("Are you sure you want to disable this announcement? It will be hidden from students.")) return;
+
+            try {
+                const response = await authFetch(`/announcements/${annId}/disable`, { method: 'PUT' });
+                if (response && response.status === 'success') {
+                    fetchAnnouncements();
+                } else {
+                    alert("Failed to disable.");
+                }
+            } catch (e) { console.error(e); }
+        }
+
+        async function enableAnnouncement(annId) {
+            if (!confirm("Are you sure you want to enable this announcement? It will appear on student feeds.")) return;
+
+            try {
+                const response = await authFetch(`/announcements/${annId}/enable`, { method: 'PUT' });
+                if (response && response.status === 'success') {
+                    fetchAnnouncements();
+                } else {
+                    alert("Failed to enable.");
+                }
+            } catch (e) { console.error(e); }
+        }
+
+        // --- Modal & Form Logic (Same as before) ---
+        function openEditModal(annId) {
+            const ann = allAnnouncements.find(a => a.id === annId);
+            currentEditId = annId;
+
+            const modalTitle = document.getElementById('modalTitle');
+            const saveBtn = document.getElementById('saveBtnText');
+            const fileContainer = document.getElementById('fileInputContainer');
+            const metaContainer = document.getElementById('metaDataFields');
+
+            document.getElementById('announcementForm').reset();
+
+            if (ann) {
+                modalTitle.textContent = 'Edit Announcement Metadata';
+                saveBtn.textContent = 'Update Metadata';
+                metaContainer.style.display = 'grid';
+                fileContainer.style.display = 'none';
+
+                document.getElementById('editAdminTitle').value = ann.admin_given_title || '';
+                document.getElementById('editCategory').value = ann.ai_generated_category || 'Academic';
+                document.getElementById('editDeadline').value = ann.extracted_deadline || '';
+                document.getElementById('editTags').value = (ann.ai_generated_tags || []).join(', ');
+                document.getElementById('editDescription').value = ann.ai_generated_descriptive_summary || '';
+            } else {
+                modalTitle.textContent = 'Add Announcement';
+                saveBtn.textContent = 'Upload & Process';
+                metaContainer.style.display = 'none';
+                fileContainer.style.display = 'block';
+            }
+
+            document.getElementById('modalOverlay').classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function openAddModal() { currentEditId = null; openEditModal(null); }
+        function hideModal() {
+            document.getElementById('modalOverlay').classList.remove('active');
+            document.body.style.overflow = '';
+            currentEditId = null;
+        }
+
+        async function saveChanges(event) {
+            event.preventDefault();
+            const form = event.target;
+            const btn = document.getElementById('saveBtnText');
+            const adminTitle = form.adminTitle.value;
+            const description = form.description.value;
+
+            btn.disabled = true;
+            btn.innerText = "Processing...";
+
+            try {
+                if (currentEditId) {
+                    const payload = {
+                        admin_given_title: adminTitle,
+                        ai_generated_category: form.category.value,
+                        extracted_deadline: form.deadline.value || null,
+                        ai_generated_tags: form.tags.value.split(',').map(t => t.trim()).filter(t => t),
+                        ai_generated_descriptive_summary: description
+                    };
+                    const response = await authFetch(`/announcements/${currentEditId}/update`, { method: 'PUT', body: JSON.stringify(payload) });
+                    if (response && response.status === 'success') {
+                        alert("Updated successfully!");
+                        hideModal();
+                        fetchAnnouncements();
+                    } else { alert("Update failed: " + (response?.detail || "Unknown error")); }
+                } else {
+                    const formData = new FormData();
+                    formData.append('title', adminTitle);
+                    formData.append('notes', description);
+                    const fileInput = document.getElementById('editFile');
+                    if (fileInput.files.length > 0) {
+                        for (let i = 0; i < fileInput.files.length; i++) {
+                            formData.append('files', fileInput.files[i]);
+                        }
+                    }
+                    const token = localStorage.getItem('access_token');
+                    const response = await fetch(`${BACKEND_URL}/api/announcements/add`, {
+                        method: 'POST',
+                        headers: { 'Authorization': `Bearer ${token}` },
+                        body: formData
+                    });
+                    if (response.ok) {
+                        alert("Upload started! Chanakya is analyzing content in the background.");
+                        hideModal();
+                        fetchAnnouncements();
+                    } else {
+                        const err = await response.json();
+                        alert("Upload failed: " + (err.detail || response.statusText));
+                    }
+                }
+            } catch (error) { console.error(error); alert("An error occurred."); }
+            finally { btn.disabled = false; btn.innerText = currentEditId ? "Update Metadata" : "Upload & Process"; }
+        }
+
         document.getElementById('menuButton').onclick = () => {
             document.getElementById('sidebar').classList.toggle('open');
             document.getElementById('sidebarOverlay').classList.toggle('active');
         };
-
         document.getElementById('sidebarOverlay').onclick = () => {
             document.getElementById('sidebar').classList.remove('open');
             document.getElementById('sidebarOverlay').classList.remove('active');
         };
-
         document.getElementById('modalClose').onclick = hideModal;
-        document.getElementById('modalOverlay').onclick = (e) => {
-            if (e.target === document.getElementById('modalOverlay')) hideModal();
-        };
-
-        document.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape') hideModal();
-        });
-
+        document.getElementById('modalOverlay').onclick = (e) => { if (e.target === document.getElementById('modalOverlay')) hideModal(); };
+        document.addEventListener('keydown', (e) => { if (e.key === 'Escape') hideModal(); });
         document.getElementById('announcementForm').addEventListener('submit', saveChanges);
 
-        document.getElementById('searchInput').addEventListener('keyup', (e) => {
-            const activeCategory = document.querySelector('.filter-btn.active')?.innerText || 'All';
-            renderAnnouncements(activeCategory === 'All' ? null : activeCategory, e.target.value);
+        document.addEventListener("DOMContentLoaded", () => {
+            createEmbers();
+            initCategoryButtons();
+            fetchAnnouncements();
         });
-
-        // Initialize
-        createEmbers();
-        initCategoryButtons();
-        renderAnnouncements();
     </script>
 </body>
 

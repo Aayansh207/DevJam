@@ -430,8 +430,14 @@ async def add_announcement_endpoint(
         traceback.print_exc()
         raise HTTPException(status_code=500, detail=f"Server Error: {str(e)}")
 
+@app.put("/api/announcements/{announcement_id}/enable")
+def enable_notice(announcement_id: str):
+    success, msg = announcements.enable_announcement(announcement_id)
+    if not success: raise HTTPException(status_code=404, detail=msg)
+    return {"status": "success", "message": msg}
+
 @app.get("/api/announcements")
-def get_all_announcements():
+def get_all_announcements(admin_view: bool = False): # 1. Add parameter
     json_path = BASE_DIR / announcements.ANNOUNCEMENTS_FILE
     if not json_path.exists(): return []
     try:
@@ -440,14 +446,17 @@ def get_all_announcements():
 
     results = []
     for aid, item in data.items():
-        if not item.get("active", True): continue
+        # 2. Only skip inactive items if NOT in admin_view
+        if not admin_view and not item.get("active", True): 
+            continue
+            
         item["id"] = aid
         if "file_path" in item and "file_paths" not in item:
              item["file_paths"] = [item["file_path"]]
         results.append(item)
+    
     results.sort(key=lambda x: x.get("upload_date", ""), reverse=True)
     return results
-
 @app.put("/api/announcements/{announcement_id}/update")
 def update_announcement_endpoint(announcement_id: str, payload: UpdateAnnouncementSchema):
     updates = payload.dict(exclude_unset=True)

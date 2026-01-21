@@ -171,3 +171,14 @@ def update_announcement(announcement_id: str, updates: dict):
             return True, "Updated"
         return False, "ID not found"
     except Exception as e: return False, str(e)
+
+def enable_announcement(announcement_id: str):
+    if not os.path.exists(ANNOUNCEMENTS_FILE): return False, "DB not found"
+    try:
+        with open(ANNOUNCEMENTS_FILE, "r") as f: data = json.load(f)
+        if announcement_id in data:
+            data[announcement_id]["active"] = True  # <--- Set to True
+            with open(ANNOUNCEMENTS_FILE, "w") as f: json.dump(data, f, indent=4)
+            return True, "Enabled"
+        return False, "ID not found"
+    except Exception as e: return False, str(e)
