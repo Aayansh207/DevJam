@@ -40,17 +40,10 @@
             color: var(--foreground);
             min-height: 100vh;
             overflow-x: hidden;
-            /* Hidden by default until Auth check passes */
-            display: none; 
+            display: none; /* Hidden until auth check */
         }
 
-        h1,
-        h2,
-        h3,
-        h4,
-        h5,
-        h6,
-        .font-royal {
+        h1, h2, h3, h4, h5, h6, .font-royal {
             font-family: 'Cinzel', 'Times New Roman', serif;
         }
 
@@ -71,23 +64,10 @@
         }
 
         @keyframes float-ember {
-            0% {
-                transform: translateY(0) scale(0.4);
-                opacity: 0;
-            }
-
-            10% {
-                opacity: 0.7;
-            }
-
-            90% {
-                opacity: 0.4;
-            }
-
-            100% {
-                transform: translateY(-100vh) scale(1);
-                opacity: 0;
-            }
+            0% { transform: translateY(0) scale(0.4); opacity: 0; }
+            10% { opacity: 0.7; }
+            90% { opacity: 0.4; }
+            100% { transform: translateY(-100vh) scale(1); opacity: 0; }
         }
 
         .ambient-glow {
@@ -121,11 +101,7 @@
             gap: 20px;
         }
 
-        .nav-left {
-            display: flex;
-            align-items: center;
-            gap: 16px;
-        }
+        .nav-left { display: flex; align-items: center; gap: 16px; }
 
         .crown-icon {
             width: 28px;
@@ -135,15 +111,8 @@
         }
 
         @keyframes torch-flicker {
-
-            0%,
-            100% {
-                opacity: 1;
-            }
-
-            50% {
-                opacity: 0.8;
-            }
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.8; }
         }
 
         .nav-title {
@@ -154,11 +123,7 @@
             white-space: nowrap;
         }
 
-        .nav-right {
-            display: flex;
-            align-items: center;
-            gap: 16px;
-        }
+        .nav-right { display: flex; align-items: center; gap: 16px; }
 
         .nav-button {
             padding: 8px 24px;
@@ -192,11 +157,7 @@
             color: var(--foreground);
         }
 
-        @media (min-width: 768px) {
-            .menu-button {
-                display: none;
-            }
-        }
+        @media (min-width: 768px) { .menu-button { display: none; } }
 
         /* ─── Sidebar ─── */
         .sidebar-overlay {
@@ -208,9 +169,7 @@
             z-index: 40;
         }
 
-        .sidebar-overlay.active {
-            display: block;
-        }
+        .sidebar-overlay.active { display: block; }
 
         .sidebar {
             position: fixed;
@@ -225,18 +184,11 @@
             border-right: 1px solid rgba(184, 134, 11, 0.15);
         }
 
-        .sidebar.open {
-            width: 240px;
-        }
+        .sidebar.open { width: 240px; }
 
         @media (min-width: 768px) {
-            .sidebar {
-                width: 72px;
-            }
-
-            .sidebar:hover {
-                width: 240px;
-            }
+            .sidebar { width: 72px; }
+            .sidebar:hover { width: 240px; }
         }
 
         .sidebar-items {
@@ -258,10 +210,7 @@
             white-space: nowrap;
         }
 
-        .sidebar-item:hover {
-            background: var(--muted);
-            color: var(--primary);
-        }
+        .sidebar-item:hover { background: var(--muted); color: var(--primary); }
 
         .sidebar-item.active {
             background: linear-gradient(135deg, var(--primary), hsl(0, 55%, 22%));
@@ -269,11 +218,7 @@
             box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
         }
 
-        .sidebar-icon {
-            width: 20px;
-            height: 20px;
-            flex-shrink: 0;
-        }
+        .sidebar-icon { width: 20px; height: 20px; flex-shrink: 0; }
 
         .sidebar-label {
             font-size: 14px;
@@ -283,8 +228,7 @@
             transition: all 0.3s;
         }
 
-        .sidebar.open .sidebar-label,
-        .sidebar:hover .sidebar-label {
+        .sidebar.open .sidebar-label, .sidebar:hover .sidebar-label {
             opacity: 1;
             transform: translateX(0);
         }
@@ -297,11 +241,7 @@
             transition: margin-left 0.3s;
         }
 
-        @media (min-width: 768px) {
-            .main-content {
-                margin-left: 72px;
-            }
-        }
+        @media (min-width: 768px) { .main-content { margin-left: 72px; } }
 
         .container {
             max-width: 1400px;
@@ -309,17 +249,10 @@
             padding: 32px 16px;
         }
 
-        @media (min-width: 768px) {
-            .container {
-                padding: 48px 32px;
-            }
-        }
+        @media (min-width: 768px) { .container { padding: 48px 32px; } }
 
         /* ─── Page Title ─── */
-        .page-title-section {
-            text-align: center;
-            margin-bottom: 48px;
-        }
+        .page-title-section { text-align: center; margin-bottom: 48px; }
 
         .title-decoration {
             display: flex;
@@ -337,15 +270,8 @@
         }
 
         @keyframes float-gentle {
-
-            0%,
-            100% {
-                transform: translateY(0);
-            }
-
-            50% {
-                transform: translateY(-6px);
-            }
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-6px); }
         }
 
         .page-title {
@@ -356,11 +282,7 @@
             letter-spacing: 0.06em;
         }
 
-        .page-subtitle {
-            color: var(--muted-foreground);
-            font-size: 15px;
-            font-style: italic;
-        }
+        .page-subtitle { color: var(--muted-foreground); font-size: 15px; font-style: italic; }
 
         /* ─── Sections ─── */
         .section {
@@ -382,10 +304,7 @@
         }
 
         /* ─── Professor Schedule ─── */
-        .professor-schedule {
-            display: grid;
-            gap: 16px;
-        }
+        .professor-schedule { display: grid; gap: 16px; }
 
         .schedule-item {
             background: white;
@@ -419,11 +338,7 @@
             transition: all 0.3s ease;
         }
 
-        .schedule-left {
-            display: flex;
-            flex-direction: column;
-            gap: 4px;
-        }
+        .schedule-left { display: flex; flex-direction: column; gap: 4px; }
 
         .schedule-time {
             font-family: 'Cinzel', serif;
@@ -433,27 +348,11 @@
             letter-spacing: 0.5px;
         }
 
-        .schedule-subject {
-            font-size: 1.3rem;
-            font-weight: 600;
-            color: var(--foreground);
-            line-height: 1.2;
-        }
+        .schedule-subject { font-size: 1.3rem; font-weight: 600; color: var(--foreground); line-height: 1.2; }
 
-        .schedule-meta {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            font-size: 0.9rem;
-            color: var(--muted-foreground);
-        }
+        .schedule-meta { display: flex; align-items: center; gap: 12px; font-size: 0.9rem; color: var(--muted-foreground); }
 
-        .schedule-right {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 8px;
-        }
+        .schedule-right { display: flex; flex-direction: column; align-items: center; gap: 8px; }
 
         .student-count {
             background: var(--muted);
@@ -493,17 +392,9 @@
         }
 
         @keyframes pulse {
-            0% {
-                box-shadow: 0 0 0 0 rgba(46, 204, 113, 0.7);
-            }
-
-            70% {
-                box-shadow: 0 0 0 10px rgba(46, 204, 113, 0);
-            }
-
-            100% {
-                box-shadow: 0 0 0 0 rgba(46, 204, 113, 0);
-            }
+            0% { box-shadow: 0 0 0 0 rgba(46, 204, 113, 0.7); }
+            70% { box-shadow: 0 0 0 10px rgba(46, 204, 113, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(46, 204, 113, 0); }
         }
 
         /* ─── Attendance Modal ─── */
@@ -520,10 +411,7 @@
             transition: opacity 0.3s ease;
         }
 
-        .attendance-modal.active {
-            display: flex;
-            opacity: 1;
-        }
+        .attendance-modal.active { display: flex; opacity: 1; }
 
         .modal-card {
             background: #fffcf5;
@@ -540,9 +428,7 @@
             transition: transform 0.3s ease;
         }
 
-        .attendance-modal.active .modal-card {
-            transform: scale(1);
-        }
+        .attendance-modal.active .modal-card { transform: scale(1); }
 
         .modal-header {
             padding: 24px;
@@ -553,11 +439,7 @@
             align-items: center;
         }
 
-        .modal-title {
-            font-family: 'Cinzel', serif;
-            font-size: 1.4rem;
-            font-weight: 700;
-        }
+        .modal-title { font-family: 'Cinzel', serif; font-size: 1.4rem; font-weight: 700; }
 
         .close-modal {
             background: none;
@@ -574,15 +456,9 @@
             transition: all 0.2s;
         }
 
-        .close-modal:hover {
-            background: rgba(255, 255, 255, 0.1);
-        }
+        .close-modal:hover { background: rgba(255, 255, 255, 0.1); }
 
-        .modal-body {
-            padding: 24px;
-            overflow-y: auto;
-            flex: 1;
-        }
+        .modal-body { padding: 24px; overflow-y: auto; flex: 1; }
 
         .attendance-header {
             display: flex;
@@ -593,23 +469,10 @@
             border-bottom: 2px solid var(--border);
         }
 
-        .class-details {
-            display: flex;
-            flex-direction: column;
-            gap: 4px;
-        }
+        .class-details { display: flex; flex-direction: column; gap: 4px; }
+        .class-time { font-family: 'Cinzel', serif; font-size: 1.1rem; color: var(--gold); }
 
-        .class-time {
-            font-family: 'Cinzel', serif;
-            font-size: 1.1rem;
-            color: var(--gold);
-        }
-
-        .attendance-controls {
-            display: flex;
-            gap: 12px;
-            align-items: center;
-        }
+        .attendance-controls { display: flex; gap: 12px; align-items: center; }
 
         .control-btn {
             padding: 8px 16px;
@@ -623,27 +486,11 @@
             gap: 6px;
         }
 
-        .btn-present {
-            background: rgba(46, 204, 113, 0.1);
-            color: var(--low);
-            border: 2px solid var(--low);
-        }
+        .btn-present { background: rgba(46, 204, 113, 0.1); color: var(--low); border: 2px solid var(--low); }
+        .btn-present:hover { background: var(--low); color: white; }
 
-        .btn-present:hover {
-            background: var(--low);
-            color: white;
-        }
-
-        .btn-absent {
-            background: rgba(231, 76, 60, 0.1);
-            color: var(--high);
-            border: 2px solid var(--high);
-        }
-
-        .btn-absent:hover {
-            background: var(--high);
-            color: white;
-        }
+        .btn-absent { background: rgba(231, 76, 60, 0.1); color: var(--high); border: 2px solid var(--high); }
+        .btn-absent:hover { background: var(--high); color: white; }
 
         .btn-save {
             background: linear-gradient(135deg, var(--gold), hsl(43, 75%, 35%));
@@ -661,10 +508,7 @@
             box-shadow: 0 4px 12px rgba(184, 134, 11, 0.3);
         }
 
-        .students-list {
-            max-height: 400px;
-            overflow-y: auto;
-        }
+        .students-list { max-height: 400px; overflow-y: auto; }
 
         .student-item {
             display: flex;
@@ -678,15 +522,9 @@
             transition: all 0.2s;
         }
 
-        .student-item:hover {
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-        }
+        .student-item:hover { box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1); }
 
-        .student-info {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-        }
+        .student-info { display: flex; align-items: center; gap: 12px; }
 
         .student-avatar {
             width: 40px;
@@ -701,27 +539,11 @@
             font-size: 0.9rem;
         }
 
-        .student-details {
-            display: flex;
-            flex-direction: column;
-            gap: 2px;
-        }
+        .student-details { display: flex; flex-direction: column; gap: 2px; }
+        .student-name { font-weight: 600; color: var(--foreground); }
+        .student-id { font-size: 0.85rem; color: var(--muted-foreground); }
 
-        .student-name {
-            font-weight: 600;
-            color: var(--foreground);
-        }
-
-        .student-id {
-            font-size: 0.85rem;
-            color: var(--muted-foreground);
-        }
-
-        .attendance-status {
-            display: flex;
-            gap: 8px;
-            align-items: center;
-        }
+        .attendance-status { display: flex; gap: 8px; align-items: center; }
 
         .status-btn {
             padding: 6px 12px;
@@ -734,33 +556,11 @@
             min-width: 60px;
         }
 
-        .status-present {
-            background: rgba(46, 204, 113, 0.1);
-            color: var(--low);
-            border: 1px solid var(--low);
-        }
+        .status-present { background: rgba(46, 204, 113, 0.1); color: var(--low); border: 1px solid var(--low); }
+        .status-present:hover { background: var(--low); color: white; }
 
-        .status-present:hover {
-            background: var(--low);
-            color: white;
-        }
-
-        .status-absent {
-            background: rgba(231, 76, 60, 0.1);
-            color: var(--high);
-            border: 1px solid var(--high);
-        }
-
-        .status-absent:hover {
-            background: var(--high);
-            color: white;
-        }
-
-        .status-unknown {
-            background: var(--muted);
-            color: var(--muted-foreground);
-            border: 1px solid var(--border);
-        }
+        .status-absent { background: rgba(231, 76, 60, 0.1); color: var(--high); border: 1px solid var(--high); }
+        .status-absent:hover { background: var(--high); color: white; }
 
         .summary-stats {
             display: flex;
@@ -779,70 +579,99 @@
             margin: 0 4px;
         }
 
-        .stat-label {
-            font-size: 0.8rem;
+        .stat-label { font-size: 0.8rem; color: var(--muted-foreground); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px; }
+        .stat-value { font-family: 'Cinzel', serif; font-size: 1.2rem; font-weight: 700; }
+        .stat-present { color: var(--low); }
+        .stat-absent { color: var(--high); }
+        .stat-total { color: var(--primary); }
+
+        /* ─── NEW: Reports UI Styles ─── */
+        .view-toggle {
+            display: flex;
+            gap: 0;
+            margin-bottom: 24px;
+            background: white;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            overflow: hidden;
+            width: fit-content;
+        }
+
+        .toggle-btn {
+            padding: 10px 24px;
+            border: none;
+            background: transparent;
+            cursor: pointer;
+            font-weight: 600;
             color: var(--muted-foreground);
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-            margin-bottom: 4px;
+            transition: all 0.2s;
         }
 
-        .stat-value {
-            font-family: 'Cinzel', serif;
-            font-size: 1.2rem;
-            font-weight: 700;
+        .toggle-btn.active { background: var(--primary); color: white; }
+
+        .reports-toolbar {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+            align-items: center;
         }
 
-        .stat-present {
-            color: var(--low);
+        .select-input {
+            padding: 10px 16px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-family: 'Lora', serif;
+            min-width: 250px;
         }
 
-        .stat-absent {
-            color: var(--high);
+        .action-btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s;
         }
 
-        .stat-total {
-            color: var(--primary);
+        .btn-excel { background: #1D6F42; color: white; }
+        .btn-excel:hover { background: #155531; }
+
+        .report-table-container {
+            overflow-x: auto;
+            background: white;
+            border-radius: 8px;
+            border: 1px solid var(--border);
         }
 
-        /* Responsive */
+        .report-table { width: 100%; border-collapse: collapse; }
+        .report-table th, .report-table td { padding: 12px 16px; text-align: left; border-bottom: 1px solid var(--border); }
+        .report-table th { background: var(--muted); color: var(--primary); font-weight: 600; font-family: 'Cinzel', serif; }
+        .report-table tr:hover { background-color: #fcfcfc; }
+        .clickable-row { cursor: pointer; }
+        .clickable-row:hover { background-color: var(--muted) !important; }
+
+        .history-list { display: flex; flex-direction: column; gap: 8px; }
+        .history-item { display: flex; justify-content: space-between; padding: 12px; border-bottom: 1px solid var(--border); }
+
         @media (max-width: 768px) {
-            .schedule-item {
-                flex-direction: column;
-                gap: 12px;
-                text-align: center;
-            }
-
-            .attendance-controls {
-                flex-direction: column;
-                width: 100%;
-            }
-
-            .control-btn {
-                width: 100%;
-                justify-content: center;
-            }
-
-            .summary-stats {
-                flex-direction: column;
-                gap: 8px;
-            }
-
-            .stat-box {
-                margin: 0;
-            }
+            .schedule-item { flex-direction: column; gap: 12px; text-align: center; }
+            .attendance-controls { flex-direction: column; width: 100%; }
+            .control-btn { width: 100%; justify-content: center; }
+            .summary-stats { flex-direction: column; gap: 8px; }
+            .stat-box { margin: 0; }
         }
     </style>
 </head>
 
 <body>
     <div class="floating-embers" id="floatingEmbers">
-        <div class="ambient-glow" style="top:0;left:15%;width:384px;height:384px;background:rgba(184,134,11,0.05);">
-        </div>
-        <div class="ambient-glow" style="top:25%;right:10%;width:320px;height:320px;background:rgba(180,130,50,0.05);">
-        </div>
-        <div class="ambient-glow" style="bottom:33%;left:5%;width:288px;height:288px;background:rgba(139,69,69,0.05);">
-        </div>
+        <div class="ambient-glow" style="top:0;left:15%;width:384px;height:384px;background:rgba(184,134,11,0.05);"></div>
+        <div class="ambient-glow" style="top:25%;right:10%;width:320px;height:320px;background:rgba(180,130,50,0.05);"></div>
+        <div class="ambient-glow" style="bottom:33%;left:5%;width:288px;height:288px;background:rgba(139,69,69,0.05);"></div>
     </div>
 
     <nav class="navbar">
@@ -850,14 +679,12 @@
             <div class="nav-left">
                 <button class="menu-button" id="menuButton">
                     <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" width="24" height="24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                            d="M4 6h16M4 12h16M4 18h16" />
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
                     </svg>
                 </button>
                 <div style="display:flex;align-items:center;gap:12px;">
                     <svg class="crown-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                            d="M5 3l1.5 9h11L19 3M12 3v9m-7 9h14a2 2 0 002-2v-1a2 2 0 00-2-2H5a2 2 0 00-2 2v1a2 2 0 002 2z" />
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3l1.5 9h11L19 3M12 3v9m-7 9h14a2 2 0 002-2v-1a2 2 0 00-2-2H5a2 2 0 00-2 2v1a2 2 0 002 2z" />
                     </svg>
                     <h1 class="nav-title">Campus Chanakya</h1>
                 </div>
@@ -870,7 +697,7 @@
     </nav>
 
     <div class="sidebar-overlay" id="sidebarOverlay"></div>
-   <aside class="sidebar" id="sidebar">
+    <aside class="sidebar" id="sidebar">
         <div class="sidebar-items">
             <a href="profile-prof.html" class="sidebar-item">
                 <svg class="sidebar-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -878,80 +705,100 @@
                 </svg>
                 <span class="sidebar-label">Dashboard</span>
             </a>
-
             <a href="Announcement-prof.html" class="sidebar-item ">
                 <svg class="sidebar-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                        d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
                 </svg>
                 <span class="sidebar-label">Announcements</span>
             </a>
-
             <a href="timetable-prof.html" class="sidebar-item">
                 <svg class="sidebar-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                        d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
                 </svg>
                 <span class="sidebar-label">Timetable</span>
             </a>
-
             <a href="Attendance-Prof.html" class="sidebar-item active">
                 <svg class="sidebar-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                        d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
                 </svg>
                 <span class="sidebar-label">Attendance</span>
             </a>
-
             <a href="Assignments-prof.html" class="sidebar-item">
                 <svg class="sidebar-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                        d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                 </svg>
                 <span class="sidebar-label">Assignments</span>
             </a>
-
             <a href="results-prof.html" class="sidebar-item">
                 <svg class="sidebar-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                        d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z" />
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z" />
                 </svg>
                 <span class="sidebar-label">Results</span>
             </a>
-
             <a href="feed-prof.html" class="sidebar-item">
                 <svg class="sidebar-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                        d="M4 4a16 16 0 0116 16M4 10a10 10 0 0110 10M6 18h.01" />
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4a16 16 0 0116 16M4 10a10 10 0 0110 10M6 18h.01" />
                 </svg>
                 <span class="sidebar-label">Feed</span>
             </a>
         </div>
     </aside>
 
-
     <main class="main-content">
         <div class="container">
             <div class="page-title-section">
                 <div class="title-decoration">
                     <svg class="scroll-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                            d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
                     </svg>
                     <h1 class="page-title font-royal">Attendance Management</h1>
-                    <svg class="scroll-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"
-                        style="transform: scaleX(-1);">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                            d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+                    <svg class="scroll-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="transform: scaleX(-1);">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
                     </svg>
                 </div>
-                <p class="page-subtitle">Mark attendance for today's classes (9 AM - 6 PM)</p>
+                <p class="page-subtitle">Manage class schedules and attendance reports</p>
             </div>
 
-            <div class="section">
-                <h2>📅 Today's Schedule</h2>
-                <div class="professor-schedule" id="professorSchedule">
-                    <div style="text-align: center; color: var(--muted-foreground);">Loading schedule...</div>
+            <div class="view-toggle">
+                <button class="toggle-btn active" onclick="switchView('schedule')">Today's Schedule</button>
+                <button class="toggle-btn" onclick="switchView('reports')">Reports & History</button>
+            </div>
+
+            <div id="view-schedule">
+                <div class="section">
+                    <h2>📅 Today's Schedule</h2>
+                    <div class="professor-schedule" id="professorSchedule">
+                        <div style="text-align: center; color: var(--muted-foreground);">Loading schedule...</div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="view-reports" style="display: none;">
+                <div class="section">
+                    <h2>📊 Class Reports & History</h2>
+                    <div class="reports-toolbar">
+                        <select id="reportClassSelect" class="select-input" onchange="loadReportTable()">
+                            <option value="">Select a Class...</option>
+                        </select>
+                    </div>
+
+                    <div class="report-table-container">
+                        <table class="report-table">
+                            <thead>
+                                <tr>
+                                    <th>Reg No</th>
+                                    <th>Student Name</th>
+                                    <th>Attended</th>
+                                    <th>Total</th>
+                                    <th>%</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="reportTableBody">
+                                <tr><td colspan="6" style="text-align:center;">Select a class to view data</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
                 </div>
             </div>
         </div>
@@ -971,24 +818,17 @@
                     </div>
                     <div class="attendance-controls">
                         <button class="control-btn btn-present" onclick="markAllPresent()">
-                            <svg width="16" height="16" fill="currentColor" viewBox="0 0 24 24">
-                                <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                            </svg>
+                            <svg width="16" height="16" fill="currentColor" viewBox="0 0 24 24"><path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
                             Mark All Present
                         </button>
                         <button class="control-btn btn-absent" onclick="markAllAbsent()">
-                            <svg width="16" height="16" fill="currentColor" viewBox="0 0 24 24">
-                                <path d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                            </svg>
+                            <svg width="16" height="16" fill="currentColor" viewBox="0 0 24 24"><path d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
                             Mark All Absent
                         </button>
-                        <button class="control-btn btn-save" onclick="saveAttendance()">
-                            💾 Save Attendance
-                        </button>
+                        <button class="control-btn btn-save" onclick="saveAttendance()">💾 Save Attendance</button>
                     </div>
                 </div>
-                <div class="students-list" id="studentsList">
-                    </div>
+                <div class="students-list" id="studentsList"></div>
                 <div class="summary-stats">
                     <div class="stat-box">
                         <div class="stat-label">Present</div>
@@ -1006,61 +846,74 @@
             </div>
         </div>
     </div>
+
+    <div class="attendance-modal" id="historyModal">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3 class="modal-title" id="historyModalTitle">Student History</h3>
+                <button class="close-modal" onclick="closeHistoryModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="history-list" id="historyListContent">
+                    </div>
+            </div>
+        </div>
+    </div>
     
     <script src="auth.js"></script>
-
     <script>
-        // ── Data Management ──
+        // ── Global State ──
         let professorClasses = [];
         let currentClassData = null;
-        let attendanceData = {}; // Stores status by classId: { classId: { studentId: 'present'/'absent' } }
+        let attendanceData = {}; // { classId: { studentId: 'present'/'absent' } }
+        let currentReportClass = null; // Stores currently selected class for reports
 
-        // ── Init & Auth ──
+        // ── Init & Event Listeners ──
         document.addEventListener('DOMContentLoaded', async function () {
-            // Check auth (logic from auth.js handles the display of body)
-            
-            // UI Helpers
+            // Sidebar & UI
             document.getElementById('menuButton').addEventListener('click', toggleSidebar);
             document.getElementById('sidebarOverlay').addEventListener('click', closeSidebar);
+            
+            // Attendance Modal
             document.getElementById('closeAttendanceModal').addEventListener('click', closeAttendanceModal);
-
             document.getElementById('attendanceModal').addEventListener('click', function (e) {
                 if (e.target === this) closeAttendanceModal();
             });
 
+            // History Modal (Close on click outside)
+            const historyModal = document.getElementById('historyModal');
+            if (historyModal) {
+                historyModal.addEventListener('click', function(e) {
+                    if (e.target === this) closeHistoryModal();
+                });
+            }
+
             createEmbers();
             
-            // Load Data
-            await fetchDashboard();
+            // Load Initial Data
+            await fetchDashboard();     // Load Today's Schedule
+            await fetchReportClasses(); // Load Dropdown for Reports
         });
 
-        // ── API Functions ──
+        // ─── API: Dashboard & Schedule ───
 
         async function fetchDashboard() {
-            // Using authFetch from auth.js
             const data = await authFetch('/professor/dashboard');
-            
-            if (!data) return; // Error handled by authFetch
+            if (!data) return;
 
             // Update Name
             document.getElementById('nav-professor-name').textContent = data.professor_name;
             
-            // 1. Get Current Date Details
-            const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+            // Date Header
             const today = new Date();
-            const currentDayName = days[today.getDay()];
-            const displayDate = today.toLocaleDateString('en-GB', { 
-                weekday: 'long', 
-                year: 'numeric', 
-                month: 'long', 
-                day: 'numeric' 
-            });
+            const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+            const displayDate = today.toLocaleDateString('en-GB', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
 
-            // 2. Update Header
-            const headerElement = document.querySelector('.section h2');
+            const headerElement = document.querySelector('#view-schedule .section h2');
             if(headerElement) headerElement.textContent = `📅 ${displayDate}`;
 
-            // 3. Filter for Today
+            // Filter for Today
+            const currentDayName = days[today.getDay()];
             professorClasses = data.classes
                 .filter(cls => cls.day_of_week === currentDayName)
                 .map(cls => ({
@@ -1068,8 +921,8 @@
                     time: `${cls.start_time} - ${cls.end_time}`,
                     subject: cls.subject,
                     room: cls.room_number || "TBD",
-                    section: `${cls.year}-${cls.section}`, // Metadata for display
-                    students: [] // Will be fetched on demand
+                    section: `${cls.year}-${cls.section}`,
+                    students: []
                 }));
 
             renderProfessorSchedule();
@@ -1078,7 +931,6 @@
         async function fetchRoster(classId) {
             const data = await authFetch(`/professor/roster/${classId}`);
             if (data && data.students) {
-                // Return mapped students
                 return data.students.map(s => ({
                     id: s.reg_no,
                     name: s.name,
@@ -1094,10 +946,8 @@
             const classId = currentClassData.id;
             const currentRecords = attendanceData[classId] || {};
 
-            // Prepare Payload
             const records = Object.entries(currentRecords).map(([reg_no, status]) => ({
                 student_reg_no: reg_no,
-                // Capitalize for Backend Enum ('Present', 'Absent')
                 status: status.charAt(0).toUpperCase() + status.slice(1) 
             }));
 
@@ -1108,7 +958,7 @@
 
             const payload = {
                 timetable_id: classId,
-                date: new Date().toISOString().split('T')[0], // YYYY-MM-DD
+                date: new Date().toISOString().split('T')[0],
                 records: records
             };
 
@@ -1131,22 +981,163 @@
                 }, 1500);
             } else {
                 saveBtn.innerHTML = '❌ Error';
-                alert("Failed to save attendance.");
-                setTimeout(() => {
-                    saveBtn.innerHTML = originalText;
-                }, 2000);
+                setTimeout(() => { saveBtn.innerHTML = originalText; }, 2000);
             }
         }
 
-        // ── UI Functions ──
+        // ─── API: Reports & History (NEW) ───
+
+        async function fetchReportClasses() {
+            try {
+                const data = await authFetch('/professor/reports/classes');
+                const select = document.getElementById('reportClassSelect');
+                if(select && data && data.length > 0) {
+                    select.innerHTML = '<option value="">Select a Class...</option>' + 
+                        data.map(c => `
+                            <option value='${JSON.stringify(c)}'>
+                                ${c.subject} - Year ${c.year} (${c.section})
+                            </option>
+                        `).join('');
+                }
+            } catch (e) { console.error("Error fetching report classes", e); }
+        }
+
+        async function loadReportTable() {
+            const select = document.getElementById('reportClassSelect');
+            if (!select || !select.value) return;
+
+            const cls = JSON.parse(select.value);
+            currentReportClass = cls; 
+
+            const tbody = document.getElementById('reportTableBody');
+            tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;">Loading...</td></tr>';
+
+            try {
+                const url = `/professor/reports/summary?subject=${encodeURIComponent(cls.subject)}&section=${cls.section}&year=${cls.year}`;
+                const data = await authFetch(url);
+
+                if (!data || data.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;">No records found.</td></tr>';
+                    return;
+                }
+
+                tbody.innerHTML = data.map(row => `
+                    <tr class="clickable-row" onclick="viewStudentHistory('${row.reg_no}', '${row.name}')">
+                        <td style="font-family:'Courier New'">${row.reg_no}</td>
+                        <td>${row.name}</td>
+                        <td><span style="color:var(--low); font-weight:bold;">${row.present}</span></td>
+                        <td>${row.total}</td>
+                        <td>
+                            <span style="padding:4px 8px; border-radius:4px; background: ${getColorForPct(row.percentage)}; color:white; font-size:0.9em;">
+                                ${row.percentage}%
+                            </span>
+                        </td>
+                        <td>${row.percentage < 75 ? '⚠️ Low' : '✅ Good'}</td>
+                    </tr>
+                `).join('');
+            } catch (e) {
+                tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; color:red;">Error loading data.</td></tr>';
+            }
+        }
+
+        async function downloadCSV() {
+            if (!currentReportClass) {
+                alert("Please select a class first.");
+                return;
+            }
+
+            const token = localStorage.getItem('token'); 
+            const url = `/api/professor/reports/export?subject=${encodeURIComponent(currentReportClass.subject)}&section=${currentReportClass.section}&year=${currentReportClass.year}`;
+
+            try {
+                const response = await fetch(url, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                
+                if (response.ok) {
+                    const blob = await response.blob();
+                    const downloadUrl = window.URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = downloadUrl;
+                    a.download = `Attendance_${currentReportClass.subject}_${currentReportClass.section}.csv`;
+                    document.body.appendChild(a);
+                    a.click();
+                    a.remove();
+                } else {
+                    alert("Download failed.");
+                }
+            } catch (e) {
+                console.error(e);
+                alert("Error downloading file.");
+            }
+        }
+
+        async function viewStudentHistory(regNo, name) {
+            if (!currentReportClass) return;
+            
+            const modal = document.getElementById('historyModal');
+            const title = document.getElementById('historyModalTitle');
+            const list = document.getElementById('historyListContent');
+            
+            title.textContent = `${name} - Attendance History`;
+            list.innerHTML = '<div style="padding:20px; text-align:center;">Loading history...</div>';
+            
+            modal.classList.add('active');
+
+            try {
+                const url = `/professor/reports/student-history?subject=${encodeURIComponent(currentReportClass.subject)}&section=${currentReportClass.section}&year=${currentReportClass.year}&reg_no=${regNo}`;
+                const history = await authFetch(url);
+
+                if (!history || history.length === 0) {
+                    list.innerHTML = '<div style="padding:20px; text-align:center;">No history records found.</div>';
+                    return;
+                }
+
+                list.innerHTML = history.map(h => `
+                    <div class="history-item">
+                        <div>
+                            <div style="font-weight:600;">${h.date}</div>
+                            <div style="font-size:0.85em; color:var(--muted-foreground);">${h.day_of_week} (${h.start_time})</div>
+                        </div>
+                        <div style="font-weight:600; color: ${h.status === 'Present' ? 'var(--low)' : 'var(--high)'};">
+                            ${h.status}
+                        </div>
+                    </div>
+                `).join('');
+
+            } catch (e) {
+                list.innerHTML = '<div style="color:red; text-align:center;">Failed to load history.</div>';
+            }
+        }
+
+        // ─── UI Helpers ───
+
+        function switchView(viewName) {
+            document.querySelectorAll('.toggle-btn').forEach(b => b.classList.remove('active'));
+            
+            const scheduleView = document.getElementById('view-schedule');
+            const reportsView = document.getElementById('view-reports');
+            
+            if (scheduleView) scheduleView.style.display = 'none';
+            if (reportsView) reportsView.style.display = 'none';
+
+            if (viewName === 'schedule') {
+                document.querySelector('.toggle-btn:nth-child(1)').classList.add('active');
+                if(scheduleView) scheduleView.style.display = 'block';
+            } else {
+                document.querySelector('.toggle-btn:nth-child(2)').classList.add('active');
+                if(reportsView) reportsView.style.display = 'block';
+            }
+        }
+
+        function getColorForPct(pct) {
+            if (pct >= 75) return 'var(--low)'; // Green
+            if (pct >= 60) return '#f39c12'; // Orange
+            return 'var(--high)'; // Red
+        }
 
         function getInitials(name) {
-            return name
-                .split(' ')
-                .map(n => n[0])
-                .slice(0, 2)
-                .join('')
-                .toUpperCase();
+            return name.split(' ').map(n => n[0]).slice(0, 2).join('').toUpperCase();
         }
 
         function toggleSidebar() {
@@ -1157,15 +1148,36 @@
         }
 
         function closeSidebar() {
-            const sidebar = document.getElementById('sidebar');
-            const overlay = document.getElementById('sidebarOverlay');
-            sidebar.classList.remove('open');
-            overlay.classList.remove('active');
+            document.getElementById('sidebar').classList.remove('open');
+            document.getElementById('sidebarOverlay').classList.remove('active');
         }
+
+        function closeHistoryModal() {
+            document.getElementById('historyModal').classList.remove('active');
+        }
+
+        function createEmbers() {
+            const container = document.getElementById('floatingEmbers');
+            for (let i = 0; i < 12; i++) {
+                const ember = document.createElement('div');
+                ember.className = 'ember';
+                const size = Math.random() * 6 + 3;
+                ember.style.left = Math.random() * 100 + 'vw';
+                ember.style.width = ember.style.height = size + 'px';
+                ember.style.background = `radial-gradient(circle, hsla(35,100%,60%,0.8), hsla(30,100%,50%,0.4))`;
+                ember.style.boxShadow = `0 0 ${size * 2}px hsla(35,100%,60%,0.3)`;
+                ember.style.animationDuration = (Math.random() * 20 + 25) + 's';
+                ember.style.animationDelay = (Math.random() * -20) + 's';
+                container.appendChild(ember);
+            }
+        }
+
+        // ─── Rendering Schedule ───
 
         function renderProfessorSchedule() {
             const container = document.getElementById('professorSchedule');
-            
+            if (!container) return;
+
             if (professorClasses.length === 0) {
                 container.innerHTML = '<div style="text-align:center; padding:20px;">No classes scheduled for today.</div>';
                 return;
@@ -1183,7 +1195,6 @@
                         </div>
                     </div>
                     <div class="schedule-right">
-                        <div class="student-count">View Class</div>
                         <button class="mark-attendance-btn">Mark Attendance</button>
                     </div>
                 </div>
@@ -1191,35 +1202,27 @@
         }
 
         async function openAttendanceModal(classId) {
-            // Find class metadata
             currentClassData = professorClasses.find(cls => cls.id === classId);
             if (!currentClassData) return;
 
-            // Fetch students if not already loaded for this session
             if (currentClassData.students.length === 0) {
-                const modalBody = document.querySelector('.modal-body');
+                const modalBody = document.querySelector('#attendanceModal .modal-body');
                 const originalOpacity = modalBody.style.opacity;
-                modalBody.style.opacity = '0.5'; // visual cue
-                
+                modalBody.style.opacity = '0.5';
                 try {
                     currentClassData.students = await fetchRoster(classId);
-                } catch (e) {
-                    console.error("Failed to fetch roster", e);
-                }
+                } catch (e) { console.error(e); }
                 modalBody.style.opacity = originalOpacity || '1';
             }
 
-            // Initialize attendance tracking
             attendanceData[classId] = attendanceData[classId] || {};
             
-            // Set default 'unknown' status if not set
             currentClassData.students.forEach(student => {
                 if (!(student.id in attendanceData[classId])) {
                     attendanceData[classId][student.id] = student.status || 'unknown';
                 }
             });
 
-            // Update UI
             document.getElementById('modalClassTitle').textContent = `${currentClassData.subject} - Attendance`;
             document.getElementById('modalClassTime').textContent = currentClassData.time;
             document.getElementById('modalClassRoom').textContent = `${currentClassData.room} (${currentClassData.section})`;
@@ -1268,64 +1271,32 @@
 
         function updateStudentStatus(studentId, status) {
             if (!currentClassData) return;
-
-            if (!attendanceData[currentClassData.id]) {
-                attendanceData[currentClassData.id] = {};
-            }
+            if (!attendanceData[currentClassData.id]) attendanceData[currentClassData.id] = {};
             attendanceData[currentClassData.id][studentId] = status;
-
-            // Optimistic update: re-render specific button styles could be faster, 
-            // but re-rendering list is safer for consistency
-            renderStudentsList();
+            renderStudentsList(); 
             updateSummaryStats();
         }
 
         function markAllPresent() {
             if (!currentClassData) return;
-            currentClassData.students.forEach(student => {
-                updateStudentStatus(student.id, 'present');
-            });
+            currentClassData.students.forEach(student => updateStudentStatus(student.id, 'present'));
         }
 
         function markAllAbsent() {
             if (!currentClassData) return;
-            currentClassData.students.forEach(student => {
-                updateStudentStatus(student.id, 'absent');
-            });
+            currentClassData.students.forEach(student => updateStudentStatus(student.id, 'absent'));
         }
 
         function updateSummaryStats() {
             if (!currentClassData) return;
-
             const classData = attendanceData[currentClassData.id] || {};
             const present = Object.values(classData).filter(s => s === 'present').length;
             const absent = Object.values(classData).filter(s => s === 'absent').length;
             const total = currentClassData.students.length;
-
             document.getElementById('presentCount').textContent = present;
             document.getElementById('absentCount').textContent = absent;
             document.getElementById('totalCount').textContent = total;
         }
-
-        function createEmbers() {
-            const container = document.getElementById('floatingEmbers');
-            for (let i = 0; i < 12; i++) {
-                const ember = document.createElement('div');
-                ember.className = 'ember';
-                const size = Math.random() * 6 + 3;
-                ember.style.left = Math.random() * 100 + 'vw';
-                ember.style.width = ember.style.height = size + 'px';
-                ember.style.background = `radial-gradient(circle, hsla(35,100%,60%,0.8), hsla(30,100%,50%,0.4))`;
-                ember.style.boxShadow = `0 0 ${size * 2}px hsla(35,100%,60%,0.3)`;
-                ember.style.animationDuration = (Math.random() * 20 + 25) + 's';
-                ember.style.animationDelay = (Math.random() * -20) + 's';
-                container.appendChild(ember);
-            }
-        }
     </script>
 </body>
-
-
 </html>
-
-

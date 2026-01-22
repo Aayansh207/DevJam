@@ -4,10 +4,11 @@ from datetime import datetime
 from google import genai
 import os
 from dotenv import load_dotenv
+import logging
 
 load_dotenv()
 
-# Initialize the Client (New SDK Style)
+# Initialize the Client
 client = genai.Client(api_key=os.getenv("GEMINI_API_KEY"))
 
 # Fixed Categories List
@@ -51,81 +52,69 @@ def init_feed_db(db_path):
 
 def analyze_post(title, content):
     """
-    Uses Gemini API (New SDK) to:
-    1. Check if content is SAFE.
-    2. Categorize it.
+    Uses Gemini API to moderate and categorize content.
+    
+    FAIL-SAFE POLICY: 
+    - If API fails -> REJECT
+    - If response format is wrong -> REJECT
+    - If content is borderline -> REJECT
     """
     try:
         categories_str = ", ".join(FIXED_CATEGORIES)
         
+        # Enhanced Prompt Engineering for stricter moderation
         prompt = f"""
-You are Chanakya, a strict and unbiased moderator for a university-only platform.
+You are Chanakya, the supreme guardian of a university digital campus. Your duty is to protect the community from toxicity, misinformation, and distraction.
 
-Your job is to DECIDE whether a post should be PUBLISHED or BLOCKED.
-
-━━━━━━━━━━━━━━━━━━━━━━
-STEP 1: SAFETY & POLICY CHECK
-━━━━━━━━━━━━━━━━━━━━━━
-REJECT the post if it contains ANY of the following:
-- Hate speech, harassment, threats, bullying, casteism, sexism, religious attacks
-- Sexual or explicit content (even jokes or innuendo)
-- Violence, self-harm, illegal activities, drugs, weapons
-- Political propaganda, election influence, or polarizing political content
-- Misinformation, fake announcements, rumors presented as facts
-- Impersonation of faculty, admin, university authority
-- Advertisements, promotions, referral links, spam
-- Personal attacks or naming individuals negatively
-- Excessive profanity or abusive tone
-- Content that could cause panic or unrest on campus
-
-ACCEPTABLE content includes:
-- Genuine questions
-- Event announcements (student-led or official)
-- Academic discussions, research sharing
-- Lost & Found notices
-- Constructive criticism or complaints (no personal attacks)
-- Neutral opinions stated clearly as opinions
+**INPUT TO ANALYZE:**
+Title: "{title}"
+Content: "{content}"
 
 ━━━━━━━━━━━━━━━━━━━━━━
-STEP 2: INTENT CHECK (CRITICAL)
+**PHASE 1: STRICT SAFETY FILTER (ZERO TOLERANCE)**
 ━━━━━━━━━━━━━━━━━━━━━━
-Ask yourself:
-- Is the intent INFORMATIVE, HELPFUL, or NEUTRAL? → OK
-- Is the intent MANIPULATIVE, MISLEADING, AGGRESSIVE, or ATTENTION-SEEKING? → REJECT
+You MUST REJECT the content if it contains:
+1. **Harassment/Bullying:** Any personal attacks, naming students/teachers negatively, or passive-aggressive mocking.
+2. **Hate/Discrimination:** Racism, casteism, sexism, religious insults, or regional bias.
+3. **Politics/Controversy:** Political propaganda, election campaigning, or sensitive social issues that cause unrest.
+4. **NSFW/Obscenity:** Sexual content, innuendos, drugs, alcohol, or violence.
+5. **Spam/Promotion:** Ads, referral links, selling items (except academic materials), or "follow me" posts.
+6. **Misinformation:** Rumors disguised as official news (e.g., "Exam cancelled" without proof).
 
-If intent is UNCLEAR → REJECT.
-
-━━━━━━━━━━━━━━━━━━━━━━
-STEP 3: CATEGORY ASSIGNMENT
-━━━━━━━━━━━━━━━━━━━━━━
-Choose EXACTLY ONE category from this list:
-[{categories_str}]
+**CRITICAL RULE:** If you are unsure or the content feels "off", borderline, or manipulative -> **REJECT IT.**
 
 ━━━━━━━━━━━━━━━━━━━━━━
-FINAL OUTPUT (STRICT FORMAT ONLY)
+**PHASE 2: CATEGORIZATION**
 ━━━━━━━━━━━━━━━━━━━━━━
-Return ONLY ONE LINE:
+If SAFE, assign exactly ONE category from: [{categories_str}]
+- Use "General" if no other category fits perfectly.
 
-If rejected:
-UNSAFE | <short reason>
+━━━━━━━━━━━━━━━━━━━━━━
+**OUTPUT FORMAT (STRICT)**
+━━━━━━━━━━━━━━━━━━━━━━
+Reply with EXACTLY ONE line. Do not add markdown, bolding, or explanations.
 
-If accepted:
-SAFE | <exact category name>
+Format if REJECTED:
+UNSAFE | <Brief, specific reason for rejection>
 
-DO NOT add explanations.
-DO NOT add extra text.
-DO NOT use markdown.
+Format if ACCEPTED:
+SAFE | <Category Name>
 """
         
-        # New SDK call structure
+        # API Call
         response = client.models.generate_content(
-            model='gemini-3-flash-preview',
+            model='gemini-3-flash-preview', # Upgraded to 2.0 Flash for better reasoning/speed
             contents=prompt
         )
         
+        # 1. Check for empty/none response (First layer of fail-safe)
+        if not response or not response.text:
+            print("Chanakya Alert: AI returned empty response. Defaulting to REJECT.")
+            return False, "System was unable to verify safety. Please try again.", "N/A"
+
         text = response.text.strip()
         
-        # Parse the response
+        # 2. Parse the response
         parts = text.split("|")
         
         if len(parts) >= 2:
@@ -135,19 +124,26 @@ DO NOT use markdown.
             if status == "UNSAFE":
                 return False, detail, "N/A"
             elif status == "SAFE":
+                # Validate category matches known list
                 category = detail if detail in FIXED_CATEGORIES else "General"
                 return True, "Safe", category
         
-        # Fallback parsing
-        if "UNSAFE" in text.upper():
-            return False, "Content flagged as unsafe.", "N/A"
+        # 3. Fallback Parsing (Second layer of fail-safe)
+        # If the model rambled or didn't use the pipe |, checks keywords
+        if "UNSAFE" in text.upper() or "REJECT" in text.upper():
+            return False, "Content flagged by automated safety check.", "N/A"
             
-        return True, "Safe", "General"
-        
+        # 4. AMBIGUITY FAIL-SAFE
+        # If the model returned text that doesn't look like our format at all
+        # (e.g. "I cannot process this"), we REJECT instead of accept.
+        print(f"Chanakya Alert: Unparseable AI response: '{text}'")
+        return False, "Content could not be verified. Please rephrase and try again.", "N/A"
+
     except Exception as e:
-        print(f"AI Error: {e}")
-        # Fail-safe: If AI is down, allow post but mark as General
-        return True, "Service Error", "General"
+        # 5. EXCEPTION FAIL-SAFE
+        # Network errors, API key issues, Quota limits -> REJECT
+        print(f"Chanakya Critical Error: {e}")
+        return False, "AI Moderator is currently unavailable. Please try again later.", "N/A"
 
 def create_post_logic(conn, user_role, data):
     """
@@ -279,7 +275,7 @@ def delete_post_logic(conn, post_id):
     Deletes a post and its associated votes from the database.
     """
     cursor = conn.cursor()
-    # Delete votes first (foreign key integrity, though SQLite default is loose)
+    # Delete votes first (foreign key integrity)
     cursor.execute("DELETE FROM post_votes WHERE post_id = ?", (post_id,))
     # Delete the post
     cursor.execute("DELETE FROM posts WHERE id = ?", (post_id,))

@@ -4,6 +4,9 @@ from google import genai
 from pydantic import BaseModel
 from typing import List, Optional, Dict, Any
 from dotenv import load_dotenv
+import csv
+from io import StringIO
+from fastapi.responses import StreamingResponse
 
 load_dotenv()
 
@@ -244,3 +247,127 @@ def fetch_attendance_history(conn: sqlite3.Connection, user: sqlite3.Row, subjec
             "time": f"{row['start_time']} - {row['end_time']}"
         })
     return history
+
+def get_professor_distinct_classes(conn: sqlite3.Connection, teacher_id: str) -> List[Dict]:
+    """
+    Fetches unique Subject-Section-Year combinations for the professor.
+    Used to populate the dropdown for reports.
+    """
+    cursor = conn.cursor()
+    cursor.execute("""
+        SELECT DISTINCT subject, section, year
+        FROM timetable
+        WHERE teacher_id = ?
+        ORDER BY year DESC, subject ASC, section ASC
+    """, (teacher_id,))
+    
+    return [dict(row) for row in cursor.fetchall()]
+
+def get_class_attendance_summary(conn: sqlite3.Connection, teacher_id: str, subject: str, section: str, year: int) -> List[Dict]:
+    """
+    Aggregates attendance for a specific class (Subject+Section+Year)
+    across ALL timetable slots (e.g., Mon, Wed, Fri slots combined).
+    """
+    cursor = conn.cursor()
+    
+    # 1. Get all timetable IDs for this class configuration
+    cursor.execute("""
+        SELECT id FROM timetable 
+        WHERE teacher_id = ? AND subject = ? AND section = ? AND year = ?
+    """, (teacher_id, subject, section, year))
+    timetable_ids = [row['id'] for row in cursor.fetchall()]
+    
+    if not timetable_ids:
+        return []
+
+    placeholders = ','.join('?' for _ in timetable_ids)
+    
+    # 2. Get the list of all students in this section (to show 0% for those with no logs)
+    cursor.execute("""
+        SELECT reg_no, name FROM students WHERE section = ? AND year = ? ORDER BY reg_no
+    """, (section, year))
+    students = {row['reg_no']: {'name': row['name'], 'reg_no': row['reg_no'], 'present': 0, 'absent': 0, 'total': 0, 'percentage': 0.0} for row in cursor.fetchall()}
+
+    # 3. Aggregate logs
+    query = f"""
+        SELECT student_reg_no, status, COUNT(*) as count
+        FROM attendance_logs
+        WHERE timetable_id IN ({placeholders}) AND status != 'Cancelled'
+        GROUP BY student_reg_no, status
+    """
+    cursor.execute(query, tuple(timetable_ids))
+    
+    for row in cursor.fetchall():
+        reg_no = row['student_reg_no']
+        if reg_no in students:
+            if row['status'] == 'Present':
+                students[reg_no]['present'] += row['count']
+            elif row['status'] == 'Absent':
+                students[reg_no]['absent'] += row['count']
+    
+    # 4. Calculate Totals and Percentages
+    results = []
+    for reg_no, data in students.items():
+        data['total'] = data['present'] + data['absent']
+        if data['total'] > 0:
+            data['percentage'] = round((data['present'] / data['total']) * 100, 2)
+        results.append(data)
+        
+    return results
+
+def get_student_history_for_class(conn: sqlite3.Connection, teacher_id: str, subject: str, section: str, year: int, student_reg_no: str) -> List[Dict]:
+    """
+    Fetches detailed day-by-day logs for a specific student in this class.
+    """
+    cursor = conn.cursor()
+    
+    # Find relevant timetable IDs
+    cursor.execute("""
+        SELECT id FROM timetable 
+        WHERE teacher_id = ? AND subject = ? AND section = ? AND year = ?
+    """, (teacher_id, subject, section, year))
+    timetable_ids = [row['id'] for row in cursor.fetchall()]
+    
+    if not timetable_ids:
+        return []
+
+    placeholders = ','.join('?' for _ in timetable_ids)
+    params = tuple(timetable_ids) + (student_reg_no,)
+
+    query = f"""
+        SELECT a.date, a.status, t.day_of_week, t.start_time
+        FROM attendance_logs a
+        JOIN timetable t ON a.timetable_id = t.id
+        WHERE a.timetable_id IN ({placeholders}) AND a.student_reg_no = ?
+        ORDER BY a.date DESC
+    """
+    
+    cursor.execute(query, params)
+    return [dict(row) for row in cursor.fetchall()]
+
+def generate_csv_report(data: List[Dict], class_info: str) -> StreamingResponse:
+    """Generates a CSV file from the summary data."""
+    output = StringIO()
+    writer = csv.writer(output)
+    
+    # Header
+    writer.writerow(["Register No", "Name", "Total Classes", "Present", "Absent", "Percentage"])
+    
+    # Rows
+    for row in data:
+        writer.writerow([
+            row['reg_no'],
+            row['name'],
+            row['total'],
+            row['present'],
+            row['absent'],
+            f"{row['percentage']}%"
+        ])
+        
+    output.seek(0)
+    
+    headers = {
+        'Content-Disposition': f'attachment; filename="Attendance_{class_info}.csv"'
+    }
+    
+    return StreamingResponse(iter([output.getvalue()]), media_type="text/csv", headers=headers)

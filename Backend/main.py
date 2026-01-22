@@ -1179,3 +1179,49 @@ def get_current_user_profile(current_user: Dict = Depends(get_current_user)):
         "email": current_user["email"],
         "role": current_user["role"]
     }
+
+@app.get("/api/professor/reports/classes", tags=["Professor Dashboard"])
+def get_report_classes(
+    current_user: Dict = Depends(get_current_user),
+    conn: sqlite3.Connection = Depends(get_db_connection)
+):
+    if current_user["role"] != "professor":
+        raise HTTPException(status_code=403, detail="Unauthorized")
+    return attendance.get_professor_distinct_classes(conn, current_user["id"])
+
+# 2. Endpoint to get the Table Data
+@app.get("/api/professor/reports/summary", tags=["Professor Dashboard"])
+def get_report_summary(
+    subject: str, section: str, year: int,
+    current_user: Dict = Depends(get_current_user),
+    conn: sqlite3.Connection = Depends(get_db_connection)
+):
+    if current_user["role"] != "professor":
+        raise HTTPException(status_code=403, detail="Unauthorized")
+    return attendance.get_class_attendance_summary(conn, current_user["id"], subject, section, year)
+
+# 3. Endpoint for CSV Export
+@app.get("/api/professor/reports/export", tags=["Professor Dashboard"])
+def export_attendance_csv(
+    subject: str, section: str, year: int,
+    current_user: Dict = Depends(get_current_user),
+    conn: sqlite3.Connection = Depends(get_db_connection)
+):
+    if current_user["role"] != "professor":
+        raise HTTPException(status_code=403, detail="Unauthorized")
+    
+    data = attendance.get_class_attendance_summary(conn, current_user["id"], subject, section, year)
+    class_info = f"{subject}_{year}_{section}"
+    return attendance.generate_csv_report(data, class_info)
+
+# 4. Endpoint for Student History Modal
+@app.get("/api/professor/reports/student-history", tags=["Professor Dashboard"])
+def get_student_history_report(
+    subject: str, section: str, year: int, reg_no: str,
+    current_user: Dict = Depends(get_current_user),
+    conn: sqlite3.Connection = Depends(get_db_connection)
+):
+    if current_user["role"] != "professor":
+        raise HTTPException(status_code=403, detail="Unauthorized")
+    
+    return attendance.get_student_history_for_class(conn, current_user["id"], subject, section, year, reg_no)
