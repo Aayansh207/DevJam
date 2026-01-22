@@ -273,3 +273,15 @@ def vote_post_logic(conn, user_id, post_id, vote_type):
     cursor.execute("SELECT upvotes, downvotes FROM posts WHERE id = ?", (post_id,))
     row = cursor.fetchone()
     return (row[0] or 0) - (row[1] or 0)
+
+def delete_post_logic(conn, post_id):
+    """
+    Deletes a post and its associated votes from the database.
+    """
+    cursor = conn.cursor()
+    # Delete votes first (foreign key integrity, though SQLite default is loose)
+    cursor.execute("DELETE FROM post_votes WHERE post_id = ?", (post_id,))
+    # Delete the post
+    cursor.execute("DELETE FROM posts WHERE id = ?", (post_id,))
+    conn.commit()
+    return True

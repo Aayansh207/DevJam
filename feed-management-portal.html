@@ -41,6 +41,8 @@
             color: var(--foreground);
             min-height: 100vh;
             overflow-x: hidden;
+            /* Hidden initially to prevent flash of unstyled content before auth check */
+            display: none;
         }
 
         .font-royal {
@@ -375,9 +377,24 @@
             transform: translateY(-1px);
         }
 
+        .post-btn:disabled {
+            background: var(--muted);
+            cursor: not-allowed;
+            transform: none;
+        }
+
         #postStatus {
             font-size: 0.9rem;
             font-weight: 500;
+            margin-right: 12px;
+        }
+
+        .status-error {
+            color: var(--danger);
+        }
+
+        .status-success {
+            color: #2e7d32;
         }
 
         /* Feed Item */
@@ -474,6 +491,7 @@
             white-space: nowrap;
         }
 
+        /* Dynamic Tag Colors */
         .tag-announcement {
             background: rgba(198, 40, 40, 0.12);
             color: #c62828;
@@ -510,6 +528,12 @@
             border-color: rgba(96, 125, 139, 0.35);
         }
 
+        .tag-opinion {
+            background: rgba(103, 58, 183, 0.12);
+            color: #673ab7;
+            border-color: rgba(103, 58, 183, 0.35);
+        }
+
         .tag-student {
             background: rgba(30, 58, 138, 0.12);
             color: #1e3a8a;
@@ -535,35 +559,6 @@
             margin-bottom: 16px;
             font-size: 0.97rem;
             white-space: pre-wrap;
-        }
-
-        .delete-post-btn {
-            position: absolute;
-            top: 12px;
-            right: 12px;
-            background: rgba(200, 40, 40, 0.9);
-            color: white;
-            border: none;
-            width: 32px;
-            height: 32px;
-            border-radius: 50%;
-            font-size: 1rem;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            opacity: 0.85;
-            transition: all 0.2s;
-        }
-
-        .delete-post-btn:hover {
-            background: var(--danger);
-            opacity: 1;
-            transform: scale(1.1);
-        }
-
-        .delete-post-btn i {
-            font-size: 1.1rem;
         }
 
         /* Notification Modal */
@@ -669,6 +664,64 @@
             color: var(--primary-foreground);
             box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
         }
+
+        .delete-post-btn {
+            position: absolute;
+            top: 18px;
+            right: 18px;
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+
+            /* Glassmorphism / Subtle Default State */
+            background: rgba(255, 255, 255, 0.0);
+            border: 1px solid transparent;
+            color: var(--muted-foreground);
+
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            /* Smooth transitions */
+            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+            z-index: 10;
+            opacity: 0;
+            /* Hidden by default until card hover */
+            transform: scale(0.8);
+        }
+
+        /* Show button when hovering over the feed item */
+        .feed-item:hover .delete-post-btn {
+            opacity: 1;
+            transform: scale(1);
+            background: rgba(255, 255, 255, 0.6);
+        }
+
+        /* Hovering over the button itself */
+        .delete-post-btn:hover {
+            background-color: #ffebee !important;
+            /* Soft Red Background */
+            color: #c62828 !important;
+            /* Deep Red Icon */
+            border-color: rgba(198, 40, 40, 0.15);
+            transform: scale(1.15) rotate(5deg);
+            /* Slight Pop & Tilt */
+            box-shadow: 0 4px 12px rgba(198, 40, 40, 0.15);
+        }
+
+        .delete-post-btn i {
+            font-size: 1rem;
+        }
+
+        /* Mobile adjustment: Always show button on mobile, but subtle */
+        @media (max-width: 768px) {
+            .delete-post-btn {
+                opacity: 0.6;
+                transform: scale(1);
+                background: rgba(255, 255, 255, 0.8);
+            }
+        }
     </style>
 </head>
 
@@ -692,9 +745,11 @@
                 </div>
             </div>
             <div class="nav-right">
+                <span id="nav-user-name" style="font-weight: 600; font-size: 0.9rem; margin-right: 10px;">Welcome</span>
+
                 <button class="nav-icon-btn" id="notificationBtn" title="Notifications">
                     <i class="fas fa-bell"></i>
-                    <span class="badge" id="notificationCount">3</span>
+                    <span class="badge" id="notificationCount">1</span>
                 </button>
 
                 <button id="logoutBtn" class="logout-btn">
@@ -788,7 +843,6 @@
         </section>
     </main>
 
-    <!-- Notification Modal (Complaints) -->
     <div class="notification-modal-overlay" id="notificationModal">
         <div class="notification-modal">
             <div class="notification-header">
@@ -796,17 +850,229 @@
                 <button class="notification-close" id="closeNotification">×</button>
             </div>
             <div class="notification-body" id="complaintsList">
-                <!-- Filled by JS -->
+                <div class="complaint-item">
+                    <div class="complaint-title">System Report</div>
+                    <div class="complaint-info">
+                        <strong>Status:</strong> Active<br>
+                        <strong>Note:</strong> Moderation AI is online.
+                    </div>
+                </div>
             </div>
         </div>
     </div>
 
+    <script src="auth.js"></script>
+
     <script>
         // ----------------------------------------------------
-        // Floating Embers
+        // INITIALIZATION
+        // ----------------------------------------------------
+        document.addEventListener('DOMContentLoaded', () => {
+            fetchFeed();
+            // Store role in variable for easy access
+            window.currentUserRole = localStorage.getItem('role') || 'student';
+        });
+
+        // ----------------------------------------------------
+        // API INTEGRATION
+        // ----------------------------------------------------
+        async function fetchFeed() {
+            const feedList = document.getElementById('feedList');
+            feedList.innerHTML = `
+                <div style="text-align:center; padding: 40px; color: var(--muted-foreground);">
+                    <i class="fas fa-circle-notch fa-spin"></i> Refreshing...
+                </div>`;
+
+            try {
+                // GET /api/feed
+                const posts = await authFetch('/feed');
+
+                if (!posts || posts.length === 0) {
+                    feedList.innerHTML = `<div style="text-align:center; padding:40px;">No posts yet. Be the first!</div>`;
+                    return;
+                }
+
+                renderFeedItems(posts);
+            } catch (error) {
+                console.error("Feed Error:", error);
+                feedList.innerHTML = `<div style="text-align:center; padding:40px; color:var(--danger);">Failed to load feed.</div>`;
+            }
+        }
+
+        function renderFeedItems(posts) {
+            const feedList = document.getElementById('feedList');
+            // Check if user is admin
+            const isAdmin = localStorage.getItem('role') === 'admin';
+
+            feedList.innerHTML = posts.map(post => {
+                const upActive = post.user_vote === 'up' ? 'active' : '';
+                const downActive = post.user_vote === 'down' ? 'active' : '';
+                let tagClass = post.tag_class || 'tag-general';
+
+                // Enhanced Button HTML
+                const deleteButtonHtml = isAdmin ? `
+            <button class="delete-post-btn" onclick="deletePost(event, '${post.id}')" title="Delete Post">
+                <i class="fas fa-trash-alt"></i>
+            </button>
+        ` : '';
+
+                return `
+        <article class="feed-item" id="post-${post.id}">
+            <aside class="vote-sidebar">
+                <i class="fas fa-chevron-up vote-btn ${upActive}" 
+                   onclick="handleVote('${post.id}', 'up')" 
+                   data-id="${post.id}" data-type="up"></i>
+                
+                <span class="vote-count" id="count-${post.id}">${post.votes}</span>
+                
+                <i class="fas fa-chevron-down vote-btn ${downActive}" 
+                   onclick="handleVote('${post.id}', 'down')"
+                   data-id="${post.id}" data-type="down"></i>
+            </aside>
+
+            <div class="post-content">
+                <header class="post-meta">
+                    <span class="tag ${tagClass}">${post.category}</span>
+                    <span class="tag ${post.author.includes('Prof') ? 'tag-professor' : 'tag-student'}">
+                        ${post.author}
+                    </span>
+                    <span>• ${post.timestamp}</span>
+                </header>
+
+                <h2 class="post-title">${escapeHtml(post.title)}</h2>
+                <p class="post-body">${escapeHtml(post.content)}</p>
+
+                ${deleteButtonHtml}
+            </div>
+        </article>
+        `;
+            }).join('');
+        }
+
+        // ----------------------------------------------------
+        // ACTION: DELETE POST
+        // ----------------------------------------------------
+        async function deletePost(event, postId) {
+            // Prevent the click from affecting parent elements
+            if (event) event.stopPropagation();
+
+            if (!confirm("Are you sure you want to permanently delete this post?")) {
+                return;
+            }
+
+            try {
+                const response = await authFetch(`/feed/delete/${postId}`, {
+                    method: 'DELETE'
+                });
+
+                if (response && response.status === 'success') {
+                    const el = document.getElementById(`post-${postId}`);
+                    if (el) {
+                        // Add a smooth exit animation class or inline style
+                        el.style.transform = "translateX(50px)";
+                        el.style.opacity = "0";
+                        setTimeout(() => el.remove(), 300);
+                    }
+                } else {
+                    alert(response.message || "Failed to delete post.");
+                }
+            } catch (error) {
+                console.error("Delete failed:", error);
+            }
+        }
+
+        // ----------------------------------------------------
+        // ACTION: VOTE
+        // ----------------------------------------------------
+        async function handleVote(postId, voteType) {
+            try {
+                const result = await authFetch('/feed/vote', {
+                    method: 'POST',
+                    body: JSON.stringify({ post_id: postId, vote_type: voteType })
+                });
+
+                if (result && result.status === 'success') {
+                    document.getElementById(`count-${postId}`).innerText = result.new_count;
+
+                    const upBtn = document.querySelector(`.vote-btn[data-id="${postId}"][data-type="up"]`);
+                    const downBtn = document.querySelector(`.vote-btn[data-id="${postId}"][data-type="down"]`);
+
+                    if (voteType === 'up') {
+                        upBtn.classList.toggle('active');
+                        downBtn.classList.remove('active');
+                    } else {
+                        downBtn.classList.toggle('active');
+                        upBtn.classList.remove('active');
+                    }
+                }
+            } catch (error) {
+                console.error("Voting failed", error);
+            }
+        }
+
+        // ----------------------------------------------------
+        // ACTION: CREATE POST
+        // ----------------------------------------------------
+        const submitBtn = document.getElementById('submitPostBtn');
+        if (submitBtn) {
+            submitBtn.addEventListener('click', async () => {
+                const titleInput = document.getElementById('postTitleInput');
+                const contentInput = document.getElementById('postContentInput');
+                const statusEl = document.getElementById('postStatus');
+
+                const title = titleInput.value.trim();
+                const content = contentInput.value.trim();
+
+                if (!title || !content) {
+                    alert("Please fill both title and content");
+                    return;
+                }
+
+                submitBtn.disabled = true;
+                submitBtn.innerText = "Analyzing...";
+                statusEl.innerText = "AI Moderator is reviewing...";
+                statusEl.className = "";
+
+                try {
+                    const response = await authFetch('/feed/create', {
+                        method: 'POST',
+                        body: JSON.stringify({ title, content })
+                    });
+
+                    if (response.status === 'success') {
+                        statusEl.innerText = "Posted!";
+                        statusEl.className = "status-success";
+                        titleInput.value = '';
+                        contentInput.value = '';
+                        fetchFeed();
+                    } else {
+                        statusEl.innerText = "Blocked";
+                        statusEl.className = "status-error";
+                        alert(response.message);
+                    }
+                } catch (e) {
+                    statusEl.innerText = "Error";
+                    statusEl.className = "status-error";
+                    console.error(e);
+                } finally {
+                    submitBtn.disabled = false;
+                    submitBtn.innerText = "Post";
+                }
+            });
+        }
+
+        function escapeHtml(text) {
+            if (!text) return "";
+            const map = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' };
+            return text.replace(/[&<>"']/g, m => map[m]);
+        }
+
+        // ----------------------------------------------------
+        // UTILS (Visuals, Sidebar, Modals)
         // ----------------------------------------------------
         function createEmbers() {
             const container = document.getElementById('embers');
+            if (!container) return;
             for (let i = 0; i < 10; i++) {
                 const em = document.createElement('div');
                 em.className = 'ember';
@@ -822,213 +1088,31 @@
         }
         createEmbers();
 
-        // ----------------------------------------------------
-        // Sidebar Toggle (Mobile)
-        // ----------------------------------------------------
+        // UI Interactions
         const menuBtn = document.getElementById('menuToggle');
         const sidebar = document.getElementById('sidebar');
         const overlay = document.getElementById('sidebarOverlay');
-
         if (menuBtn) {
             menuBtn.addEventListener('click', () => {
                 sidebar.classList.toggle('open');
                 overlay.classList.toggle('active');
             });
         }
-
         if (overlay) {
             overlay.addEventListener('click', () => {
                 sidebar.classList.remove('open');
                 overlay.classList.remove('active');
             });
         }
-
-        // ----------------------------------------------------
-        // Mock Data (for demo)
-        // ----------------------------------------------------
-        const mockPosts = [
-            {
-                id: 1,
-                title: "Need help with DSA Dynamic Programming",
-                content: "Can anyone explain the difference between 0/1 knapsack and unbounded knapsack with real examples?",
-                author: "Aayush (Student)",
-                timestamp: "2 hours ago",
-                votes: 18,
-                user_vote: null,
-                category: "question",
-                tag_class: "tag-question"
-            },
-            {
-                id: 2,
-                title: "Upcoming Hackathon Announcement",
-                content: "CodeCrafters Club is organizing 'CodeRed 2025' on 15-16 Feb. Register soon!",
-                author: "Prof. Anjali Mehra",
-                timestamp: "Yesterday",
-                votes: 42,
-                user_vote: "up",
-                category: "event",
-                tag_class: "tag-event"
-            },
-            {
-                id: 3,
-                title: "Lost my ID Card in Library Block B",
-                content: "If anyone finds a blue ID card with name Aayush, please contact me. Thanks!",
-                author: "Aayush (Student)",
-                timestamp: "3 days ago",
-                votes: 7,
-                user_vote: null,
-                category: "lostfound",
-                tag_class: "tag-lostfound"
-            }
-        ];
-
-        const mockComplaints = [
-            {
-                id: 101,
-                against: "Admin User123",
-                complaint: "Posted inappropriate content in feed",
-                reportedBy: "Student456",
-                date: "2026-01-18"
-            },
-            {
-                id: 102,
-                against: "Admin ModeratorX",
-                complaint: "Unfairly deleted my valid post",
-                reportedBy: "Prof. Kumar",
-                date: "2026-01-17"
-            },
-            {
-                id: 103,
-                against: "Admin User123",
-                complaint: "Repeatedly ignoring rule violation reports",
-                reportedBy: "Student789",
-                date: "2026-01-16"
-            }
-        ];
-
-        // ----------------------------------------------------
-        // Feed Rendering
-        // ----------------------------------------------------
-        const feedList = document.getElementById('feedList');
-
-        function renderFeed() {
-            feedList.innerHTML = mockPosts.map(post => {
-                const upActive = post.user_vote === 'up' ? 'active' : '';
-                const downActive = post.user_vote === 'down' ? 'active' : '';
-
-                return `
-                <article class="feed-item" id="post-${post.id}">
-                    <aside class="vote-sidebar">
-                        <i class="fas fa-chevron-up vote-btn ${upActive}" data-id="${post.id}" data-type="up"></i>
-                        <span class="vote-count" id="count-${post.id}">${post.votes}</span>
-                        <i class="fas fa-chevron-down vote-btn ${downActive}" data-id="${post.id}" data-type="down"></i>
-                    </aside>
-
-                    <div class="post-content">
-                        <header class="post-meta">
-                            <span class="tag ${post.tag_class}">${post.category}</span>
-                            <span class="tag ${post.author.includes('Prof') ? 'tag-professor' : 'tag-student'}">
-                                ${post.author.includes('Prof') ? 'Professor' : 'Student'}
-                            </span>
-                            <span>• ${post.timestamp}</span>
-                        </header>
-
-                        <h2 class="post-title">${escapeHtml(post.title)}</h2>
-                        <p class="post-body">${escapeHtml(post.content)}</p>
-
-                        <!-- Delete button is now ALWAYS visible -->
-                        <button class="delete-post-btn" onclick="deletePost(${post.id})" title="Delete this post">
-                            <i class="fas fa-trash"></i>
-                        </button>
-                    </div>
-                </article>
-                `;
-            }).join('');
-            setupVoteButtons();
-        }
-
-        function deletePost(postId) {
-            if (confirm("Are you sure you want to delete this post?")) {
-                // In real app → send delete request to server
-                alert(`Post #${postId} deleted (demo)`);
-                // Remove from UI
-                document.getElementById(`post-${postId}`)?.remove();
-            }
-        }
-
-        function setupVoteButtons() {
-            document.querySelectorAll('.vote-btn').forEach(btn => {
-                btn.addEventListener('click', function () {
-                    const postId = this.dataset.id;
-                    const type = this.dataset.type;
-
-                    // Toggle active class (demo only)
-                    this.classList.toggle('active');
-
-                    // In real app → send vote to server
-                    console.log(`Voted ${type} on post ${postId}`);
-                });
-            });
-        }
-
-        function escapeHtml(text) {
-            const map = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' };
-            return text.replace(/[&<>"']/g, m => map[m]);
-        }
-
-        // ----------------------------------------------------
-        // Post Creation (Demo)
-        // ----------------------------------------------------
-        document.getElementById('submitPostBtn').addEventListener('click', () => {
-            const title = document.getElementById('postTitleInput').value.trim();
-            const content = document.getElementById('postContentInput').value.trim();
-
-            if (!title || !content) {
-                alert("Please fill both title and content");
-                return;
-            }
-
-            alert("Post submitted! (In real app it would go to moderation)");
-            document.getElementById('postTitleInput').value = '';
-            document.getElementById('postContentInput').value = '';
-        });
-
-        // ----------------------------------------------------
-        // Notification Modal (Complaints)
-        // ----------------------------------------------------
         const notificationBtn = document.getElementById('notificationBtn');
         const notificationModal = document.getElementById('notificationModal');
         const closeNotification = document.getElementById('closeNotification');
-        const complaintsList = document.getElementById('complaintsList');
-
-        function showComplaints() {
-            complaintsList.innerHTML = mockComplaints.map(c => `
-                <div class="complaint-item">
-                    <div class="complaint-title">Complaint against ${c.against}</div>
-                    <div class="complaint-info">
-                        <strong>Reported by:</strong> ${c.reportedBy} • ${c.date}<br>
-                        <strong>Issue:</strong> ${c.complaint}
-                    </div>
-                </div>
-            `).join('');
-
-            notificationModal.classList.add('active');
+        if (notificationBtn) {
+            notificationBtn.addEventListener('click', () => { notificationModal.classList.add('active'); });
         }
-
-        notificationBtn.addEventListener('click', showComplaints);
-
-        closeNotification.addEventListener('click', () => {
-            notificationModal.classList.remove('active');
-        });
-
-        notificationModal.addEventListener('click', (e) => {
-            if (e.target === notificationModal) {
-                notificationModal.classList.remove('active');
-            }
-        });
-
-        // Initial load
-        renderFeed();
+        if (closeNotification) {
+            closeNotification.addEventListener('click', () => { notificationModal.classList.remove('active'); });
+        }
     </script>
 </body>
 

@@ -1153,3 +1153,16 @@ def delete_timetable_slot(
         return {"status": "success", "message": "Slot deleted successfully"}
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
+
+@app.delete("/api/feed/delete/{post_id}", tags=["Feed"])
+def delete_feed_post(
+    post_id: str,
+    current_user: Dict = Depends(get_current_user),
+    conn: sqlite3.Connection = Depends(get_db_connection)
+):
+    # Strict Authorization Check
+    if current_user["role"] != "admin":
+        raise HTTPException(status_code=403, detail="Unauthorized: Admin access required.")
+    
+    feed.delete_post_logic(conn, post_id)
+    return {"status": "success", "message": "Post deleted successfully"}
