@@ -173,11 +173,14 @@
             display: none;
             position: fixed;
             inset: 0;
-            background: rgba(0, 0, 0, 0.45);
+            background: rgba(0, 0, 0, 0.5);
             backdrop-filter: blur(4px);
-            z-index: 45;
+            z-index: 40;
         }
-        .sidebar-overlay.active { display: block; }
+
+        .sidebar-overlay.active {
+            display: block;
+        }
 
         .sidebar {
             position: fixed;
@@ -186,33 +189,42 @@
             bottom: 0;
             width: 0;
             background: var(--sidebar);
-            transition: width 0.28s ease-out;
+            transition: width 0.3s ease-out;
             overflow: hidden;
             z-index: 50;
-            border-right: 1px solid rgba(184, 134, 11, 0.14);
+            border-right: 1px solid rgba(184, 134, 11, 0.15);
         }
-        .sidebar.open { width: 240px; }
+
+        .sidebar.open {
+            width: 240px;
+        }
 
         @media (min-width: 768px) {
-            .sidebar { width: 72px; }
-            .sidebar:hover { width: 240px; }
+            .sidebar {
+                width: 72px;
+            }
+
+            .sidebar:hover {
+                width: 240px;
+            }
         }
 
         .sidebar-items {
-            padding: 16px 0;
+            padding: 16px;
             display: flex;
             flex-direction: column;
-            gap: 4px;
+            gap: 8px;
         }
 
         .sidebar-item {
             display: flex;
             align-items: center;
-            gap: 14px;
-            padding: 12px 16px 12px 20px;
+            gap: 16px;
+            padding: 12px 16px;
+            border-radius: 4px;
             color: var(--sidebar-foreground);
             text-decoration: none;
-            transition: all 0.22s;
+            transition: all 0.3s;
             white-space: nowrap;
         }
 
@@ -223,7 +235,8 @@
 
         .sidebar-item.active {
             background: linear-gradient(135deg, var(--primary), hsl(0, 55%, 22%));
-            color: white;
+            color: var(--primary-foreground);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
         }
 
         .sidebar-icon {
@@ -233,11 +246,11 @@
         }
 
         .sidebar-label {
-            font-size: 0.94rem;
+            font-size: 14px;
             font-weight: 500;
             opacity: 0;
-            transform: translateX(-6px);
-            transition: all 0.28s;
+            transform: translateX(-8px);
+            transition: all 0.3s;
         }
 
         .sidebar.open .sidebar-label,
