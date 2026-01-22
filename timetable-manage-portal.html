@@ -11,6 +11,7 @@
         href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Lora:ital,wght@0,400;0,500;0,600;1,400&display=swap"
         rel="stylesheet">
     <style>
+        /* --- ORIGINAL CSS RESTORED --- */
         * {
             margin: 0;
             padding: 0;
@@ -40,6 +41,8 @@
             color: var(--foreground);
             min-height: 100vh;
             overflow-x: hidden;
+            /* Hidden initially for auth check to prevent flash */
+            display: none;
         }
 
         h1,
@@ -60,30 +63,6 @@
             z-index: 0;
             overflow: hidden;
         }
-        .nav-right {
-        margin-left: auto;
-    }
-
-    .logout-btn {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        background: transparent;
-        border: 1px solid var(--primary);
-        color: var(--primary);
-        padding: 6px 14px;
-        border-radius: 4px;
-        cursor: pointer;
-        font-family: 'Cinzel', serif;
-        font-weight: 600;
-        font-size: 13px;
-        transition: all 0.3s ease;
-    }
-
-    .logout-btn:hover {
-        background: var(--primary);
-        color: var(--primary-foreground);
-    }
 
         .ember {
             position: absolute;
@@ -112,7 +91,7 @@
             }
         }
 
-        /* Navbar & Sidebar (same as before) */
+        /* Navbar */
         .navbar {
             position: fixed;
             top: 0;
@@ -193,6 +172,49 @@
             }
         }
 
+        /* Nav Right / Logout */
+        .nav-right {
+            margin-left: auto;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .logout-btn {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: transparent;
+            border: 1px solid var(--primary);
+            color: var(--primary);
+            padding: 6px 14px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-family: 'Cinzel', serif;
+            font-weight: 600;
+            font-size: 13px;
+            transition: all 0.3s ease;
+        }
+
+        .logout-btn:hover {
+            background: var(--primary);
+            color: var(--primary-foreground);
+        }
+
+        .user-greeting {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--primary);
+            display: none;
+        }
+
+        @media (min-width: 768px) {
+            .user-greeting {
+                display: block;
+            }
+        }
+
+        /* Sidebar */
         .sidebar-overlay {
             display: none;
             position: fixed;
@@ -348,7 +370,35 @@
             font-style: italic;
         }
 
-        /* Timetable Specific Styles */
+        /* Filters & Table */
+        .filters-wrapper {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+        }
+
+        .filter-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .filter-group label {
+            font-weight: 600;
+            color: var(--primary);
+        }
+
+        .section-select {
+            padding: 8px 16px;
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            background: var(--muted);
+            color: var(--foreground);
+            font-size: 16px;
+        }
+
         .timetable-container {
             background: var(--card);
             border-radius: 8px;
@@ -361,6 +411,7 @@
             width: 100%;
             border-collapse: collapse;
             table-layout: fixed;
+            min-width: 900px;
         }
 
         .timetable th,
@@ -386,20 +437,6 @@
 
         .timetable td:hover {
             background: rgba(184, 134, 11, 0.1);
-        }
-
-        .section-selector {
-            margin-bottom: 24px;
-            text-align: center;
-        }
-
-        .section-select {
-            padding: 8px 16px;
-            border: 1px solid var(--border);
-            border-radius: 4px;
-            background: var(--muted);
-            color: var(--foreground);
-            font-size: 16px;
         }
 
         .add-slot-btn {
@@ -441,7 +478,7 @@
         .modal {
             position: relative;
             width: 100%;
-            max-width: 800px;
+            max-width: 600px;
             max-height: 90vh;
             overflow: hidden;
             background: var(--card);
@@ -496,7 +533,6 @@
 
         .modal-form {
             display: grid;
-            grid-template-columns: 1fr 1fr;
             gap: 16px;
         }
 
@@ -516,12 +552,8 @@
             color: var(--foreground);
         }
 
-        .modal-form .full-width {
-            grid-column: 1 / -1;
-        }
-
         .save-btn {
-            grid-column: 1 / -1;
+            width: 100%;
             padding: 12px;
             background: var(--primary);
             color: var(--primary-foreground);
@@ -537,9 +569,28 @@
             background: hsl(0, 65%, 25%);
         }
 
-        .icon {
-            width: 20px;
-            height: 20px;
+        .delete-btn {
+            width: 100%;
+            padding: 12px;
+            background: #8B0000;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-family: 'Cinzel', serif;
+            font-size: 16px;
+            margin-top: 8px;
+        }
+
+        .delete-btn:hover {
+            background: #600000;
+        }
+
+        /* Grid layout for start/end time in modal */
+        .time-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
         }
     </style>
 </head>
@@ -549,35 +600,35 @@
     <div class="floating-embers" id="floatingEmbers"></div>
 
     <nav class="navbar">
-    <div class="navbar-border"></div>
-    <div class="navbar-content">
-        <div class="nav-left">
-            <button class="menu-button" id="menuButton">
-                <svg class="icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                        d="M4 6h16M4 12h16M4 18h16" />
-                </svg>
-            </button>
-            <div style="display:flex; align-items:center; gap:12px;">
-                <svg class="crown-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                        d="M5 3l1.5 9h11L19 3M12 3v9m-7 9h14a2 2 0 002-2v-1a2 2 0 00-2-2H5a2 2 0 00-2 2v1a2 2 0 002 2z" />
-                </svg>
-                <h1 class="nav-title">Campus Chanakya</h1>
+        <div class="navbar-border"></div>
+        <div class="navbar-content">
+            <div class="nav-left">
+                <button class="menu-button" id="menuButton">
+                    <svg style="width:24px;height:24px;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M4 6h16M4 12h16M4 18h16" />
+                    </svg>
+                </button>
+                <div style="display:flex; align-items:center; gap:12px;">
+                    <svg class="crown-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M5 3l1.5 9h11L19 3M12 3v9m-7 9h14a2 2 0 002-2v-1a2 2 0 00-2-2H5a2 2 0 00-2 2v1a2 2 0 002 2z" />
+                    </svg>
+                    <h1 class="nav-title">Campus Chanakya</h1>
+                </div>
+            </div>
+            <div class="nav-right">
+                <span id="nav-user-name" class="user-greeting">Welcome, Admin</span>
+                <button id="logoutBtn" class="logout-btn">
+                    <svg style="width:16px;height:16px;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+                    </svg>
+                    Logout
+                </button>
             </div>
         </div>
-        <div class="nav-center"></div>
-        <div class="nav-right">
-            <button id="logoutBtn" class="logout-btn">
-                <svg style="width:16px;height:16px;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" 
-                        d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
-                </svg>
-                Logout
-            </button>
-        </div>
-    </div>
-</nav>
+    </nav>
 
     <div class="sidebar-overlay" id="sidebarOverlay"></div>
 
@@ -648,17 +699,27 @@
                             d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
                     </svg>
                 </div>
-                <p class="page-subtitle">Admin portal for managing timetables, assigning subjects, teachers, and classes
-                </p>
+                <p class="page-subtitle">Admin portal for managing timetables by Year and Section</p>
             </div>
 
-            <div class="section-selector">
-                <label for="sectionSelect">Select Section:</label>
-                <select id="sectionSelect" class="section-select">
-                    <option value="CSE-A">CSE-A</option>
-                    <option value="ECE-B">ECE-B</option>
-                    <!-- Add more sections as needed -->
-                </select>
+            <div class="filters-wrapper">
+                <div class="filter-group">
+                    <label for="yearSelect">Year:</label>
+                    <select id="yearSelect" class="section-select">
+                        <option value="1">1st Year</option>
+                        <option value="2">2nd Year</option>
+                        <option value="3">3rd Year</option>
+                        <option value="4">4th Year</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label for="sectionSelect">Section:</label>
+                    <select id="sectionSelect" class="section-select">
+                        <option value="A">Section A</option>
+                        <option value="B">Section B</option>
+                        <option value="C">Section C</option>
+                    </select>
+                </div>
             </div>
 
             <div class="timetable-container">
@@ -678,7 +739,6 @@
                         </tr>
                     </thead>
                     <tbody id="timetableBody">
-                        <!-- Generated by JS -->
                     </tbody>
                 </table>
             </div>
@@ -687,7 +747,6 @@
         </div>
     </main>
 
-    <!-- Modal for Editing/Adding Slot -->
     <div class="modal-overlay" id="modalOverlay">
         <div class="modal">
             <div class="modal-top-border"></div>
@@ -699,6 +758,8 @@
             <div class="modal-content">
                 <h2 class="modal-title font-royal" id="modalTitle">Edit Timetable Slot</h2>
                 <form id="slotForm" class="modal-form">
+                    <input type="hidden" id="editSlotId">
+
                     <div>
                         <label for="editDay">Day</label>
                         <select id="editDay" name="day">
@@ -709,60 +770,58 @@
                             <option value="Friday">Friday</option>
                         </select>
                     </div>
-                    <div>
-                        <label for="editStartTime">Start Time</label>
-                        <input type="time" id="editStartTime" name="startTime">
+
+                    <div class="time-row">
+                        <div>
+                            <label for="editStartTime">Start Time</label>
+                            <select id="editStartTime" required>
+                                <option value="09:00">09:00</option>
+                                <option value="10:00">10:00</option>
+                                <option value="11:00">11:00</option>
+                                <option value="12:00">12:00</option>
+                                <option value="13:00">13:00</option>
+                                <option value="14:00">14:00</option>
+                                <option value="15:00">15:00</option>
+                                <option value="16:00">16:00</option>
+                                <option value="17:00">17:00</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="editEndTime">End Time</label>
+                            <input type="text" id="editEndTime" name="endTime" readonly
+                                style="background: #e0e0e0; cursor: not-allowed;">
+                        </div>
                     </div>
-                    <div>
-                        <label for="editEndTime">End Time</label>
-                        <input type="time" id="editEndTime" name="endTime">
-                    </div>
+
                     <div>
                         <label for="editSubject">Subject</label>
-                        <input type="text" id="editSubject" name="subject">
+                        <input type="text" id="editSubject" name="subject" required>
                     </div>
+
                     <div>
-                        <label for="editTeacher">Teacher</label>
-                        <input type="text" id="editTeacher" name="teacher">
+                        <label for="editTeacher">Professor</label>
+                        <select id="editTeacher" name="teacher" required>
+                            <option value="">Loading Professors...</option>
+                        </select>
                     </div>
+
                     <div>
-                        <label for="editRoom">Room</label>
-                        <input type="text" id="editRoom" name="room">
+                        <label for="editRoom">Room Number</label>
+                        <input type="text" id="editRoom" name="room" required placeholder="e.g. GS3">
                     </div>
-                    <div>
-                        <label for="editClasses">Number of Classes (per week)</label>
-                        <input type="number" id="editClasses" name="classes" min="1" max="5">
-                    </div>
-                    <div class="full-width">
-                        <label for="editSection">Section</label>
-                        <input type="text" id="editSection" name="section" readonly>
-                    </div>
+
                     <button type="submit" class="save-btn">Save Changes</button>
+                    <button type="button" class="delete-btn" id="deleteBtn" style="display:none;"
+                        onclick="deleteSlot()">Delete Slot</button>
                 </form>
             </div>
         </div>
     </div>
 
+    <script src="auth.js"></script>
+
     <script>
-        // Mock data - now with some 17:00–18:00 slots as example
-        let allSlots = {
-            'CSE-A': [
-                { day: 'Monday', startTime: '09:00', endTime: '10:00', subject: 'Data Structures', teacher: 'Dr. Rajesh Tripathi', room: 'A-101', classes: 3 },
-                { day: 'Monday', startTime: '10:00', endTime: '11:00', subject: 'Algorithms', teacher: 'Prof. Anjali Mehra', room: 'A-102', classes: 4 },
-                { day: 'Monday', startTime: '14:00', endTime: '15:00', subject: 'Operating Systems', teacher: 'Dr. Vikram Singh', room: 'Lab-3', classes: 2 },
-                { day: 'Tuesday', startTime: '09:00', endTime: '10:00', subject: 'Database Systems', teacher: 'Dr. Sneha Patel', room: 'B-201', classes: 3 },
-                { day: 'Wednesday', startTime: '17:00', endTime: '18:00', subject: 'Seminar', teacher: 'Guest Faculty', room: 'Auditorium', classes: 1 },
-                { day: 'Thursday', startTime: '16:00', endTime: '17:00', subject: 'Machine Learning', teacher: 'Prof. Aditya Kumar', room: 'C-305', classes: 3 },
-                { day: 'Friday', startTime: '17:00', endTime: '18:00', subject: 'Project Guidance', teacher: 'Dr. Rajesh Tripathi', room: 'Faculty Room', classes: 2 }
-            ],
-            'ECE-B': [
-                // You can add slots for other sections here
-            ]
-        };
-
-        let currentEditSlot = null;
-        let currentSection = 'CSE-A';
-
+        // --- VISUAL EFFECTS (From Original File) ---
         function createEmbers() {
             const container = document.getElementById('floatingEmbers');
             for (let i = 0; i < 12; i++) {
@@ -781,60 +840,59 @@
             }
         }
 
-        function openEditModal(slot = null) {
-            currentEditSlot = slot;
+        // --- SIDEBAR LOGIC (From Original File) ---
+        const menuButton = document.getElementById('menuButton');
+        const sidebar = document.getElementById('sidebar');
+        const sidebarOverlay = document.getElementById('sidebarOverlay');
 
-            document.getElementById('modalTitle').textContent = slot ? 'Edit Timetable Slot' : 'Add New Timetable Slot';
-
-            document.getElementById('editDay').value = slot?.day || 'Monday';
-            document.getElementById('editStartTime').value = slot?.startTime || '09:00';
-            document.getElementById('editEndTime').value = slot?.endTime || '10:00';
-            document.getElementById('editSubject').value = slot?.subject || '';
-            document.getElementById('editTeacher').value = slot?.teacher || '';
-            document.getElementById('editRoom').value = slot?.room || '';
-            document.getElementById('editClasses').value = slot?.classes || 1;
-            document.getElementById('editSection').value = currentSection;
-
-            document.getElementById('modalOverlay').classList.add('active');
-            document.body.style.overflow = 'hidden';
-        }
-
-        function openAddModal() {
-            openEditModal(null);
-        }
-
-        function hideModal() {
-            document.getElementById('modalOverlay').classList.remove('active');
-            document.body.style.overflow = '';
-            currentEditSlot = null;
-        }
-
-        function saveChanges(event) {
-            event.preventDefault();
-            const form = event.target;
-
-            const newSlot = {
-                day: form.day.value,
-                startTime: form.startTime.value,
-                endTime: form.endTime.value,
-                subject: form.subject.value.trim(),
-                teacher: form.teacher.value.trim(),
-                room: form.room.value.trim(),
-                classes: parseInt(form.classes.value) || 1
+        if (menuButton && sidebar && sidebarOverlay) {
+            menuButton.onclick = () => {
+                sidebar.classList.toggle('open');
+                sidebarOverlay.classList.toggle('active');
             };
 
-            if (currentEditSlot) {
-                // Update existing slot
-                Object.assign(currentEditSlot, newSlot);
-            } else {
-                // Add new slot
-                if (!allSlots[currentSection]) allSlots[currentSection] = [];
-                allSlots[currentSection].push(newSlot);
-            }
+            sidebarOverlay.onclick = () => {
+                sidebar.classList.remove('open');
+                sidebarOverlay.classList.remove('active');
+            };
+        }
 
-            hideModal();
-            renderTimetable();
-            alert('Timetable slot saved successfully!');
+        // --- DATA LOGIC (Integrated with Backend) ---
+        let currentTimetable = [];
+        let professorsList = [];
+
+        async function loadProfessors() {
+            const data = await authFetch(`/admin/professors`);
+            const select = document.getElementById('editTeacher');
+            if (data) {
+                professorsList = data;
+                select.innerHTML = '<option value="">Select a Professor...</option>';
+                professorsList.forEach(prof => {
+                    const opt = document.createElement('option');
+                    opt.value = prof.id;
+                    opt.textContent = `${prof.name} (${prof.department || 'N/A'})`;
+                    select.appendChild(opt);
+                });
+            } else {
+                select.innerHTML = '<option value="">Error loading professors</option>';
+            }
+        }
+
+        async function loadTimetable() {
+            const year = document.getElementById('yearSelect').value;
+            const section = document.getElementById('sectionSelect').value;
+
+            // Clear table showing loading state if needed
+            const tbody = document.getElementById('timetableBody');
+            tbody.innerHTML = '<tr><td colspan="9" style="padding:20px;">Loading...</td></tr>';
+
+            const data = await authFetch(`/admin/timetable?year=${year}&section=${section}`);
+            if (data) {
+                currentTimetable = data;
+                renderTimetable();
+            } else {
+                tbody.innerHTML = '<tr><td colspan="9" style="padding:20px; color:red;">Failed to load data</td></tr>';
+            }
         }
 
         function renderTimetable() {
@@ -842,73 +900,157 @@
             tbody.innerHTML = '';
 
             const days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'];
-            const times = [
-                '09:00', '10:00', '11:00', '12:00', '13:00',
-                '14:00', '15:00', '16:00', '17:00'
-            ];
+            const times = ['09:00', '10:00', '11:00', '12:00', '13:00', '14:00', '15:00', '16:00', '17:00'];
 
             days.forEach(day => {
                 const tr = document.createElement('tr');
                 tr.innerHTML = `<td style="font-weight:700; background:#f8f1e9;">${day}</td>`;
 
                 times.forEach(start => {
-                    const slot = (allSlots[currentSection] || [])
-                        .find(s => s.day === day && s.startTime === start);
-
+                    const slot = currentTimetable.find(s => s.day_of_week === day && s.start_time === start);
                     const td = document.createElement('td');
 
                     if (slot) {
+                        const displayTeacher = slot.teacher_name || slot.teacher_id;
                         td.innerHTML = `
                             <strong>${slot.subject}</strong><br>
-                            <small>${slot.teacher}</small><br>
-                            <span style="color:#555; font-size:0.85rem;">Room: ${slot.room}</span><br>
-                            <span style="color:#8b6f47; font-size:0.8rem;">${slot.classes}×/week</span>
+                            <small>${displayTeacher}</small><br>
+                            <span style="color:#555; font-size:0.8rem;">Room: ${slot.room_number}</span>
                         `;
                         td.onclick = () => openEditModal(slot);
                     } else {
                         td.textContent = 'Free';
                         td.style.color = '#999';
                         td.style.fontStyle = 'italic';
-                        td.onclick = () => openAddModal();
+                        td.onclick = () => openAddModal(day, start);
                     }
-
                     tr.appendChild(td);
                 });
-
                 tbody.appendChild(tr);
             });
         }
 
-        // Event Listeners
-        document.getElementById('menuButton').onclick = () => {
-            document.getElementById('sidebar').classList.toggle('open');
-            document.getElementById('sidebarOverlay').classList.toggle('active');
-        };
+        // --- MODAL LOGIC ---
+        function openEditModal(slot) {
+            document.getElementById('modalTitle').textContent = 'Edit Timetable Slot';
+            document.getElementById('editSlotId').value = slot.id;
 
-        document.getElementById('sidebarOverlay').onclick = () => {
-            document.getElementById('sidebar').classList.remove('open');
-            document.getElementById('sidebarOverlay').classList.remove('active');
-        };
+            document.getElementById('editDay').value = slot.day_of_week;
+            document.getElementById('editStartTime').value = slot.start_time;
+            document.getElementById('editEndTime').value = slot.end_time;
 
-        document.getElementById('modalClose').onclick = hideModal;
-        document.getElementById('modalOverlay').onclick = (e) => {
-            if (e.target === document.getElementById('modalOverlay')) hideModal();
-        };
+            document.getElementById('editSubject').value = slot.subject;
+            document.getElementById('editTeacher').value = slot.teacher_id;
+            document.getElementById('editRoom').value = slot.room_number;
 
-        document.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape') hideModal();
+            document.getElementById('deleteBtn').style.display = 'block';
+            document.getElementById('modalOverlay').classList.add('active');
+        }
+
+        function openAddModal(day = 'Monday', startTime = '09:00') {
+            document.getElementById('modalTitle').textContent = 'Add New Slot';
+            document.getElementById('editSlotId').value = '';
+
+            document.getElementById('editDay').value = day;
+            document.getElementById('editStartTime').value = startTime;
+            updateEndTime();
+
+            document.getElementById('editSubject').value = '';
+            document.getElementById('editTeacher').value = '';
+            document.getElementById('editRoom').value = '';
+
+            document.getElementById('deleteBtn').style.display = 'none';
+            document.getElementById('modalOverlay').classList.add('active');
+        }
+
+        function hideModal() {
+            document.getElementById('modalOverlay').classList.remove('active');
+        }
+
+        function updateEndTime() {
+            const start = document.getElementById('editStartTime').value;
+            const hour = parseInt(start.split(':')[0]);
+            const nextHour = hour + 1;
+            const end = (nextHour < 10 ? '0' : '') + nextHour + ":00";
+            document.getElementById('editEndTime').value = end;
+        }
+
+        // --- SAVE/DELETE LOGIC ---
+        async function saveChanges(event) {
+            event.preventDefault();
+            const slotId = document.getElementById('editSlotId').value;
+
+            const payload = {
+                year: parseInt(document.getElementById('yearSelect').value),
+                section: document.getElementById('sectionSelect').value,
+                day_of_week: document.getElementById('editDay').value,
+                start_time: document.getElementById('editStartTime').value,
+                end_time: document.getElementById('editEndTime').value,
+                subject: document.getElementById('editSubject').value,
+                teacher_id: document.getElementById('editTeacher').value,
+                room_number: document.getElementById('editRoom').value
+            };
+
+            let result;
+            if (slotId) {
+                // UPDATE
+                result = await authFetch(`/admin/timetable/${slotId}`, {
+                    method: 'PUT',
+                    body: JSON.stringify(payload)
+                });
+            } else {
+                // CREATE
+                result = await authFetch(`/admin/timetable`, {
+                    method: 'POST',
+                    body: JSON.stringify(payload)
+                });
+            }
+
+            if (result && result.status === 'success') {
+                hideModal();
+                loadTimetable();
+            } else {
+                alert('Error saving timetable slot: ' + (result?.detail || 'Unknown error'));
+            }
+        }
+
+        async function deleteSlot() {
+            const slotId = document.getElementById('editSlotId').value;
+            if (!slotId || !confirm("Are you sure you want to remove this class?")) return;
+
+            const result = await authFetch(`/admin/timetable/${slotId}`, {
+                method: 'DELETE'
+            });
+
+            if (result && result.status === 'success') {
+                hideModal();
+                loadTimetable();
+            }
+        }
+
+        // --- INITIALIZATION ---
+        document.addEventListener('DOMContentLoaded', () => {
+            createEmbers();
+            loadProfessors();
+            loadTimetable();
+
+            // Event Listeners
+            document.getElementById('modalClose').onclick = hideModal;
+            document.getElementById('modalOverlay').onclick = (e) => {
+                if (e.target === document.getElementById('modalOverlay')) hideModal();
+            };
+            document.getElementById('slotForm').addEventListener('submit', saveChanges);
+            document.getElementById('editStartTime').addEventListener('change', updateEndTime);
+
+            // Reload on filter change
+            document.getElementById('yearSelect').addEventListener('change', loadTimetable);
+            document.getElementById('sectionSelect').addEventListener('change', loadTimetable);
+
+            // Escape key to close modal
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') hideModal();
+            });
         });
-
-        document.getElementById('slotForm').addEventListener('submit', saveChanges);
-
-        document.getElementById('sectionSelect').addEventListener('change', (e) => {
-            currentSection = e.target.value;
-            renderTimetable();
-        });
-
-        // Initialize
-        createEmbers();
-        renderTimetable();
     </script>
 </body>
 

@@ -108,6 +108,16 @@ class ProfessorUpdateSchema(BaseModel):
     email: Optional[str] = None
     department: Optional[str] = None
 
+class TimetableSchema(BaseModel):
+    section: str
+    year: int
+    day_of_week: str
+    start_time: str
+    end_time: str
+    subject: str
+    teacher_id: str
+    room_number: str
+
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
@@ -1050,5 +1060,96 @@ def admin_reset_professor_password(
         cursor.execute("UPDATE teachers SET password = id WHERE id = ?", (prof_id,))
         conn.commit()
         return {"status": "success", "message": f"Password reset to {prof_id}"}
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+    
+@app.get("/api/admin/timetable", tags=["Admin"])
+def get_admin_timetable(
+    section: str, 
+    year: int,
+    current_user: Dict = Depends(get_current_user),
+    conn: sqlite3.Connection = Depends(get_db_connection)
+):
+    """
+    Fetches timetable slots for a specific Section and Year.
+    Joins with 'teachers' table to get the professor's name.
+    """
+    if current_user["role"] != "admin":
+        raise HTTPException(status_code=403, detail="Access denied. Admins only.")
+
+    cursor = conn.cursor()
+    # We join with teachers table to get the name for the UI, but keep teacher_id for logic
+    query = """
+        SELECT t.id, t.section, t.year, t.day_of_week, t.start_time, t.end_time, 
+               t.subject, t.teacher_id, t.room_number,
+               te.name as teacher_name
+        FROM timetable t
+        LEFT JOIN teachers te ON t.teacher_id = te.id
+        WHERE t.section = ? AND t.year = ?
+    """
+    cursor.execute(query, (section, year))
+    rows = cursor.fetchall()
+    
+    return [dict(row) for row in rows]
+
+@app.post("/api/admin/timetable", tags=["Admin"])
+def add_timetable_slot(
+    payload: TimetableSchema,
+    current_user: Dict = Depends(get_current_user),
+    conn: sqlite3.Connection = Depends(get_db_connection)
+):
+    if current_user["role"] != "admin":
+        raise HTTPException(status_code=403, detail="Access denied.")
+
+    try:
+        cursor = conn.cursor()
+        cursor.execute("""
+            INSERT INTO timetable (section, year, day_of_week, start_time, end_time, subject, teacher_id, room_number)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+        """, (payload.section, payload.year, payload.day_of_week, payload.start_time, 
+              payload.end_time, payload.subject, payload.teacher_id, payload.room_number))
+        conn.commit()
+        return {"status": "success", "message": "Slot added successfully"}
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+@app.put("/api/admin/timetable/{slot_id}", tags=["Admin"])
+def update_timetable_slot(
+    slot_id: int,
+    payload: TimetableSchema,
+    current_user: Dict = Depends(get_current_user),
+    conn: sqlite3.Connection = Depends(get_db_connection)
+):
+    if current_user["role"] != "admin":
+        raise HTTPException(status_code=403, detail="Access denied.")
+
+    try:
+        cursor = conn.cursor()
+        cursor.execute("""
+            UPDATE timetable 
+            SET section=?, year=?, day_of_week=?, start_time=?, end_time=?, 
+                subject=?, teacher_id=?, room_number=?
+            WHERE id=?
+        """, (payload.section, payload.year, payload.day_of_week, payload.start_time, 
+              payload.end_time, payload.subject, payload.teacher_id, payload.room_number, slot_id))
+        conn.commit()
+        return {"status": "success", "message": "Slot updated successfully"}
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+@app.delete("/api/admin/timetable/{slot_id}", tags=["Admin"])
+def delete_timetable_slot(
+    slot_id: int,
+    current_user: Dict = Depends(get_current_user),
+    conn: sqlite3.Connection = Depends(get_db_connection)
+):
+    if current_user["role"] != "admin":
+        raise HTTPException(status_code=403, detail="Access denied.")
+
+    try:
+        cursor = conn.cursor()
+        cursor.execute("DELETE FROM timetable WHERE id=?", (slot_id,))
+        conn.commit()
+        return {"status": "success", "message": "Slot deleted successfully"}
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
