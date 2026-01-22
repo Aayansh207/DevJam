@@ -5,7 +5,8 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>CAMPUS CHANAKYA - Scholarly Feed</title>
-    <script src="auth.js"></script> <link rel="preconnect" href="https://fonts.googleapis.com">
+    <script src="auth.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link
         href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Lora:ital,wght@0,400;0,500;0,600;1,400&display=swap"
@@ -40,7 +41,8 @@
             color: var(--foreground);
             min-height: 100vh;
             overflow-x: hidden;
-            display: none; /* Hidden until auth check passes */
+            display: none;
+            /* Hidden until auth check passes */
         }
 
         .font-royal {
@@ -64,10 +66,23 @@
         }
 
         @keyframes float-ember {
-            0% { transform: translateY(0) scale(0.4); opacity: 0; }
-            10% { opacity: 0.6; }
-            90% { opacity: 0.4; }
-            100% { transform: translateY(-100vh) scale(1.1); opacity: 0; }
+            0% {
+                transform: translateY(0) scale(0.4);
+                opacity: 0;
+            }
+
+            10% {
+                opacity: 0.6;
+            }
+
+            90% {
+                opacity: 0.4;
+            }
+
+            100% {
+                transform: translateY(-100vh) scale(1.1);
+                opacity: 0;
+            }
         }
 
         /* ── NAVBAR ─────────────────────────────────────────────────── */
@@ -113,8 +128,17 @@
         }
 
         @keyframes torch-flicker {
-            0%, 100% { opacity: 1; filter: brightness(1); }
-            50% { opacity: 0.9; filter: brightness(1.1); }
+
+            0%,
+            100% {
+                opacity: 1;
+                filter: brightness(1);
+            }
+
+            50% {
+                opacity: 0.9;
+                filter: brightness(1.1);
+            }
         }
 
         .nav-title {
@@ -269,7 +293,9 @@
         }
 
         @media (min-width: 768px) {
-            .main-content { margin-left: 72px; }
+            .main-content {
+                margin-left: 72px;
+            }
         }
 
         .feed-container {
@@ -332,6 +358,7 @@
             box-shadow: 0 3px 10px rgba(0, 0, 0, 0.12);
             transition: all 0.22s;
         }
+
         .post-btn:disabled {
             background: var(--muted);
             cursor: not-allowed;
@@ -361,8 +388,15 @@
         }
 
         @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(10px); }
-            to { opacity: 1; transform: translateY(0); }
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
         }
 
         .feed-item:hover {
@@ -382,31 +416,33 @@
         }
 
         .vote-btn {
-    color: var(--muted-foreground);
-    font-size: 1.5rem;
-    cursor: pointer;
-    transition: all 0.2s ease;
-}
+            color: var(--muted-foreground);
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
 
-/* Upvote Highlight: Orange-ish */
-.vote-btn[data-type="up"].active {
-    color: #f48024; /* StackOverflow Orange */
-    transform: scale(1.2);
-}
+        /* Upvote Highlight: Orange-ish */
+        .vote-btn[data-type="up"].active {
+            color: #f48024;
+            /* StackOverflow Orange */
+            transform: scale(1.2);
+        }
 
-/* Downvote Highlight: Blue-ish/Indigo */
-.vote-btn[data-type="down"].active {
-    color: #0074cc; /* StackOverflow Blue */
-    transform: scale(1.2);
-}
+        /* Downvote Highlight: Blue-ish/Indigo */
+        .vote-btn[data-type="down"].active {
+            color: #0074cc;
+            /* StackOverflow Blue */
+            transform: scale(1.2);
+        }
 
-.vote-count {
-    font-family: 'Cinzel', serif;
-    font-weight: 700;
-    font-size: 1.2rem;
-    margin: 4px 0;
-    color: var(--foreground);
-}
+        .vote-count {
+            font-family: 'Cinzel', serif;
+            font-weight: 700;
+            font-size: 1.2rem;
+            margin: 4px 0;
+            color: var(--foreground);
+        }
 
         .post-content {
             flex: 1;
@@ -437,16 +473,54 @@
         }
 
         /* Dynamic Tags based on AI Categories */
-        .tag-announcement { background: rgba(198, 40, 40, 0.12); color: #c62828; border-color: rgba(198, 40, 40, 0.35); }
-        .tag-research { background: rgba(46, 125, 50, 0.12); color: #2e7d32; border-color: rgba(46, 125, 50, 0.35); }
-        .tag-event { background: rgba(216, 27, 96, 0.12); color: #d81b60; border-color: rgba(216, 27, 96, 0.35); }
-        .tag-question { background: rgba(25, 118, 210, 0.12); color: #1976d2; border-color: rgba(25, 118, 210, 0.35); }
-        .tag-lostfound { background: rgba(255, 152, 0, 0.12); color: #f57c00; border-color: rgba(255, 152, 0, 0.35); }
-        .tag-general { background: rgba(96, 125, 139, 0.12); color: #455a64; border-color: rgba(96, 125, 139, 0.35); }
-        
+        .tag-announcement {
+            background: rgba(198, 40, 40, 0.12);
+            color: #c62828;
+            border-color: rgba(198, 40, 40, 0.35);
+        }
+
+        .tag-research {
+            background: rgba(46, 125, 50, 0.12);
+            color: #2e7d32;
+            border-color: rgba(46, 125, 50, 0.35);
+        }
+
+        .tag-event {
+            background: rgba(216, 27, 96, 0.12);
+            color: #d81b60;
+            border-color: rgba(216, 27, 96, 0.35);
+        }
+
+        .tag-question {
+            background: rgba(25, 118, 210, 0.12);
+            color: #1976d2;
+            border-color: rgba(25, 118, 210, 0.35);
+        }
+
+        .tag-lostfound {
+            background: rgba(255, 152, 0, 0.12);
+            color: #f57c00;
+            border-color: rgba(255, 152, 0, 0.35);
+        }
+
+        .tag-general {
+            background: rgba(96, 125, 139, 0.12);
+            color: #455a64;
+            border-color: rgba(96, 125, 139, 0.35);
+        }
+
         /* Author Tags */
-        .tag-student { background: rgba(30, 58, 138, 0.12); color: #1e3a8a; border-color: rgba(30, 58, 138, 0.3); }
-        .tag-professor { background: rgba(136, 19, 145, 0.12); color: #881391; border-color: rgba(136, 19, 145, 0.3); }
+        .tag-student {
+            background: rgba(30, 58, 138, 0.12);
+            color: #1e3a8a;
+            border-color: rgba(30, 58, 138, 0.3);
+        }
+
+        .tag-professor {
+            background: rgba(136, 19, 145, 0.12);
+            color: #881391;
+            border-color: rgba(136, 19, 145, 0.3);
+        }
 
         .post-title {
             font-family: 'Cinzel';
@@ -464,9 +538,17 @@
         }
 
         @media (max-width: 680px) {
-            .feed-container { padding: 16px 12px; }
-            .vote-sidebar { width: 48px; }
-            .post-title { font-size: 1.24rem; }
+            .feed-container {
+                padding: 16px 12px;
+            }
+
+            .vote-sidebar {
+                width: 48px;
+            }
+
+            .post-title {
+                font-size: 1.24rem;
+            }
         }
     </style>
 </head>
@@ -565,6 +647,13 @@
                 </svg>
                 <span class="sidebar-label">Feed</span>
             </a>
+            <a href="reset-password.html" class="sidebar-item">
+                <svg class="sidebar-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z" />
+                </svg>
+                <span class="sidebar-label">Reset Password</span>
+            </a>
 
         </div>
     </aside>
@@ -577,7 +666,8 @@
                     Create a Post
                 </h4>
 
-                <input type="text" id="postTitleInput" class="post-input-title" placeholder="Post title (AI will auto-categorize this)" />
+                <input type="text" id="postTitleInput" class="post-input-title"
+                    placeholder="Post title (AI will auto-categorize this)" />
 
                 <textarea id="postContentInput" class="post-input-body" rows="4"
                     placeholder="Share an update, ask a question, or post an announcement. Chanakya will review it for safety."></textarea>
@@ -648,7 +738,7 @@
 
         async function loadFeed() {
             const posts = await authFetch('/feed');
-            
+
             if (!posts || posts.length === 0) {
                 feedList.innerHTML = `
                     <div style="text-align:center; padding: 40px; color: var(--muted-foreground);">
@@ -664,8 +754,8 @@
         function renderPost(post) {
             // Determine styling based on category
             let tagClass = 'tag-general';
-            if(post.tag_class) tagClass = post.tag_class; // Backend provided or fallback
-            
+            if (post.tag_class) tagClass = post.tag_class; // Backend provided or fallback
+
             // Determine author tag
             let authorTag = 'tag-student';
             let authorLabel = 'Student';
@@ -704,57 +794,57 @@
             `;
         }
 
-       function setupVoteButtons() {
-    const buttons = document.querySelectorAll('.vote-btn');
-    
-    buttons.forEach(btn => {
-        // Clear old listeners by cloning
-        const newBtn = btn.cloneNode(true);
-        btn.parentNode.replaceChild(newBtn, btn);
+        function setupVoteButtons() {
+            const buttons = document.querySelectorAll('.vote-btn');
 
-        newBtn.addEventListener('click', async (e) => {
-            const clickedBtn = e.currentTarget;
-            const postId = clickedBtn.dataset.id;
-            const voteType = clickedBtn.dataset.type;
-            
-            const sidebar = clickedBtn.closest('.vote-sidebar');
-            const upBtn = sidebar.querySelector('.vote-btn[data-type="up"]');
-            const downBtn = sidebar.querySelector('.vote-btn[data-type="down"]');
-            const countSpan = sidebar.querySelector('.vote-count');
+            buttons.forEach(btn => {
+                // Clear old listeners by cloning
+                const newBtn = btn.cloneNode(true);
+                btn.parentNode.replaceChild(newBtn, btn);
 
-            const wasActive = clickedBtn.classList.contains('active');
+                newBtn.addEventListener('click', async (e) => {
+                    const clickedBtn = e.currentTarget;
+                    const postId = clickedBtn.dataset.id;
+                    const voteType = clickedBtn.dataset.type;
 
-            try {
-                const response = await authFetch('/feed/vote', {
-                    method: 'POST',
-                    body: JSON.stringify({ post_id: postId, vote_type: voteType })
-                });
+                    const sidebar = clickedBtn.closest('.vote-sidebar');
+                    const upBtn = sidebar.querySelector('.vote-btn[data-type="up"]');
+                    const downBtn = sidebar.querySelector('.vote-btn[data-type="down"]');
+                    const countSpan = sidebar.querySelector('.vote-count');
 
-                if (response && response.status === 'success') {
-                    // Update net count from server
-                    countSpan.innerText = response.new_count;
+                    const wasActive = clickedBtn.classList.contains('active');
 
-                    // UI Toggle Logic
-                    if (wasActive) {
-                        // User toggled their existing vote OFF
-                        clickedBtn.classList.remove('active');
-                    } else {
-                        // User added a new vote or switched
-                        if (voteType === 'up') {
-                            upBtn.classList.add('active');
-                            downBtn.classList.remove('active');
-                        } else {
-                            downBtn.classList.add('active');
-                            upBtn.classList.remove('active');
+                    try {
+                        const response = await authFetch('/feed/vote', {
+                            method: 'POST',
+                            body: JSON.stringify({ post_id: postId, vote_type: voteType })
+                        });
+
+                        if (response && response.status === 'success') {
+                            // Update net count from server
+                            countSpan.innerText = response.new_count;
+
+                            // UI Toggle Logic
+                            if (wasActive) {
+                                // User toggled their existing vote OFF
+                                clickedBtn.classList.remove('active');
+                            } else {
+                                // User added a new vote or switched
+                                if (voteType === 'up') {
+                                    upBtn.classList.add('active');
+                                    downBtn.classList.remove('active');
+                                } else {
+                                    downBtn.classList.add('active');
+                                    upBtn.classList.remove('active');
+                                }
+                            }
                         }
+                    } catch (err) {
+                        console.error("Vote failed", err);
                     }
-                }
-            } catch (err) {
-                console.error("Vote failed", err);
-            }
-        });
-    });
-}
+                });
+            });
+        }
         function setupPostCreation() {
             const btn = document.getElementById('submitPostBtn');
             const titleInput = document.getElementById('postTitleInput');
@@ -786,11 +876,11 @@
                     if (response.status === 'success') {
                         statusMsg.style.color = '#2e7d32'; // Green
                         statusMsg.innerText = `Posted! Categorized as ${response.category}.`;
-                        
+
                         // Clear inputs
                         titleInput.value = '';
                         contentInput.value = '';
-                        
+
                         // Refresh feed
                         await loadFeed();
                     } else if (response.status === 'rejected') {
@@ -821,4 +911,5 @@
     </script>
 
 </body>
+
 </html>

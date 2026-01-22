@@ -369,14 +369,14 @@
         }
 
         .assignment-card {
-            background: white;
-            border-radius: 10px;
-            overflow: hidden;
-            box-shadow: var(--shadow);
-            transition: all 0.28s ease;
-            cursor: pointer;
-            border: 1px solid rgba(184, 134, 11, 0.07);
-        }
+    background: white;
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: var(--shadow);
+    transition: all 0.28s ease;
+    cursor: default; /* Changed from pointer to default */
+    border: 1px solid rgba(184, 134, 11, 0.07);
+}
 
         .assignment-card:hover {
             transform: translateY(-6px);
@@ -797,15 +797,6 @@
         </div>
     </div>
 
-    <div class="modal-overlay" id="submissionModal">
-        <div class="modal">
-            <div class="modal-header">Submissions - <span id="viewTitle"></span></div>
-            <div class="modal-body">
-                <div class="student-list" id="studentList"></div>
-            </div>
-        </div>
-    </div>
-
     <script src="auth.js"></script>
     <script>
         /**
@@ -942,89 +933,59 @@
          * 5. RENDER LOGIC - NOW WITH FILTERING
          */
         function renderAssignments() {
-            const grid = document.getElementById('assignmentsGrid');
-            grid.innerHTML = '';
+    const grid = document.getElementById('assignmentsGrid');
+    grid.innerHTML = '';
 
-            const now = new Date();
+    const now = new Date();
 
-            // Filter the assignments array based on currentFilter
-            const filteredAssignments = assignments.filter(ass => {
-                const deadlineDate = new Date(ass.deadline);
-                if (currentFilter === 'active') {
-                    return deadlineDate >= now;
-                } else if (currentFilter === 'past') {
-                    return deadlineDate < now;
-                }
-                return true; // 'all'
-            });
+    // Filter the assignments array based on currentFilter
+    const filteredAssignments = assignments.filter(ass => {
+        const deadlineDate = new Date(ass.deadline);
+        if (currentFilter === 'active') {
+            return deadlineDate >= now;
+        } else if (currentFilter === 'past') {
+            return deadlineDate < now;
+        }
+        return true; // 'all'
+    });
 
-            if (!filteredAssignments.length) {
-                grid.innerHTML = `
-                <div class="empty-state">
-                    <h2 class="font-royal">No assignments found</h2>
-                    <p>Change filter or create a new assignment.</p>
-                </div>`;
-                return;
-            }
+    if (!filteredAssignments.length) {
+        grid.innerHTML = `
+        <div class="empty-state">
+            <h2 class="font-royal">No assignments found</h2>
+            <p>Change filter or create a new assignment.</p>
+        </div>`;
+        return;
+    }
 
-            filteredAssignments.forEach(ass => {
-                const card = document.createElement('div');
-                card.className = 'assignment-card';
+    filteredAssignments.forEach(ass => {
+        const card = document.createElement('div');
+        card.className = 'assignment-card';
+        
+        // REMOVED: card.onclick event listener
 
-                // Click card to view submissions
-                card.onclick = (e) => {
-                    // Prevent modal opening if clicking the download link
-                    if (e.target.classList.contains('download-link')) return;
-                    showSubmissions(ass);
-                };
-
-                let fileLink = '';
-                if (ass.file_path) {
-                    const BASE_URL = "http://127.0.0.1:8000";
-                    const cleanPath = ass.file_path.replace(/\\/g, "/").replace(/^\//, "");
-                    const fullUrl = `${BASE_URL}/${cleanPath}`;
-                    fileLink = `<a href="${fullUrl}" target="_blank" class="download-link">📎 Download Attachment</a>`;
-                }
-
-                card.innerHTML = `
-                <div class="card-header">${ass.title}</div>
-                <div class="card-body">
-                    <div class="card-meta">
-                        <div><strong>Subject:</strong> ${ass.subject}</div>
-                        <div><strong>Section:</strong> ${ass.section}</div>
-                        <div><strong>Deadline:</strong> ${new Date(ass.deadline).toLocaleString()}</div>
-                    </div>
-                    ${fileLink}
-                    <div class="submission-text" style="margin-top:10px;">Click to view student list</div>
-                </div>
-            `;
-                grid.appendChild(card);
-            });
+        let fileLink = '';
+        if (ass.file_path) {
+            const BASE_URL = "http://127.0.0.1:8000";
+            const cleanPath = ass.file_path.replace(/\\/g, "/").replace(/^\//, "");
+            const fullUrl = `${BASE_URL}/${cleanPath}`;
+            fileLink = `<a href="${fullUrl}" target="_blank" class="download-link">📎 Download Attachment</a>`;
         }
 
-        async function showSubmissions(ass) {
-            document.getElementById('viewTitle').textContent = ass.title;
-            const list = document.getElementById('studentList');
-            list.innerHTML = '<p style="text-align:center; padding:20px;">Fetching student data...</p>';
-
-            const students = await authFetch(`/teacher/results/students?section=${ass.section}&year=${ass.year}`);
-
-            list.innerHTML = '';
-            if (!students || students.length === 0) {
-                list.innerHTML = '<p>No students found for this section.</p>';
-            } else {
-                students.forEach(student => {
-                    const item = document.createElement('div');
-                    item.className = 'student-item';
-                    item.innerHTML = `
-                    <span class="student-name">${student.name}</span>
-                    <span class="status-tag status-pending">Pending</span>
-                `;
-                    list.appendChild(item);
-                });
-            }
-            document.getElementById('submissionModal').classList.add('active');
-        }
+        card.innerHTML = `
+        <div class="card-header">${ass.title}</div>
+        <div class="card-body">
+            <div class="card-meta">
+                <div><strong>Subject:</strong> ${ass.subject}</div>
+                <div><strong>Section:</strong> ${ass.section}</div>
+                <div><strong>Deadline:</strong> ${new Date(ass.deadline).toLocaleString()}</div>
+            </div>
+            ${fileLink}
+            </div>
+    `;
+        grid.appendChild(card);
+    });
+}
 
         // Modal & Sidebar Controls
         const menuBtn = document.getElementById('menuButton');
@@ -1038,7 +999,6 @@
         createBtn.onclick = () => createModal.classList.add('active');
         window.onclick = e => {
             if (e.target === createModal) createModal.classList.remove('active');
-            if (e.target === document.getElementById('submissionModal')) document.getElementById('submissionModal').classList.remove('active');
         };
 
         function createEmbers() {

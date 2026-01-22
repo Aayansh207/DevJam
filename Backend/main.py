@@ -1166,3 +1166,16 @@ def delete_feed_post(
     
     feed.delete_post_logic(conn, post_id)
     return {"status": "success", "message": "Post deleted successfully"}
+
+@app.get("/api/me", tags=["Auth"])
+def get_current_user_profile(current_user: Dict = Depends(get_current_user)):
+    """
+    Returns the basic profile of the currently logged-in user.
+    Useful for populating UI headers/sidebars.
+    """
+    return {
+        "id": current_user.get("id", current_user.get("reg_no")), # Handle student vs prof ID differences
+        "name": current_user["name"],
+        "email": current_user["email"],
+        "role": current_user["role"]
+    }

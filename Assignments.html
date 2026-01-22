@@ -369,7 +369,8 @@
         .section {
             background: var(--card);
             border-radius: 4px;
-            padding: 20px; /* Reduced from 28px */
+            padding: 20px;
+            /* Reduced from 28px */
             margin-bottom: 30px;
             box-shadow: 0 8px 32px rgba(20, 30, 15, 0.15);
             border-left: 4px solid var(--gold);
@@ -378,11 +379,13 @@
         .calendar-controls {
             display: flex;
             align-items: center;
-            gap: 8px; /* Reduced gap */
+            gap: 8px;
+            /* Reduced gap */
         }
 
         .calendar-controls button {
-            width: 32px; /* Smaller buttons */
+            width: 32px;
+            /* Smaller buttons */
             height: 32px;
             border: none;
             border-radius: 4px;
@@ -400,9 +403,11 @@
         }
 
         .current-month {
-            font-size: 1.1rem; /* Smaller font */
+            font-size: 1.1rem;
+            /* Smaller font */
             font-weight: 600;
-            min-width: 140px; /* Reduced width */
+            min-width: 140px;
+            /* Reduced width */
             text-align: center;
             color: var(--primary);
         }
@@ -410,17 +415,22 @@
         .calendar-grid {
             display: grid;
             grid-template-columns: repeat(7, 1fr);
-            gap: 4px; /* Reduced gap from 10px */
-            max-width: 450px; /* KEY CHANGE: Limits width to make it compact */
-            margin: 0 auto;   /* Centers the compact calendar */
+            gap: 4px;
+            /* Reduced gap from 10px */
+            max-width: 450px;
+            /* KEY CHANGE: Limits width to make it compact */
+            margin: 0 auto;
+            /* Centers the compact calendar */
         }
 
         .calendar-day-header {
             text-align: center;
             font-weight: 600;
             color: var(--gold);
-            padding: 6px 0; /* Reduced padding */
-            font-size: 0.8rem; /* Smaller font */
+            padding: 6px 0;
+            /* Reduced padding */
+            font-size: 0.8rem;
+            /* Smaller font */
             text-transform: uppercase;
             letter-spacing: 0.5px;
         }
@@ -436,7 +446,8 @@
             cursor: pointer;
             transition: all 0.3s;
             position: relative;
-            padding: 2px; /* Minimal padding */
+            padding: 2px;
+            /* Minimal padding */
         }
 
         .calendar-day:hover {
@@ -460,7 +471,8 @@
         }
 
         .calendar-day-number {
-            font-size: 0.9rem; /* Smaller number */
+            font-size: 0.9rem;
+            /* Smaller number */
             font-weight: 600;
             line-height: 1;
         }
@@ -472,10 +484,12 @@
         }
 
         .indicator-dot {
-            width: 5px; /* Smaller dots */
+            width: 5px;
+            /* Smaller dots */
             height: 5px;
             border-radius: 50%;
         }
+
         .indicator-urgent {
             background: var(--high);
         }
@@ -892,7 +906,8 @@
             </div>
 
             <div class="nav-right">
-                <span id="nav-user-name" style="font-weight:600; color:var(--primary); margin-right:15px; display:none;"></span>
+                <span id="nav-user-name"
+                    style="font-weight:600; color:var(--primary); margin-right:15px; display:none;"></span>
                 <button class="nav-button" id="logoutBtn">Logout</button>
             </div>
         </div>
@@ -950,12 +965,19 @@
                 </svg>
                 <span class="sidebar-label">Exam Results</span>
             </a>
-        <a href="feed.html" class="sidebar-item">
+            <a href="feed.html" class="sidebar-item">
                 <svg class="sidebar-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                         d="M4 4a16 16 0 0116 16M4 10a10 10 0 0110 10M6 18h.01" />
                 </svg>
                 <span class="sidebar-label">Feed</span>
+            </a>
+            <a href="reset-password.html" class="sidebar-item">
+                <svg class="sidebar-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z" />
+                </svg>
+                <span class="sidebar-label">Reset Password</span>
             </a>
         </div>
     </aside>
@@ -979,10 +1001,10 @@
             </div>
 
             <div style="text-align: center; margin-bottom: 32px;">
-                <button id="toggleCalendarBtn" class="nav-button" 
+                <button id="toggleCalendarBtn" class="nav-button"
                     style="display: inline-flex; align-items: center; gap: 10px; padding: 12px 28px; font-size: 1rem;">
                     <svg class="icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" 
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                             d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
                     </svg>
                     View Deadline Calendar
@@ -990,24 +1012,27 @@
             </div>
 
             <div class="section" id="calendarSection" style="display: none; animation: slideDown 0.4s ease-out;">
-                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px; margin-bottom:24px;">
+                <div
+                    style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px; margin-bottom:24px;">
                     <h2>
                         <svg class="icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                 d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                        </svg> 
+                        </svg>
                         Deadline Calendar
                     </h2>
                     <div class="calendar-controls">
                         <button id="prevMonth">
                             <svg class="icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M15 19l-7-7 7-7" />
                             </svg>
                         </button>
                         <span class="current-month" id="currentMonth"></span>
                         <button id="nextMonth">
                             <svg class="icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M9 5l7 7-7 7" />
                             </svg>
                         </button>
                     </div>
@@ -1047,250 +1072,250 @@
     </div>
 
     <script>
-    // 0. CONFIG (FIXED: Renamed variable to avoid conflict with auth.js)
-    const SERVER_ROOT = "http://127.0.0.1:8000";
+        // 0. CONFIG (FIXED: Renamed variable to avoid conflict with auth.js)
+        const SERVER_ROOT = "http://127.0.0.1:8000";
 
-    // Global State
-    let assignments = []; 
-    let selectedMonth = new Date().getMonth();
-    let selectedYear = new Date().getFullYear();
+        // Global State
+        let assignments = [];
+        let selectedMonth = new Date().getMonth();
+        let selectedYear = new Date().getFullYear();
 
-    // 1. INITIALIZATION & DATA FETCHING
-    document.addEventListener("DOMContentLoaded", () => {
-        createEmbers();
-        loadAssignments(); // Fetch real data
-    });
-    const calBtn = document.getElementById('toggleCalendarBtn');
-    const calSec = document.getElementById('calendarSection');
+        // 1. INITIALIZATION & DATA FETCHING
+        document.addEventListener("DOMContentLoaded", () => {
+            createEmbers();
+            loadAssignments(); // Fetch real data
+        });
+        const calBtn = document.getElementById('toggleCalendarBtn');
+        const calSec = document.getElementById('calendarSection');
 
-    calBtn.addEventListener('click', () => {
-        const isHidden = calSec.style.display === 'none';
-        
-        if (isHidden) {
-            calSec.style.display = 'block';
-            calBtn.innerHTML = `
+        calBtn.addEventListener('click', () => {
+            const isHidden = calSec.style.display === 'none';
+
+            if (isHidden) {
+                calSec.style.display = 'block';
+                calBtn.innerHTML = `
                 <svg class="icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7" />
                 </svg> Close Calendar`;
-            calBtn.style.background = 'var(--muted)';
-            calBtn.style.color = 'var(--primary)';
-            renderCalendar(); // Ensure it renders correctly when shown
-        } else {
-            calSec.style.display = 'none';
-            calBtn.innerHTML = `
+                calBtn.style.background = 'var(--muted)';
+                calBtn.style.color = 'var(--primary)';
+                renderCalendar(); // Ensure it renders correctly when shown
+            } else {
+                calSec.style.display = 'none';
+                calBtn.innerHTML = `
                 <svg class="icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
                 </svg> View Deadline Calendar`;
-            // Reset button style
-            calBtn.style.background = ''; 
-            calBtn.style.color = '';
-        }
-    });
-    async function loadAssignments() {
-        try {
-            // Use authFetch from auth.js (which uses 'API_BASE_URL' internally)
-            const data = await authFetch('/student/assignments');
-            
-            if (!data) return; 
+                // Reset button style
+                calBtn.style.background = '';
+                calBtn.style.color = '';
+            }
+        });
+        async function loadAssignments() {
+            try {
+                // Use authFetch from auth.js (which uses 'API_BASE_URL' internally)
+                const data = await authFetch('/student/assignments');
 
-            // Map Backend Data to Frontend UI Structure
-            assignments = data.map(item => {
-                const due = new Date(item.deadline);
-                const now = new Date();
-                
-                let status = 'pending';
-                if (now > due) status = 'overdue';
-                
-                const diffTime = due - now;
-                const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-                let priority = 'normal';
-                
-                if (status === 'overdue') priority = 'urgent';
-                else if (diffDays <= 2) priority = 'urgent';
-                else if (diffDays <= 7) priority = 'upcoming';
+                if (!data) return;
 
-                // --- KEY FIX: Construct Full File URL using SERVER_ROOT ---
-                let fullUrl = null;
-                if (item.file_path) {
-                    if(item.file_path.startsWith("http")) {
-                        fullUrl = item.file_path;
-                    } else {
-                        // Prepend backend base URL to relative path
-                        // Use SERVER_ROOT here, not API_BASE_URL
-                        fullUrl = `${SERVER_ROOT}${item.file_path}`;
+                // Map Backend Data to Frontend UI Structure
+                assignments = data.map(item => {
+                    const due = new Date(item.deadline);
+                    const now = new Date();
+
+                    let status = 'pending';
+                    if (now > due) status = 'overdue';
+
+                    const diffTime = due - now;
+                    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+                    let priority = 'normal';
+
+                    if (status === 'overdue') priority = 'urgent';
+                    else if (diffDays <= 2) priority = 'urgent';
+                    else if (diffDays <= 7) priority = 'upcoming';
+
+                    // --- KEY FIX: Construct Full File URL using SERVER_ROOT ---
+                    let fullUrl = null;
+                    if (item.file_path) {
+                        if (item.file_path.startsWith("http")) {
+                            fullUrl = item.file_path;
+                        } else {
+                            // Prepend backend base URL to relative path
+                            // Use SERVER_ROOT here, not API_BASE_URL
+                            fullUrl = `${SERVER_ROOT}${item.file_path}`;
+                        }
                     }
-                }
 
-                return {
-                    id: item.id,
-                    subject: item.subject, 
-                    title: item.title,     
-                    description: item.description, 
-                    dueDate: due,
-                    teacher: item.teacher_name,
-                    status: status,
-                    priority: priority,
-                    file_path: fullUrl 
-                };
+                    return {
+                        id: item.id,
+                        subject: item.subject,
+                        title: item.title,
+                        description: item.description,
+                        dueDate: due,
+                        teacher: item.teacher_name,
+                        status: status,
+                        priority: priority,
+                        file_path: fullUrl
+                    };
+                });
+
+                // Refresh UI
+                renderCalendar();
+                renderAssignments();
+
+            } catch (error) {
+                console.error("Failed to load assignments:", error);
+            }
+        }
+
+        // 2. VISUAL EFFECTS
+        function createEmbers() {
+            const c = document.getElementById('floatingEmbers');
+            for (let i = 0; i < 12; i++) {
+                const em = document.createElement('div');
+                em.className = 'ember';
+                const sz = Math.random() * 6 + 3;
+                em.style.left = `${Math.random() * 100}vw`;
+                em.style.width = em.style.height = sz + 'px';
+                em.style.background = `radial-gradient(circle, hsla(35,100%,60%,0.8), hsla(30,100%,50%,0.4))`;
+                em.style.boxShadow = `0 0 ${sz * 2}px hsla(35,100%,60%,0.3)`;
+                em.style.animationDuration = (Math.random() * 20 + 25) + 's';
+                em.style.animationDelay = (Math.random() * -20) + 's';
+                c.appendChild(em);
+            }
+        }
+
+        // 3. CALENDAR LOGIC
+        function renderCalendar() {
+            const grid = document.getElementById('calendarGrid');
+            grid.innerHTML = '';
+
+            const monthNames = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+            document.getElementById('currentMonth').textContent = `${monthNames[selectedMonth]} ${selectedYear}`;
+
+            ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].forEach(d => {
+                const el = document.createElement('div');
+                el.className = 'calendar-day-header';
+                el.textContent = d;
+                grid.appendChild(el);
             });
 
-            // Refresh UI
-            renderCalendar();
-            renderAssignments();
-            
-        } catch (error) {
-            console.error("Failed to load assignments:", error);
-        }
-    }
+            const firstDay = new Date(selectedYear, selectedMonth, 1).getDay();
+            const daysInMonth = new Date(selectedYear, selectedMonth + 1, 0).getDate();
+            const prevDays = new Date(selectedYear, selectedMonth, 0).getDate();
 
-    // 2. VISUAL EFFECTS
-    function createEmbers() {
-        const c = document.getElementById('floatingEmbers');
-        for (let i = 0; i < 12; i++) {
-            const em = document.createElement('div');
-            em.className = 'ember';
-            const sz = Math.random() * 6 + 3;
-            em.style.left = `${Math.random() * 100}vw`;
-            em.style.width = em.style.height = sz + 'px';
-            em.style.background = `radial-gradient(circle, hsla(35,100%,60%,0.8), hsla(30,100%,50%,0.4))`;
-            em.style.boxShadow = `0 0 ${sz * 2}px hsla(35,100%,60%,0.3)`;
-            em.style.animationDuration = (Math.random() * 20 + 25) + 's';
-            em.style.animationDelay = (Math.random() * -20) + 's';
-            c.appendChild(em);
-        }
-    }
+            for (let i = firstDay - 1; i >= 0; i--) {
+                grid.appendChild(createDay(prevDays - i, true));
+            }
+            for (let i = 1; i <= daysInMonth; i++) {
+                grid.appendChild(createDay(i, false));
+            }
 
-    // 3. CALENDAR LOGIC
-    function renderCalendar() {
-        const grid = document.getElementById('calendarGrid');
-        grid.innerHTML = '';
-
-        const monthNames = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-        document.getElementById('currentMonth').textContent = `${monthNames[selectedMonth]} ${selectedYear}`;
-
-        ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].forEach(d => {
-            const el = document.createElement('div');
-            el.className = 'calendar-day-header';
-            el.textContent = d;
-            grid.appendChild(el);
-        });
-
-        const firstDay = new Date(selectedYear, selectedMonth, 1).getDay();
-        const daysInMonth = new Date(selectedYear, selectedMonth + 1, 0).getDate();
-        const prevDays = new Date(selectedYear, selectedMonth, 0).getDate();
-
-        for (let i = firstDay - 1; i >= 0; i--) {
-            grid.appendChild(createDay(prevDays - i, true));
-        }
-        for (let i = 1; i <= daysInMonth; i++) {
-            grid.appendChild(createDay(i, false));
+            const filled = grid.children.length - 7;
+            for (let i = 1; i <= 42 - filled; i++) {
+                grid.appendChild(createDay(i, true));
+            }
         }
 
-        const filled = grid.children.length - 7;
-        for (let i = 1; i <= 42 - filled; i++) {
-            grid.appendChild(createDay(i, true));
-        }
-    }
+        function createDay(num, otherMonth) {
+            const day = document.createElement('div');
+            day.className = 'calendar-day' + (otherMonth ? ' other-month' : '');
 
-    function createDay(num, otherMonth) {
-        const day = document.createElement('div');
-        day.className = 'calendar-day' + (otherMonth ? ' other-month' : '');
+            const today = new Date();
+            if (!otherMonth && num === today.getDate() && selectedMonth === today.getMonth() && selectedYear === today.getFullYear()) {
+                day.classList.add('today');
+            }
 
-        const today = new Date();
-        if (!otherMonth && num === today.getDate() && selectedMonth === today.getMonth() && selectedYear === today.getFullYear()) {
-            day.classList.add('today');
-        }
-
-        const assToday = assignments.filter(a => {
-            const d = a.dueDate;
-            return !otherMonth && d.getDate() === num && d.getMonth() === selectedMonth && d.getFullYear() === selectedYear;
-        });
-
-        if (assToday.length) day.classList.add('has-assignment');
-
-        const numEl = document.createElement('div');
-        numEl.className = 'calendar-day-number';
-        numEl.textContent = num;
-        day.appendChild(numEl);
-
-        if (assToday.length) {
-            const ind = document.createElement('div');
-            ind.className = 'calendar-indicators';
-            assToday.forEach(a => {
-                const dot = document.createElement('div');
-                dot.className = `indicator-dot indicator-${a.priority}`;
-                ind.appendChild(dot);
+            const assToday = assignments.filter(a => {
+                const d = a.dueDate;
+                return !otherMonth && d.getDate() === num && d.getMonth() === selectedMonth && d.getFullYear() === selectedYear;
             });
-            day.appendChild(ind);
+
+            if (assToday.length) day.classList.add('has-assignment');
+
+            const numEl = document.createElement('div');
+            numEl.className = 'calendar-day-number';
+            numEl.textContent = num;
+            day.appendChild(numEl);
+
+            if (assToday.length) {
+                const ind = document.createElement('div');
+                ind.className = 'calendar-indicators';
+                assToday.forEach(a => {
+                    const dot = document.createElement('div');
+                    dot.className = `indicator-dot indicator-${a.priority}`;
+                    ind.appendChild(dot);
+                });
+                day.appendChild(ind);
+            }
+
+            return day;
         }
 
-        return day;
-    }
+        // 4. RENDER ASSIGNMENT CARDS
+        function renderAssignments(filter = 'all', sort = 'deadline') {
+            const grid = document.getElementById('assignmentsGrid');
+            grid.innerHTML = '';
 
-    // 4. RENDER ASSIGNMENT CARDS
-    function renderAssignments(filter = 'all', sort = 'deadline') {
-        const grid = document.getElementById('assignmentsGrid');
-        grid.innerHTML = '';
+            let list = [...assignments];
 
-        let list = [...assignments];
+            // Filtering
+            if (filter === 'due-soon') {
+                const soon = new Date(); soon.setDate(soon.getDate() + 2);
+                list = list.filter(a => a.status === 'pending' && a.dueDate <= soon);
+            } else if (filter === 'overdue') {
+                list = list.filter(a => a.status === 'overdue');
+            } else if (filter === 'submitted') {
+                list = list.filter(a => a.status === 'submitted');
+            }
 
-        // Filtering
-        if (filter === 'due-soon') {
-            const soon = new Date(); soon.setDate(soon.getDate() + 2);
-            list = list.filter(a => a.status === 'pending' && a.dueDate <= soon);
-        } else if (filter === 'overdue') {
-            list = list.filter(a => a.status === 'overdue');
-        } else if (filter === 'submitted') {
-            list = list.filter(a => a.status === 'submitted');
-        }
+            // Sorting
+            if (sort === 'deadline') {
+                list.sort((a, b) => a.dueDate - b.dueDate);
+            } else if (sort === 'subject') {
+                list.sort((a, b) => a.subject.localeCompare(b.subject));
+            } else if (sort === 'priority') {
+                const prio = { urgent: 1, upcoming: 2, normal: 3 };
+                list.sort((a, b) => prio[a.priority] - prio[b.priority]);
+            }
 
-        // Sorting
-        if (sort === 'deadline') {
-            list.sort((a, b) => a.dueDate - b.dueDate);
-        } else if (sort === 'subject') {
-            list.sort((a, b) => a.subject.localeCompare(b.subject));
-        } else if (sort === 'priority') {
-            const prio = { urgent: 1, upcoming: 2, normal: 3 };
-            list.sort((a, b) => prio[a.priority] - prio[b.priority]);
-        }
-
-        if (!list.length) {
-            grid.innerHTML = `
+            if (!list.length) {
+                grid.innerHTML = `
                 <div class="empty-state">
                     <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                     <h2>No assignments found</h2>
                     <p>You're all caught up! Enjoy your time.</p>
                 </div>`;
-            return;
-        }
-
-        list.forEach((a, i) => {
-            const card = document.createElement('article');
-            card.className = `assignment-card ${a.status} ${a.priority}`;
-            card.style.animationDelay = `${i * 0.1}s`;
-
-            const now = new Date();
-            const diff = a.dueDate - now;
-            const days = Math.ceil(diff / (1000 * 60 * 60 * 24));
-            let countdown = '';
-
-            if (a.status === 'pending') {
-                if (days <= 2 && days >= 0) {
-                    const cls = days <= 0 ? 'urgent' : 'upcoming';
-                    if (days === 0) {
-                        const hrs = Math.ceil(diff / (1000 * 60 * 60));
-                        countdown = hrs > 0 ? `<span class="countdown ${cls}">${hrs} hrs left</span>` : `<span class="countdown urgent">Due today</span>`;
-                    } else {
-                        countdown = `<span class="countdown ${cls}">${days} day${days > 1 ? 's' : ''} left</span>`;
-                    }
-                }
+                return;
             }
 
-            const dateStr = a.dueDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
-            const timeStr = a.dueDate.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
-            const urgentCls = (a.status === 'overdue' || (days <= 1 && a.status === 'pending')) ? 'urgent' : '';
+            list.forEach((a, i) => {
+                const card = document.createElement('article');
+                card.className = `assignment-card ${a.status} ${a.priority}`;
+                card.style.animationDelay = `${i * 0.1}s`;
 
-            card.innerHTML = `
+                const now = new Date();
+                const diff = a.dueDate - now;
+                const days = Math.ceil(diff / (1000 * 60 * 60 * 24));
+                let countdown = '';
+
+                if (a.status === 'pending') {
+                    if (days <= 2 && days >= 0) {
+                        const cls = days <= 0 ? 'urgent' : 'upcoming';
+                        if (days === 0) {
+                            const hrs = Math.ceil(diff / (1000 * 60 * 60));
+                            countdown = hrs > 0 ? `<span class="countdown ${cls}">${hrs} hrs left</span>` : `<span class="countdown urgent">Due today</span>`;
+                        } else {
+                            countdown = `<span class="countdown ${cls}">${days} day${days > 1 ? 's' : ''} left</span>`;
+                        }
+                    }
+                }
+
+                const dateStr = a.dueDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+                const timeStr = a.dueDate.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+                const urgentCls = (a.status === 'overdue' || (days <= 1 && a.status === 'pending')) ? 'urgent' : '';
+
+                card.innerHTML = `
                 <div class="card-top-border"></div>
                 <div class="card-content">
                     <div class="card-header">
@@ -1329,21 +1354,21 @@
                 </div>
                 <div class="card-bottom-border"></div>
             `;
-            grid.appendChild(card);
-        });
-    }
+                grid.appendChild(card);
+            });
+        }
 
-    // 5. MODAL & AI
-    function showAssignmentModal(id) {
-        const a = assignments.find(x => x.id === id);
-        if (!a) return;
+        // 5. MODAL & AI
+        function showAssignmentModal(id) {
+            const a = assignments.find(x => x.id === id);
+            if (!a) return;
 
-        const modal = document.getElementById('modalOverlay');
-        const cont = document.getElementById('modalContent');
-        const dateStr = a.dueDate.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
-        const timeStr = a.dueDate.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+            const modal = document.getElementById('modalOverlay');
+            const cont = document.getElementById('modalContent');
+            const dateStr = a.dueDate.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
+            const timeStr = a.dueDate.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
 
-        cont.innerHTML = `
+            cont.innerHTML = `
             <h2 class="modal-title font-royal">${a.title}</h2>
             <div class="modal-divider"></div>
             <div style="margin:24px 0;">
@@ -1393,77 +1418,78 @@
             </div>
         `;
 
-        modal.classList.add('active');
-        document.body.style.overflow = 'hidden';
-    }
-
-    async function askAI(mode, assignmentId) {
-        const resultDiv = document.getElementById(`ai-response-${assignmentId}`);
-        const assignment = assignments.find(x => x.id === assignmentId);
-        
-        resultDiv.style.display = 'block';
-        resultDiv.innerHTML = `<em style="color:var(--gold);">Chanakya is thinking...</em>`;
-
-        try {
-            const payload = {
-                assignment_description: `${assignment.title}: ${assignment.description}`,
-                query: mode === 'explain' ? "Explain the core concepts required for this." : "",
-                mode: mode
-            };
-
-            const response = await authFetch('/student/ai-assistant', {
-                method: 'POST',
-                body: JSON.stringify(payload)
-            });
-
-            if (response && response.ai_response) {
-                resultDiv.innerHTML = response.ai_response;
-            } else {
-                resultDiv.innerHTML = "I couldn't generate a response at this time.";
-            }
-        } catch (e) {
-            resultDiv.innerHTML = "Error connecting to Chanakya AI.";
+            modal.classList.add('active');
+            document.body.style.overflow = 'hidden';
         }
-    }
 
-    function hideModal() {
-        document.getElementById('modalOverlay').classList.remove('active');
-        document.body.style.overflow = '';
-    }
+        async function askAI(mode, assignmentId) {
+            const resultDiv = document.getElementById(`ai-response-${assignmentId}`);
+            const assignment = assignments.find(x => x.id === assignmentId);
 
-    document.getElementById('modalClose').onclick = hideModal;
-    document.getElementById('modalOverlay').onclick = e => {
-        if (e.target === document.getElementById('modalOverlay')) hideModal();
-    };
-    document.addEventListener('keydown', e => {
-        if (e.key === 'Escape') hideModal();
-    });
+            resultDiv.style.display = 'block';
+            resultDiv.innerHTML = `<em style="color:var(--gold);">Chanakya is thinking...</em>`;
 
-    document.getElementById('prevMonth').onclick = () => {
-        selectedMonth--;
-        if (selectedMonth < 0) { selectedMonth = 11; selectedYear--; }
-        renderCalendar();
-    };
-    document.getElementById('nextMonth').onclick = () => {
-        selectedMonth++;
-        if (selectedMonth > 11) { selectedMonth = 0; selectedYear++; }
-        renderCalendar();
-    };
+            try {
+                const payload = {
+                    assignment_description: `${assignment.title}: ${assignment.description}`,
+                    query: mode === 'explain' ? "Explain the core concepts required for this." : "",
+                    mode: mode
+                };
 
-    document.querySelectorAll('.filter-btn').forEach(btn => {
-        if(btn.onclick) return; 
-        
-        btn.onclick = function () {
-            document.querySelectorAll('.controls-section .filter-btn').forEach(b => b.classList.remove('active'));
-            this.classList.add('active');
-            renderAssignments(this.dataset.filter, document.getElementById('sortDropdown').value);
+                const response = await authFetch('/student/ai-assistant', {
+                    method: 'POST',
+                    body: JSON.stringify(payload)
+                });
+
+                if (response && response.ai_response) {
+                    resultDiv.innerHTML = response.ai_response;
+                } else {
+                    resultDiv.innerHTML = "I couldn't generate a response at this time.";
+                }
+            } catch (e) {
+                resultDiv.innerHTML = "Error connecting to Chanakya AI.";
+            }
+        }
+
+        function hideModal() {
+            document.getElementById('modalOverlay').classList.remove('active');
+            document.body.style.overflow = '';
+        }
+
+        document.getElementById('modalClose').onclick = hideModal;
+        document.getElementById('modalOverlay').onclick = e => {
+            if (e.target === document.getElementById('modalOverlay')) hideModal();
         };
-    });
+        document.addEventListener('keydown', e => {
+            if (e.key === 'Escape') hideModal();
+        });
 
-    document.getElementById('sortDropdown').onchange = function () {
-        const activeFilter = document.querySelector('.controls-section .filter-btn.active').dataset.filter;
-        renderAssignments(activeFilter, this.value);
-    };
-</script>
+        document.getElementById('prevMonth').onclick = () => {
+            selectedMonth--;
+            if (selectedMonth < 0) { selectedMonth = 11; selectedYear--; }
+            renderCalendar();
+        };
+        document.getElementById('nextMonth').onclick = () => {
+            selectedMonth++;
+            if (selectedMonth > 11) { selectedMonth = 0; selectedYear++; }
+            renderCalendar();
+        };
+
+        document.querySelectorAll('.filter-btn').forEach(btn => {
+            if (btn.onclick) return;
+
+            btn.onclick = function () {
+                document.querySelectorAll('.controls-section .filter-btn').forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+                renderAssignments(this.dataset.filter, document.getElementById('sortDropdown').value);
+            };
+        });
+
+        document.getElementById('sortDropdown').onchange = function () {
+            const activeFilter = document.querySelector('.controls-section .filter-btn.active').dataset.filter;
+            renderAssignments(activeFilter, this.value);
+        };
+    </script>
 </body>
+
 </html>

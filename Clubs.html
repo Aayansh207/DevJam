@@ -35,7 +35,7 @@
 
         /* auth.js expects body to be hidden initially to prevent flashing */
         body {
-            display: none; 
+            display: none;
             font-family: 'Lora', Georgia, serif;
             background-color: var(--background);
             color: var(--foreground);
@@ -806,6 +806,13 @@
                 </svg>
                 <span class="sidebar-label">Feed</span>
             </a>
+            <a href="reset-password.html" class="sidebar-item">
+                <svg class="sidebar-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z" />
+                </svg>
+                <span class="sidebar-label">Reset Password</span>
+            </a>
         </div>
     </aside>
 
@@ -888,8 +895,8 @@
     <script>
         // 1. Derive the Server URL from the API_BASE_URL defined in auth.js
         // If API_BASE_URL is "http://127.0.0.1:8000/api", this gives "http://127.0.0.1:8000"
-        const SERVER_URL = typeof API_BASE_URL !== 'undefined' 
-            ? API_BASE_URL.replace('/api', '') 
+        const SERVER_URL = typeof API_BASE_URL !== 'undefined'
+            ? API_BASE_URL.replace('/api', '')
             : "http://127.0.0.1:8000";
 
         let clubsData = [];
@@ -944,7 +951,7 @@
                     id: club.id,
                     name: club.name,
                     category: (club.category || 'general').toLowerCase(),
-                    
+
                     // --- INTEGRATION CHANGES START ---
                     // 1. map the logo and banner from JSON
                     // 2. Prepend SERVER_URL so the frontend can find the image on port 8000
@@ -1003,16 +1010,16 @@
 
             grid.innerHTML = filtered.map(club => {
                 // Logic: Use Image if exists, else use CSS Gradient class
-                const bannerStyle = club.banner 
-                    ? `style="background-image: url('${club.banner}');"` 
+                const bannerStyle = club.banner
+                    ? `style="background-image: url('${club.banner}');"`
                     : '';
-                
-                const bannerClass = club.banner 
+
+                const bannerClass = club.banner
                     ? 'card-banner' // Just the base class
                     : `card-banner ${getBannerClass(club.category)}`; // Base + Gradient
 
                 // Logic: Use Image tag if exists, else use Emoji text
-                const logoContent = club.logo 
+                const logoContent = club.logo
                     ? `<img src="${club.logo}" alt="${club.name}" style="width:100%; height:100%; object-fit:cover; border-radius:50%;">`
                     : club.icon;
 
@@ -1080,7 +1087,7 @@
                     const adviceText = `Greetings. Based on your interest in <strong>${query}</strong>, I believe the <strong>${topMatch.name}</strong> would be an excellent forge for your talents.`;
 
                     let recsHTML = `<div style="margin-top:10px;">`;
-                    
+
                     data.slice(0, 3).forEach(club => {
                         // FIXED: 
                         // 1. Used <a> tag with target="_blank" to open in new tab
